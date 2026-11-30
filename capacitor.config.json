@@ -1,5 +1,10 @@
+
 {
   "appId": "com.boritechnologies.winbusinesssuite",
   "appName": "WIN Business Suite",
-  "webDir": "public"
+  "webDir": "public",
+  "server": {
+    "url": "https://win-business-suite.hostless.app",
+    "cleartext": false
+  }
 }
