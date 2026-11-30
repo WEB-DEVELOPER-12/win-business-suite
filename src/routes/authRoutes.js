@@ -549,6 +549,7 @@ router.post("/resend-verification", async (req, res) => {
 // LOGIN
 // Password verification does not create an authenticated session.
 // A fresh 6-digit email confirmation code is required for every login.
+// Existing authenticated sessions remain valid while a new login is pending.
 router.post("/login", async (req, res) => {
     try {
         const { email, password } = req.body;
@@ -629,25 +630,9 @@ router.post("/login", async (req, res) => {
             });
         }
 
-        try {
-            await destroySession(req);
-        } catch (sessionError) {
-            console.error(
-                "Previous session cleanup failed:",
-                sessionError.message
-            );
-
-            return res.status(500).json({
-                success: false,
-                message: "Could not prepare a secure login. Please try again."
-            });
-        }
-
-        res.clearCookie("win.sid", {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "lax"
-        });
+        // Do not destroy the existing session or clear its cookie here.
+        // The existing device remains logged in until explicit logout.
+        // A new authenticated session is created after code verification.
 
         try {
             await sendLoginConfirmationEmail({

@@ -1,0 +1,775 @@
+
+"use strict";
+
+document.addEventListener("DOMContentLoaded", () => {
+    const API = {
+        profile: "/api/settings/profile",
+        password: "/api/settings/password",
+        business: "/api/business-settings",
+        subscription: "/api/subscription",
+        dataStatus: "/api/data-management/status",
+        storage: "/api/data-management/storage",
+        export: "/api/data-management/export",
+        backups: "/api/data-management/backups",
+        logout: "/api/auth/logout"
+    };
+
+    const $ = id => document.getElementById(id);
+
+    async function apiRequest(url, options = {}) {
+        const response = await fetch(url, {
+            credentials: "same-origin",
+            ...options,
+            headers: {
+                ...(options.body ? { "Content-Type": "application/json" } : {}),
+                ...(options.headers || {})
+            }
+        });
+
+        const contentType = response.headers.get("content-type") || "";
+        let data = {};
+
+        if (contentType.includes("application/json")) {
+            data = await response.json();
+        } else if (!options.download) {
+            data.message = await response.text();
+        }
+
+        if (response.status === 401) {
+            window.location.href = "/login.html";
+            throw new Error("Your session has expired. Please log in again.");
+        }
+
+        if (!response.ok || data.success === false) {
+            throw new Error(data.message || "The request could not be completed.");
+        }
+
+        return { response, data };
+    }
+
+    function showMessage(message, type = "info") {
+        const element = $("settingsMessage");
+        if (!element) return;
+
+        element.textContent = message;
+        element.className = `settings-message ${type}`;
+        element.hidden = false;
+    }
+
+    function showFormMessage(elementId, message, type = "info") {
+        const element = $(elementId);
+        if (!element) return;
+
+        element.textContent = message;
+        element.className = `form-message ${type}`;
+        element.hidden = false;
+    }
+
+    function clearMessage(elementId) {
+        const element = $(elementId);
+        if (!element) return;
+
+        element.textContent = "";
+        element.hidden = true;
+    }
+
+    function getPayload(data, keys) {
+        for (const key of keys) {
+            if (data && data[key] && typeof data[key] === "object") {
+                return data[key];
+            }
+        }
+
+        return data || {};
+    }
+
+    function setValue(id, value) {
+        const element = $(id);
+        if (element && value !== undefined && value !== null) {
+            element.value = value;
+        }
+    }
+
+    function formatDate(value) {
+        if (!value) return "Not available";
+
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return "Not available";
+
+        return date.toLocaleDateString(undefined, {
+            year: "numeric",
+            month: "long",
+            day: "numeric"
+        });
+    }
+
+    function formatMoney(value, currency = "KES") {
+        const amount = Number(value);
+
+        if (!Number.isFinite(amount)) return "Not available";
+
+        return new Intl.NumberFormat(undefined, {
+            style: "currency",
+            currency,
+            maximumFractionDigits: 2
+        }).format(amount);
+    }
+
+    // SETTINGS SECTION NAVIGATION
+    const navigationButtons = document.querySelectorAll(
+        "[data-settings-page]"
+    );
+
+    const sections = document.querySelectorAll(
+        '[id^="settings-"]'
+    );
+
+    function openSettingsPage(page, updateHistory = true) {
+        const target = $(`settings-${page}`);
+
+        if (!target) return;
+
+        sections.forEach(section => {
+            if (section.id.startsWith("settings-")) {
+                section.hidden = section.id !== `settings-${page}`;
+            }
+        });
+
+        navigationButtons.forEach(button => {
+            const active = button.dataset.settingsPage === page;
+
+            button.classList.toggle("active", active);
+            button.setAttribute("aria-current", active ? "page" : "false");
+        });
+
+        if (updateHistory) {
+            try {
+                const url = new URL(window.location.href);
+                url.hash = page;
+                history.replaceState(null, "", url);
+            } catch (error) {
+                console.warn("Could not update Settings URL:", error);
+            }
+        }
+    }
+
+    navigationButtons.forEach(button => {
+        button.addEventListener("click", () => {
+            openSettingsPage(button.dataset.settingsPage);
+        });
+    });
+
+    const initialPage = window.location.hash.replace("#", "");
+    const validPages = [
+        "profile",
+        "business",
+        "appearance",
+        "security",
+        "subscription",
+        "help",
+        "about",
+        "data"
+    ];
+
+    openSettingsPage(
+        validPages.includes(initialPage) ? initialPage : "profile",
+        false
+    );
+
+    // PROFILE
+    async function loadProfile() {
+        try {
+            const { data } = await apiRequest(API.profile);
+            const profile = getPayload(data, ["profile", "user"]);
+
+            setValue("profileFullName", profile.full_name);
+            setValue("profileEmail", profile.email);
+            setValue("profilePhone", profile.phone);
+            setValue("profileRole", profile.role);
+
+            const displayName = $("profileDisplayName");
+            if (displayName) {
+                displayName.textContent = profile.full_name || "WIN User";
+            }
+
+            const displayRole = $("profileDisplayRole");
+            if (displayRole) {
+                displayRole.textContent = profile.role || "Business User";
+            }
+
+            const avatar = $("profileAvatar");
+            if (avatar) {
+                const name = String(profile.full_name || "W").trim();
+                avatar.textContent = name.charAt(0).toUpperCase();
+            }
+
+            const createdAt = $("profileCreatedAt");
+            if (createdAt) {
+                createdAt.textContent = formatDate(profile.created_at);
+            }
+        } catch (error) {
+            showMessage(`Could not load your profile: ${error.message}`, "error");
+        }
+    }
+
+    const profileForm = $("profileForm");
+
+    if (profileForm) {
+        profileForm.addEventListener("submit", async event => {
+            event.preventDefault();
+            clearMessage("settingsMessage");
+
+            const submitButton = profileForm.querySelector(
+                'button[type="submit"]'
+            );
+
+            if (submitButton) submitButton.disabled = true;
+
+            try {
+                const body = {
+                    full_name: $("profileFullName")?.value.trim() || "",
+                    email: $("profileEmail")?.value.trim() || "",
+                    phone: $("profilePhone")?.value.trim() || ""
+                };
+
+                const { data } = await apiRequest(API.profile, {
+                    method: "PUT",
+                    body: JSON.stringify(body)
+                });
+
+                showMessage(
+                    data.message || "Your profile has been updated.",
+                    "success"
+                );
+
+                await loadProfile();
+            } catch (error) {
+                showMessage(error.message, "error");
+            } finally {
+                if (submitButton) submitButton.disabled = false;
+            }
+        });
+    }
+
+    // BUSINESS INFORMATION
+    async function loadBusinessInformation() {
+        try {
+            const { data } = await apiRequest(API.business);
+            const business = getPayload(data, ["business"]);
+
+            setValue("businessName", business.business_name);
+            setValue("businessType", business.business_type);
+            setValue("businessEmail", business.email);
+            setValue("businessPhone", business.phone);
+            setValue("businessCountry", business.country);
+            setValue("businessCurrency", business.currency);
+            setValue("businessAddress", business.address);
+            setValue("businessRegistration", business.registration_number);
+        } catch (error) {
+            showMessage(
+                `Could not load business information: ${error.message}`,
+                "error"
+            );
+        }
+    }
+
+    const businessForm = $("businessSettingsForm");
+
+    if (businessForm) {
+        businessForm.addEventListener("submit", async event => {
+            event.preventDefault();
+            clearMessage("settingsMessage");
+
+            const submitButton = businessForm.querySelector(
+                'button[type="submit"]'
+            );
+
+            if (submitButton) submitButton.disabled = true;
+
+            try {
+                const body = {
+                    business_name: $("businessName")?.value.trim() || "",
+                    business_type: $("businessType")?.value.trim() || "",
+                    email: $("businessEmail")?.value.trim() || "",
+                    phone: $("businessPhone")?.value.trim() || "",
+                    country: $("businessCountry")?.value.trim() || "",
+                    currency: $("businessCurrency")?.value.trim() || "",
+                    address: $("businessAddress")?.value.trim() || "",
+                    registration_number:
+                        $("businessRegistration")?.value.trim() || ""
+                };
+
+                const { data } = await apiRequest(API.business, {
+                    method: "PUT",
+                    body: JSON.stringify(body)
+                });
+
+                showMessage(
+                    data.message || "Business information has been updated.",
+                    "success"
+                );
+
+                await loadBusinessInformation();
+            } catch (error) {
+                showMessage(error.message, "error");
+            } finally {
+                if (submitButton) submitButton.disabled = false;
+            }
+        });
+    }
+
+    // APPEARANCE
+    const THEME_KEY = "winBusinessTheme";
+
+    function applyTheme(theme) {
+        const selectedTheme = ["dark", "light", "system"].includes(theme)
+            ? theme
+            : "dark";
+
+        const prefersLight = window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: light)").matches;
+
+        const useLight = selectedTheme === "light" ||
+            (selectedTheme === "system" && prefersLight);
+
+        document.body.classList.toggle("light-mode", useLight);
+        document.documentElement.dataset.theme = selectedTheme;
+
+        const radio = document.querySelector(
+            `input[name="theme"][value="${selectedTheme}"]`
+        );
+
+        if (radio) radio.checked = true;
+    }
+
+    let savedTheme = "dark";
+
+    try {
+        savedTheme = localStorage.getItem(THEME_KEY) || "dark";
+    } catch (error) {
+        console.warn("Theme preference could not be read:", error);
+    }
+
+    applyTheme(savedTheme);
+
+    const themeSaveButton = $("saveThemeButton");
+
+    if (themeSaveButton) {
+        themeSaveButton.addEventListener("click", () => {
+            const selected = document.querySelector(
+                'input[name="theme"]:checked'
+            );
+
+            if (!selected) {
+                showMessage("Please select a theme.", "error");
+                return;
+            }
+
+            try {
+                localStorage.setItem(THEME_KEY, selected.value);
+            } catch (error) {
+                console.warn("Theme preference could not be saved:", error);
+            }
+
+            applyTheme(selected.value);
+            showMessage("Appearance preference updated.", "success");
+        });
+    }
+
+    if (window.matchMedia) {
+        window.matchMedia("(prefers-color-scheme: light)")
+            .addEventListener?.("change", () => {
+                let currentTheme = "dark";
+
+                try {
+                    currentTheme = localStorage.getItem(THEME_KEY) || "dark";
+                } catch (error) {
+                    // Keep the current theme if storage is unavailable.
+                }
+
+                if (currentTheme === "system") {
+                    applyTheme("system");
+                }
+            });
+    }
+
+    // PASSWORD AND SECURITY
+    const passwordForm = $("passwordForm");
+
+    if (passwordForm) {
+        passwordForm.addEventListener("submit", async event => {
+            event.preventDefault();
+            clearMessage("settingsMessage");
+
+            const currentPassword = $("currentPassword")?.value || "";
+            const newPassword = $("newPassword")?.value || "";
+            const confirmPassword = $("confirmPassword")?.value || "";
+
+            if (newPassword !== confirmPassword) {
+                showMessage("The new passwords do not match.", "error");
+                return;
+            }
+
+            if (newPassword.length < 12 || newPassword.length > 128) {
+                showMessage(
+                    "Your new password must contain between 12 and 128 characters.",
+                    "error"
+                );
+                return;
+            }
+
+            const submitButton = passwordForm.querySelector(
+                'button[type="submit"]'
+            );
+
+            if (submitButton) submitButton.disabled = true;
+
+            try {
+                const { data } = await apiRequest(API.password, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        current_password: currentPassword,
+                        new_password: newPassword
+                    })
+                });
+
+                showMessage(
+                    data.message || "Your password has been changed.",
+                    "success"
+                );
+
+                passwordForm.reset();
+            } catch (error) {
+                showMessage(error.message, "error");
+            } finally {
+                if (submitButton) submitButton.disabled = false;
+            }
+        });
+    }
+
+    // SUBSCRIPTION INFORMATION
+    async function loadSubscription() {
+        const container = $("subscriptionInformation");
+        if (!container) return;
+
+        container.textContent = "Loading subscription information...";
+
+        try {
+            const { data } = await apiRequest(API.subscription);
+            const subscription = getPayload(data, ["subscription"]);
+
+            const status = String(subscription.status || "unknown");
+            const plan = subscription.plan_name || "WIN Pro";
+            const remaining = Number(subscription.remaining_seconds || 0);
+
+            let remainingText = "";
+
+            if (status === "trial") {
+                const days = Math.floor(remaining / 86400);
+                const hours = Math.floor((remaining % 86400) / 3600);
+
+                remainingText =
+                    `Remaining trial time: ${days} days and ${hours} hours.`;
+            } else if (subscription.current_period_end) {
+                remainingText =
+                    `Current period ends: ${formatDate(subscription.current_period_end)}.`;
+            }
+
+            container.textContent =
+                `Plan: ${plan}. Status: ${status}. ${remainingText}`;
+        } catch (error) {
+            container.textContent =
+                `Subscription information is unavailable: ${error.message}`;
+        }
+    }
+
+    // DATA MANAGEMENT: SERVER STATUS
+    async function loadDataServerStatus() {
+        const description = $("dataServerDescription");
+        const statusElement = $("dataServerStatus");
+
+        if (description) description.textContent = "Checking server connection...";
+        if (statusElement) statusElement.textContent = "Checking...";
+
+        try {
+            const { data } = await apiRequest(API.dataStatus);
+
+            if (statusElement) {
+                statusElement.textContent = data.status || "Connected";
+            }
+
+            if (description) {
+                description.textContent =
+                    data.message || "The server connection check completed.";
+            }
+        } catch (error) {
+            if (statusElement) statusElement.textContent = "Unavailable";
+            if (description) description.textContent = error.message;
+        }
+    }
+
+    // DATA MANAGEMENT: STORAGE
+    async function loadStorageInformation() {
+        const description = $("dataStorageDescription");
+        const statusElement = $("dataStorageStatus");
+        const details = $("dataStorageDetails");
+
+        if (description) description.textContent = "Loading storage information...";
+        if (statusElement) statusElement.textContent = "Checking...";
+        if (details) details.textContent = "";
+
+        try {
+            const { data } = await apiRequest(API.storage);
+            const storage = getPayload(data, ["storage"]);
+
+            if (statusElement) {
+                statusElement.textContent = data.status || "Available";
+            }
+
+            if (description) {
+                description.textContent =
+                    data.message || "Storage information loaded.";
+            }
+
+            if (details) {
+                const size = storage.size || data.size || storage.database_size;
+
+                details.textContent = size
+                    ? `Database size: ${size}`
+                    : "Storage information is available.";
+            }
+        } catch (error) {
+            if (statusElement) statusElement.textContent = "Unavailable";
+            if (description) description.textContent = error.message;
+        }
+    }
+
+    // DATA MANAGEMENT: BACKUP LIST
+    async function loadBackupList() {
+        const list = $("businessBackupList");
+        const description = $("backupListDescription");
+
+        if (!list) return;
+
+        list.replaceChildren();
+
+        const loading = document.createElement("p");
+        loading.textContent = "Loading backup list...";
+        list.appendChild(loading);
+
+        try {
+            const { data } = await apiRequest(API.backups);
+            const backups = Array.isArray(data.backups)
+                ? data.backups
+                : Array.isArray(data.files)
+                    ? data.files
+                    : [];
+
+            list.replaceChildren();
+
+            if (description) {
+                description.textContent =
+                    data.message || "Your available business backups.";
+            }
+
+            if (backups.length === 0) {
+                const empty = document.createElement("p");
+                empty.textContent = "No backups are available yet.";
+                list.appendChild(empty);
+                return;
+            }
+
+            backups.forEach(backup => {
+                const item = document.createElement("div");
+                item.className = "backup-list-item";
+
+                const name = document.createElement("strong");
+                name.textContent =
+                    backup.filename || backup.name || "Business backup";
+
+                const information = document.createElement("p");
+                const date = backup.created_at || backup.createdAt;
+                const size = backup.size || backup.sizeBytes;
+
+                information.textContent = [
+                    date ? formatDate(date) : "",
+                    size !== undefined ? `${size} bytes` : ""
+                ].filter(Boolean).join(" • ");
+
+                item.append(name, information);
+                list.appendChild(item);
+            });
+        } catch (error) {
+            list.replaceChildren();
+
+            const message = document.createElement("p");
+            message.textContent = `Could not load backups: ${error.message}`;
+            list.appendChild(message);
+        }
+    }
+
+    const refreshStatusButton = $("refreshDataStatusButton");
+
+    if (refreshStatusButton) {
+        refreshStatusButton.addEventListener("click", loadDataServerStatus);
+    }
+
+    const refreshStorageButton = $("refreshStorageButton");
+
+    if (refreshStorageButton) {
+        refreshStorageButton.addEventListener("click", loadStorageInformation);
+    }
+
+    const refreshBackupButton = $("refreshBackupListButton");
+
+    if (refreshBackupButton) {
+        refreshBackupButton.addEventListener("click", loadBackupList);
+    }
+
+    // DATA MANAGEMENT: CREATE BACKUP
+    const createBackupButton = $("createBusinessBackupButton");
+
+    if (createBackupButton) {
+        createBackupButton.addEventListener("click", async () => {
+            const originalText = createBackupButton.textContent;
+            createBackupButton.disabled = true;
+            createBackupButton.textContent = "Creating backup...";
+
+            showFormMessage(
+                "backupManagementMessage",
+                "Creating your business backup...",
+                "info"
+            );
+
+            try {
+                const { data } = await apiRequest(API.backups, {
+                    method: "POST"
+                });
+
+                showFormMessage(
+                    "backupManagementMessage",
+                    data.message || "Backup created successfully.",
+                    "success"
+                );
+
+                await loadBackupList();
+            } catch (error) {
+                showFormMessage(
+                    "backupManagementMessage",
+                    error.message,
+                    "error"
+                );
+            } finally {
+                createBackupButton.disabled = false;
+                createBackupButton.textContent = originalText;
+            }
+        });
+    }
+
+    // DATA MANAGEMENT: EXPORT
+    const exportButton = $("exportBusinessDataButton");
+
+    if (exportButton) {
+        exportButton.addEventListener("click", async () => {
+            const originalText = exportButton.textContent;
+            exportButton.disabled = true;
+            exportButton.textContent = "Preparing export...";
+
+            showFormMessage(
+                "dataExportMessage",
+                "Preparing your business data export...",
+                "info"
+            );
+
+            try {
+                const response = await fetch(API.export, {
+                    method: "GET",
+                    credentials: "same-origin"
+                });
+
+                if (response.status === 401) {
+                    window.location.href = "/login.html";
+                    return;
+                }
+
+                if (!response.ok) {
+                    let message = "Could not export business data.";
+
+                    try {
+                        const errorData = await response.json();
+                        message = errorData.message || message;
+                    } catch (error) {
+                        // Keep the fallback message.
+                    }
+
+                    throw new Error(message);
+                }
+
+                const blob = await response.blob();
+                const objectUrl = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+
+                link.href = objectUrl;
+                link.download = `win-business-export-${new Date()
+                    .toISOString()
+                    .slice(0, 10)}.json`;
+
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+
+                URL.revokeObjectURL(objectUrl);
+
+                showFormMessage(
+                    "dataExportMessage",
+                    "Your business data export has been prepared.",
+                    "success"
+                );
+            } catch (error) {
+                showFormMessage(
+                    "dataExportMessage",
+                    error.message,
+                    "error"
+                );
+            } finally {
+                exportButton.disabled = false;
+                exportButton.textContent = originalText;
+            }
+        });
+    }
+
+    // LOG OUT
+    const logoutButtons = [
+        $("settingsLogoutButton"),
+        $("logoutButton")
+    ].filter(Boolean);
+
+    logoutButtons.forEach(button => {
+        button.addEventListener("click", async () => {
+            if (!window.confirm("Are you sure you want to log out?")) {
+                return;
+            }
+
+            button.disabled = true;
+
+            try {
+                await apiRequest(API.logout, {
+                    method: "POST"
+                });
+
+                window.location.href = "/login.html";
+            } catch (error) {
+                showMessage(error.message, "error");
+                button.disabled = false;
+            }
+        });
+    });
+
+    // INITIAL PAGE DATA
+    loadProfile();
+    loadBusinessInformation();
+    loadSubscription();
+    loadDataServerStatus();
+    loadStorageInformation();
+    loadBackupList();
+});

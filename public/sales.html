@@ -1,23 +1,24 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sale | WIN Business Suite</title>
+    <meta name="theme-color" content="#0b1220">
+
+    <title>Sales & POS | WIN Business Suite</title>
 
     <style>
         :root {
-            --navy: #071b35;
-            --navy-light: #102d50;
-            --cyan: #12bde0;
-            --background: #f3f7fb;
-            --text: #172b45;
-            --muted: #718096;
-            --white: #ffffff;
-            --border: #e5edf5;
-            --green: #159b69;
-            --shadow: 0 8px 28px rgba(7, 27, 53, 0.07);
+            --navy: #0b1220;
+            --navy-light: #121f32;
+            --cyan: #22d3ee;
+            --background: #0b1220;
+            --text: #e8eef8;
+            --muted: #91a4bc;
+            --border: #273951;
+            --white: #121f32;
+            --green: #34d399;
         }
 
         * {
@@ -27,93 +28,163 @@
         }
 
         body {
-            font-family: Inter, Arial, sans-serif;
+            font-family: Arial, Helvetica, sans-serif;
             background: var(--background);
             color: var(--text);
             min-height: 100vh;
         }
 
-        .topbar {
-            background: var(--navy);
-            color: white;
-            padding: 17px 6%;
+        /* TOP NAVIGATION */
+
+        .app-topbar {
+            min-height: 82px;
+            padding: 14px 4%;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 15px;
+            gap: 20px;
+            border-bottom: 1px solid #1e2d42;
+            background: #0b1220;
         }
 
         .brand {
-            font-size: 20px;
-            font-weight: 800;
-            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            color: white;
+            text-decoration: none;
+            flex-shrink: 0;
         }
 
-        .brand span {
+        .brand-icon {
+            width: 39px;
+            height: 39px;
+            display: grid;
+            place-items: center;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #06b6d4, #2563eb);
+            color: white;
+            font-size: 22px;
+            font-weight: 900;
+        }
+
+        .brand-name strong,
+        .brand-name small {
+            display: block;
+        }
+
+        .brand-name strong {
+            font-size: 17px;
+            letter-spacing: 1px;
+        }
+
+        .brand-name small {
+            margin-top: 3px;
+            color: #8da3bd;
+            font-size: 8px;
+            letter-spacing: 1px;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 9px;
+        }
+
+        .top-action {
+            min-height: 37px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 12px;
+            border: 1px solid #34445b;
+            border-radius: 8px;
+            background: #121f32;
+            color: #cbd8e8;
+            font-size: 11px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .top-action:hover {
+            border-color: var(--cyan);
             color: var(--cyan);
         }
 
-        .back-link {
-            color: white;
-            text-decoration: none;
-            font-size: 13px;
-            font-weight: 600;
-            border: 1px solid rgba(255,255,255,0.25);
-            padding: 10px 15px;
-            border-radius: 9px;
+        .logout-button {
+            background: #351e2a;
+            border-color: #623047;
+            color: #fda4af;
         }
 
-        .back-link:hover {
-            background: rgba(255,255,255,0.1);
+        .logout-button:hover {
+            background: #4a2030;
+            border-color: #fb7185;
+            color: #fff;
         }
+
+        /* MAIN CONTENT */
 
         .container {
-            width: min(1120px, 90%);
+            width: min(1120px, 92%);
             margin: 35px auto 60px;
+            padding-bottom: 35px;
         }
 
         .page-heading {
-            margin-bottom: 27px;
+            margin-bottom: 30px;
+        }
+
+        .eyebrow {
+            color: var(--cyan);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.6px;
+            margin-bottom: 9px;
         }
 
         .page-heading h1 {
             font-size: clamp(26px, 4vw, 34px);
-            color: var(--navy);
-            margin-bottom: 8px;
+            color: #f1f5f9;
+            margin-bottom: 9px;
         }
 
         .page-heading p {
             color: var(--muted);
-            font-size: 14px;
-            line-height: 1.6;
+            font-size: 13px;
+            line-height: 1.7;
         }
 
         .overview-title {
             font-size: 17px;
             font-weight: 750;
-            color: var(--navy);
+            color: #f1f5f9;
             margin-bottom: 15px;
         }
+
+        /* SUMMARY CARDS */
 
         .summary-grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 17px;
-            margin-bottom: 38px;
+            margin-bottom: 20px;
         }
 
         .summary-card {
             background: var(--white);
             border: 1px solid var(--border);
-            border-radius: 16px;
+            border-radius: 14px;
             padding: 23px;
-            box-shadow: var(--shadow);
             min-height: 135px;
         }
 
         .summary-label {
             color: var(--muted);
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 650;
             margin-bottom: 13px;
         }
@@ -121,7 +192,7 @@
         .summary-value {
             font-size: clamp(23px, 3vw, 30px);
             font-weight: 800;
-            color: var(--navy);
+            color: #f1f5f9;
             overflow-wrap: anywhere;
         }
 
@@ -130,112 +201,300 @@
         }
 
         .summary-note {
-            color: var(--muted);
-            font-size: 11px;
+            color: #8497af;
+            font-size: 10px;
             margin-top: 9px;
+            line-height: 1.5;
         }
 
+        .status-message {
+            font-size: 11px;
+            color: var(--muted);
+            margin: 13px 0 38px;
+            min-height: 17px;
+        }
+
+        /* SALES ACTIONS */
+
         .section-heading {
-            margin-bottom: 17px;
+            margin-bottom: 18px;
         }
 
         .section-heading h2 {
             font-size: 20px;
-            color: var(--navy);
-            margin-bottom: 6px;
+            color: #f1f5f9;
+            margin-bottom: 7px;
         }
 
         .section-heading p {
-            font-size: 13px;
+            font-size: 12px;
             color: var(--muted);
         }
 
         .actions-grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 18px;
+            gap: 17px;
         }
 
         .action-card {
             background: var(--white);
             border: 1px solid var(--border);
-            border-radius: 17px;
-            padding: 25px 22px;
+            border-radius: 14px;
+            padding: 24px 21px;
             text-decoration: none;
             color: inherit;
-            box-shadow: var(--shadow);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            transition: transform 0.2s ease, border-color 0.2s ease;
             display: block;
             min-height: 190px;
         }
 
         .action-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 13px 32px rgba(7, 27, 53, 0.12);
+            transform: translateY(-3px);
+            border-color: var(--cyan);
         }
 
         .action-icon {
-            width: 49px;
-            height: 49px;
-            border-radius: 13px;
+            width: 47px;
+            height: 47px;
+            border-radius: 12px;
             display: grid;
             place-items: center;
-            background: #e8faff;
-            color: #079cbe;
+            background: #123c50;
+            color: #67e8f9;
             font-size: 23px;
-            margin-bottom: 19px;
+            margin-bottom: 18px;
         }
 
         .action-card h3 {
-            color: var(--navy);
-            font-size: 17px;
-            margin-bottom: 8px;
+            color: #f1f5f9;
+            font-size: 16px;
+            margin-bottom: 9px;
         }
 
         .action-card p {
             color: var(--muted);
-            font-size: 13px;
-            line-height: 1.6;
+            font-size: 12px;
+            line-height: 1.7;
         }
 
         .action-arrow {
             display: block;
-            color: #079cbe;
-            font-size: 13px;
+            color: var(--cyan);
+            font-size: 11px;
             font-weight: 750;
-            margin-top: 17px;
+            margin-top: 16px;
         }
 
-        .status-message {
-            font-size: 12px;
-            color: var(--muted);
-            margin-top: 13px;
-            min-height: 17px;
+        /* WIN AI V2 PLACEHOLDER */
+
+        .win-ai-placeholder {
+            width: fit-content;
+            min-width: 190px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 28px 0 25px auto;
+            padding: 12px 16px;
+            border: 1px solid #17617a;
+            border-radius: 12px;
+            background: linear-gradient(120deg, #10283e, #123c50);
         }
+
+        .win-ai-icon {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            background: #164e63;
+            color: #67e8f9;
+            font-size: 21px;
+        }
+
+        .win-ai-placeholder strong,
+        .win-ai-placeholder small {
+            display: block;
+        }
+
+        .win-ai-placeholder strong {
+            color: white;
+            font-size: 12px;
+        }
+
+        .win-ai-placeholder small {
+            color: #67e8f9;
+            font-size: 10px;
+            margin-top: 4px;
+        }
+
+        /* FOOTER */
 
         .footer {
             text-align: center;
-            color: var(--muted);
-            font-size: 12px;
-            padding: 25px 10px;
+            color: #71839d;
+            font-size: 10px;
+            padding: 25px 10px 105px;
+            border-top: 1px solid #25364b;
         }
 
-        @media (max-width: 760px) {
+        /* BOTTOM NAVIGATION */
+
+        .mobile-bottom-nav {
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 4px;
+            min-height: 72px;
+            padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+            background: #101b2d;
+            border-top: 1px solid #263b55;
+            box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.22);
+        }
+
+        .mobile-nav-link {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 5px 3px;
+            border-radius: 10px;
+            color: #9aacc2;
+            text-decoration: none;
+            font-size: 10px;
+            font-weight: 600;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .mobile-nav-link:hover,
+        .mobile-nav-link.active {
+            color: #38d7ed;
+            background: #17324a;
+        }
+
+        .mobile-nav-icon {
+            font-size: 20px;
+            line-height: 1;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 850px) {
+            .app-topbar {
+                padding: 13px 3%;
+            }
+
+            .topbar-actions {
+                gap: 6px;
+            }
+
+            .top-action {
+                padding: 8px;
+                font-size: 10px;
+            }
+
             .summary-grid,
             .actions-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .app-topbar {
+                min-height: 70px;
+                padding: 10px 12px;
+                gap: 8px;
             }
 
-            .summary-card {
-                min-height: 115px;
+            .brand {
+                gap: 7px;
             }
 
-            .action-card {
-                min-height: 165px;
+            .brand-icon {
+                width: 32px;
+                height: 32px;
+                font-size: 18px;
+            }
+
+            .brand-name strong {
+                font-size: 13px;
+            }
+
+            .brand-name small {
+                font-size: 6px;
+            }
+
+            .topbar-actions {
+                gap: 5px;
+            }
+
+            .top-action {
+                min-height: 32px;
+                padding: 6px;
+                font-size: 9px;
             }
 
             .container {
+                width: 92%;
                 margin-top: 25px;
+            }
+
+            .summary-grid,
+            .actions-grid {
+                grid-template-columns: 1fr;
+                gap: 11px;
+            }
+
+            .summary-card {
+                min-height: 110px;
+                padding: 18px;
+            }
+
+            .action-card {
+                min-height: 160px;
+                padding: 20px;
+            }
+
+            .page-heading {
+                margin-bottom: 25px;
+            }
+
+            .mobile-bottom-nav {
+                min-height: 66px;
+                padding-left: 5px;
+                padding-right: 5px;
+                gap: 2px;
+            }
+
+            .mobile-nav-link {
+                font-size: 9px;
+                padding: 4px 1px;
+            }
+
+            .mobile-nav-icon {
+                font-size: 18px;
+            }
+        }
+
+        @media (max-width: 340px) {
+            .brand-name strong {
+                font-size: 11px;
+            }
+
+            .top-action {
+                font-size: 8px;
+                padding: 5px;
+            }
+
+            .mobile-nav-link {
+                font-size: 8px;
             }
         }
     </style>
@@ -243,19 +502,44 @@
 
 <body>
 
-    <header class="topbar">
-        <div class="brand">WIN <span>Business Suite</span></div>
-        <a class="back-link" href="dashboard.html">← Dashboard</a>
+    <header class="app-topbar">
+
+        <a href="/dashboard.html" class="brand">
+            <span class="brand-icon">W</span>
+            <span class="brand-name">
+                <strong>WIN BUSINESS</strong>
+                <small>MANAGE EVERYTHING. GROW SMARTER.</small>
+            </span>
+        </a>
+
+        <div class="topbar-actions">
+            <a href="/notifications.html" class="top-action">
+                Notifications
+            </a>
+
+            <a href="/settings.html" class="top-action">
+                Settings
+            </a>
+
+            <button type="button" class="top-action logout-button" id="logoutButton">
+                Log Out
+            </button>
+        </div>
+
     </header>
 
     <main class="container">
 
         <section class="page-heading">
-            <h1>Sale Centre</h1>
-            <p>Manage your sales, review transactions and view your sales performance.</p>
+            <p class="eyebrow">SALES MANAGEMENT</p>
+            <h1>Sales & POS</h1>
+            <p>
+                Manage your sales, review transactions and view your sales performance.
+            </p>
         </section>
 
         <section>
+
             <h2 class="overview-title">Today's Overview</h2>
 
             <div class="summary-grid">
@@ -271,7 +555,9 @@
                     <div class="summary-value profit-value" id="todayProfit">
                         KSh 0.00
                     </div>
-                    <div class="summary-note">Sales minus the cost of sold products</div>
+                    <div class="summary-note">
+                        Sales minus the cost of sold products
+                    </div>
                 </article>
 
                 <article class="summary-card">
@@ -285,9 +571,11 @@
             <div class="status-message" id="summaryStatus">
                 Loading today's sales information...
             </div>
+
         </section>
 
         <section>
+
             <div class="section-heading">
                 <h2>Manage Sales</h2>
                 <p>Choose what you want to do.</p>
@@ -295,35 +583,79 @@
 
             <div class="actions-grid">
 
-                <a href="sell.html" class="action-card">
+                <a href="/sell.html" class="action-card">
                     <div class="action-icon">＋</div>
                     <h3>Sell</h3>
-                    <p>Record a new sale, add products and receive customer payments.</p>
+                    <p>
+                        Record a new sale, add products and receive customer payments.
+                    </p>
                     <span class="action-arrow">Open Sell →</span>
                 </a>
 
-                <a href="sales-history.html" class="action-card">
+                <a href="/sales-history.html" class="action-card">
                     <div class="action-icon">▤</div>
                     <h3>Sales History</h3>
-                    <p>View previous sales, search transactions and review payment records.</p>
+                    <p>
+                        View previous sales, search transactions and review payment records.
+                    </p>
                     <span class="action-arrow">View History →</span>
                 </a>
 
-                <a href="sale-details.html" class="action-card">
+                <a href="/sale-details.html" class="action-card">
                     <div class="action-icon">▣</div>
                     <h3>Sale Details</h3>
-                    <p>Open the details of a selected sale and view its items and payments.</p>
+                    <p>
+                        Open the details of a selected sale and view its items and payments.
+                    </p>
                     <span class="action-arrow">View Sale Details →</span>
                 </a>
 
             </div>
+
         </section>
+
+        <div class="win-ai-placeholder" aria-label="WIN AI coming in version 2">
+            <div class="win-ai-icon">✦</div>
+            <div>
+                <strong>WIN AI</strong>
+                <small>Coming in V2</small>
+            </div>
+        </div>
 
     </main>
 
     <footer class="footer">
         WIN Business Suite · Manage Everything. Grow Smarter.
     </footer>
+
+    <nav class="mobile-bottom-nav" aria-label="Main navigation">
+
+        <a href="/dashboard.html" class="mobile-nav-link">
+            <span class="mobile-nav-icon">⌂</span>
+            <span>Overview</span>
+        </a>
+
+        <a href="/sales.html" class="mobile-nav-link active" aria-current="page">
+            <span class="mobile-nav-icon">▣</span>
+            <span>Sales & POS</span>
+        </a>
+
+        <a href="/inventory.html" class="mobile-nav-link">
+            <span class="mobile-nav-icon">▤</span>
+            <span>Inventory</span>
+        </a>
+
+        <a href="/debtors.html" class="mobile-nav-link">
+            <span class="mobile-nav-icon">♧</span>
+            <span>Debtors</span>
+        </a>
+
+        <a href="/finance.html" class="mobile-nav-link">
+            <span class="mobile-nav-icon">▥</span>
+            <span>Finance</span>
+        </a>
+
+    </nav>
 
     <script>
         function formatMoney(value) {
@@ -347,6 +679,11 @@
                     }
                 });
 
+                if (response.status === 401) {
+                    window.location.href = "/login.html";
+                    return;
+                }
+
                 const result = await response.json();
 
                 if (!response.ok || !result.success) {
@@ -366,7 +703,8 @@
                 document.getElementById("todayTransactions").textContent =
                     Number(summary.total_sales || 0).toLocaleString("en-KE");
 
-                status.textContent = "Today's sales information is up to date.";
+                status.textContent =
+                    "Today's sales information is up to date.";
 
             } catch (error) {
                 console.error("Sale Centre summary error:", error);
@@ -376,8 +714,57 @@
             }
         }
 
+        async function logout() {
+            const button = document.getElementById("logoutButton");
+
+            if (button.disabled) {
+                return;
+            }
+
+            const confirmed = window.confirm(
+                "Are you sure you want to log out?"
+            );
+
+            if (!confirmed) {
+                return;
+            }
+
+            button.disabled = true;
+            button.textContent = "Logging out...";
+
+            try {
+                const response = await fetch("/api/auth/logout", {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: {
+                        "Accept": "application/json"
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error("Unable to log out. Please try again.");
+                }
+
+                window.location.href = "/login.html";
+
+            } catch (error) {
+                console.error("Logout error:", error);
+
+                button.disabled = false;
+                button.textContent = "Log Out";
+
+                alert(error.message || "Logout failed. Please try again.");
+            }
+        }
+
+        document.getElementById("logoutButton").addEventListener(
+            "click",
+            logout
+        );
+
         loadTodaySummary();
     </script>
 
 </body>
 </html>
+```

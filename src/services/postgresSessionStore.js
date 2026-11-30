@@ -1,7 +1,7 @@
-
+﻿
 const session = require("express-session");
 
-const DEFAULT_SESSION_TTL = 8 * 60 * 60 * 1000;
+const DEFAULT_SESSION_TTL = 365 * 24 * 60 * 60 * 1000;
 const DEFAULT_CLEANUP_INTERVAL = 15 * 60 * 1000;
 
 class PostgresSessionStore extends session.Store {
@@ -72,6 +72,7 @@ class PostgresSessionStore extends session.Store {
         }
 
         console.log("PostgreSQL session store initialized.");
+        console.log("Session fallback expiry: 365 days");
     }
 
     get(sid, callback) {

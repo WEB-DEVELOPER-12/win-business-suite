@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,9 +10,78 @@
     <link rel="stylesheet" href="/css/app-pages.css">
 
     <style>
+        :root {
+            --win-navy: #071629;
+            --win-navy-light: #10243e;
+            --win-blue: #08a9e8;
+            --win-cyan: #19c5ed;
+            --win-bg: #f3f7fc;
+            --win-text: #172b45;
+            --win-muted: #64748b;
+            --win-border: #e1e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding-bottom: 95px;
+            background: var(--win-bg);
+            color: var(--win-text);
+            font-family: Arial, sans-serif;
+        }
+
+        .workspace-topbar {
+            min-height: 72px;
+            padding: 12px 24px;
+            background: var(--win-navy);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .workspace-brand {
+            color: white;
+            text-decoration: none;
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: .5px;
+        }
+
+        .workspace-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .workspace-actions a,
+        .workspace-actions button {
+            border: 1px solid rgba(255,255,255,.2);
+            border-radius: 8px;
+            padding: 9px 13px;
+            background: var(--win-navy-light);
+            color: white;
+            text-decoration: none;
+            font: inherit;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .workspace-actions a:hover,
+        .workspace-actions button:hover {
+            background: #173b60;
+        }
+
         .inventory-container {
             max-width: 1250px;
-            margin: 35px auto;
+            margin: 30px auto;
             padding: 20px;
         }
 
@@ -26,7 +95,24 @@
         }
 
         .inventory-header h1 {
-            margin-bottom: 8px;
+            margin: 7px 0;
+            color: var(--win-navy);
+        }
+
+        .inventory-header p {
+            color: var(--win-muted);
+        }
+
+        .eyebrow {
+            color: #078fc9 !important;
+            font-weight: 800;
+            font-size: 12px;
+            letter-spacing: 1.3px;
+        }
+
+        #businessName {
+            color: #087eaf;
+            margin-top: 10px;
         }
 
         .inventory-stats {
@@ -39,20 +125,21 @@
         .inventory-stat,
         .inventory-panel {
             background: white;
-            border: 1px solid #e5eaf0;
-            border-radius: 12px;
+            border: 1px solid var(--win-border);
+            border-radius: 13px;
             padding: 20px;
+            box-shadow: 0 4px 16px rgba(7, 22, 41, .04);
         }
 
         .inventory-stat h3 {
-            color: #64748b;
+            color: var(--win-muted);
             font-size: 14px;
-            margin-bottom: 10px;
+            margin: 0 0 10px;
         }
 
         .inventory-stat strong {
             font-size: 23px;
-            color: #0f172a;
+            color: var(--win-navy);
             overflow-wrap: anywhere;
         }
 
@@ -60,8 +147,13 @@
             margin-bottom: 25px;
         }
 
+        .inventory-panel h2 {
+            color: var(--win-navy);
+            margin-top: 0;
+        }
+
         .inventory-panel > p {
-            color: #64748b;
+            color: var(--win-muted);
             margin-top: 6px;
         }
 
@@ -76,6 +168,7 @@
             display: block;
             font-weight: 600;
             margin-bottom: 6px;
+            color: #243b55;
         }
 
         .inventory-form input,
@@ -85,9 +178,18 @@
             width: 100%;
             padding: 12px;
             border: 1px solid #cbd5e1;
-            border-radius: 7px;
+            border-radius: 8px;
             font: inherit;
             background: white;
+            color: var(--win-text);
+        }
+
+        .inventory-form input:focus,
+        .inventory-form textarea:focus,
+        .inventory-form select:focus,
+        .inventory-search:focus {
+            outline: 2px solid rgba(8, 169, 232, .2);
+            border-color: var(--win-blue);
         }
 
         .inventory-form textarea {
@@ -114,12 +216,12 @@
         .inventory-table td {
             padding: 13px;
             text-align: left;
-            border-bottom: 1px solid #e5eaf0;
+            border-bottom: 1px solid var(--win-border);
         }
 
         .inventory-table th {
-            background: #f1f5f9;
-            color: #334155;
+            background: #edf5fc;
+            color: #263f59;
             white-space: nowrap;
         }
 
@@ -172,7 +274,7 @@
 
         .inventory-empty {
             text-align: center;
-            color: #64748b;
+            color: var(--win-muted);
             padding: 30px;
         }
 
@@ -187,16 +289,124 @@
         }
 
         button:disabled {
-            opacity: 0.6;
+            opacity: .6;
             cursor: not-allowed;
         }
 
         .inventory-small-text {
             font-size: 13px;
-            color: #64748b;
+            color: var(--win-muted);
         }
 
-        @media (max-width: 600px) {
+        .win-ai-placeholder {
+            position: fixed;
+            right: 22px;
+            bottom: 100px;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 15px;
+            background: var(--win-navy);
+            color: white;
+            border: 1px solid rgba(25, 197, 237, .5);
+            border-radius: 30px;
+            box-shadow: 0 6px 22px rgba(7, 22, 41, .2);
+            font-size: 13px;
+        }
+
+        .win-ai-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, var(--win-blue), var(--win-cyan));
+            color: var(--win-navy);
+            font-weight: 900;
+            font-size: 15px;
+        }
+
+        .win-ai-placeholder strong {
+            display: block;
+            font-size: 13px;
+        }
+
+        .win-ai-placeholder small {
+            color: #b8d8e9;
+            font-size: 11px;
+        }
+
+        .mobile-bottom-nav {
+            position: fixed;
+            z-index: 30;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            min-height: 68px;
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            background: var(--win-navy);
+            border-top: 1px solid #1c3856;
+            padding: 7px 5px;
+            padding-bottom: max(7px, env(safe-area-inset-bottom));
+        }
+
+        .mobile-bottom-nav a {
+            color: #b9c9d9;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            text-align: center;
+            min-width: 0;
+        }
+
+        .mobile-bottom-nav a span:first-child {
+            font-size: 19px;
+            line-height: 1;
+        }
+
+        .mobile-bottom-nav a.active {
+            color: var(--win-cyan);
+        }
+
+        .dashboard-footer {
+            text-align: center;
+            color: var(--win-muted);
+            padding: 20px 10px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 700px) {
+            .workspace-topbar {
+                padding: 13px 15px;
+            }
+
+            .workspace-brand {
+                font-size: 16px;
+            }
+
+            .workspace-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+
+            .workspace-actions a,
+            .workspace-actions button {
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+
+            .inventory-container {
+                padding: 12px;
+                margin: 18px auto;
+            }
+
             .inventory-form {
                 grid-template-columns: 1fr;
             }
@@ -205,12 +415,25 @@
                 grid-column: auto;
             }
 
-            .inventory-container {
-                padding: 12px;
-            }
-
             .inventory-stat strong {
                 font-size: 21px;
+            }
+
+            .win-ai-placeholder {
+                right: 12px;
+                bottom: 82px;
+            }
+
+            .mobile-bottom-nav {
+                min-height: 64px;
+            }
+
+            .mobile-bottom-nav a {
+                font-size: 10px;
+            }
+
+            .mobile-bottom-nav a span:first-child {
+                font-size: 17px;
             }
         }
     </style>
@@ -218,12 +441,14 @@
 
 <body>
 
-<header class="navbar">
-    <a href="/dashboard.html" class="logo">WIN BUSINESS SUITE</a>
+<header class="workspace-topbar">
+    <a href="/dashboard.html" class="workspace-brand">WIN BUSINESS SUITE</a>
 
-    <div class="nav-actions">
+    <div class="workspace-actions">
         <span id="userName">Loading...</span>
-        <button id="logoutButton" class="btn-secondary">Log Out</button>
+        <a href="/notifications.html" aria-label="Notifications">Notifications</a>
+        <a href="/settings.html">Settings</a>
+        <button id="logoutButton" type="button">Log Out</button>
     </div>
 </header>
 
@@ -236,15 +461,9 @@
             <p>Manage products, prices and stock levels.</p>
             <h3 id="businessName">Loading business...</h3>
         </div>
-
-        <a href="/dashboard.html" class="btn-secondary">
-            Back to Dashboard
-        </a>
     </div>
 
-    <!-- INVENTORY SUMMARY -->
     <section class="inventory-stats">
-
         <div class="inventory-stat">
             <h3>Total Products</h3>
             <strong id="totalProducts">0</strong>
@@ -271,12 +490,9 @@
             <strong id="potentialSalesValue">KSh 0.00</strong>
             <p class="inventory-small-text">Based on selling prices</p>
         </div>
-
     </section>
 
-    <!-- ADD AND EDIT PRODUCT -->
     <section class="inventory-panel">
-
         <h2 id="formTitle">Add New Product</h2>
         <p>Enter your product information below.</p>
 
@@ -388,12 +604,9 @@
             Stock is automatically reduced when sales and debtor credit
             transactions are recorded.
         </div>
-
     </section>
 
-    <!-- PRODUCT INVENTORY -->
     <section class="inventory-panel">
-
         <h2>Product Inventory</h2>
         <p>View and manage your products, organised by category.</p>
 
@@ -406,9 +619,7 @@
         >
 
         <div class="inventory-table-wrap">
-
             <table class="inventory-table">
-
                 <thead>
                     <tr>
                         <th>Product</th>
@@ -427,13 +638,10 @@
                         </td>
                     </tr>
                 </tbody>
-
             </table>
-
         </div>
 
         <p id="tableMessage" class="inventory-message"></p>
-
     </section>
 
     <footer class="dashboard-footer">
@@ -443,7 +651,43 @@
 
 </main>
 
+<div class="win-ai-placeholder" aria-label="WIN AI coming in version 2">
+    <div class="win-ai-icon">W</div>
+    <div>
+        <strong>WIN AI</strong>
+        <small>Coming in V2</small>
+    </div>
+</div>
+
+<nav class="mobile-bottom-nav" aria-label="Main navigation">
+    <a href="/dashboard.html">
+        <span>⌂</span>
+        <span>Overview</span>
+    </a>
+
+    <a href="/sales.html">
+        <span>▣</span>
+        <span>Sales & POS</span>
+    </a>
+
+    <a href="/inventory.html" class="active" aria-current="page">
+        <span>▤</span>
+        <span>Inventory</span>
+    </a>
+
+    <a href="/debtors.html">
+        <span>♧</span>
+        <span>Debtors</span>
+    </a>
+
+    <a href="/finance.html">
+        <span>▥</span>
+        <span>Finance</span>
+    </a>
+</nav>
+
 <script src="/js/inventory.js"></script>
 
 </body>
 </html>
+```

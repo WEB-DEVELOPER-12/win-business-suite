@@ -1,18 +1,88 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Debtor Management | WIN Business Suite</title>
+
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/app-pages.css">
 
     <style>
+        :root {
+            --win-navy: #071629;
+            --win-navy-light: #10243e;
+            --win-blue: #08a9e8;
+            --win-cyan: #19c5ed;
+            --win-bg: #f3f7fc;
+            --win-text: #172b45;
+            --win-muted: #64748b;
+            --win-border: #e1e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding-bottom: 95px;
+            background: var(--win-bg);
+            color: var(--win-text);
+            font-family: Arial, sans-serif;
+        }
+
+        .workspace-topbar {
+            min-height: 72px;
+            padding: 12px 24px;
+            background: var(--win-navy);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .workspace-brand {
+            color: white;
+            text-decoration: none;
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: .5px;
+        }
+
+        .workspace-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .workspace-actions a,
+        .workspace-actions button {
+            border: 1px solid rgba(255,255,255,.2);
+            border-radius: 8px;
+            padding: 9px 13px;
+            background: var(--win-navy-light);
+            color: white;
+            text-decoration: none;
+            font: inherit;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .workspace-actions a:hover,
+        .workspace-actions button:hover {
+            background: #173b60;
+        }
+
         .debtors-container {
             width: 92%;
             max-width: 1250px;
-            margin: 35px auto;
+            margin: 30px auto;
         }
 
         .page-heading {
@@ -42,12 +112,6 @@
             line-height: 1.6;
         }
 
-        .back-dashboard {
-            color: var(--win-blue);
-            font-weight: 700;
-            text-decoration: none;
-        }
-
         .debtor-stats,
         .report-stats {
             display: grid;
@@ -61,6 +125,7 @@
             background: white;
             border: 1px solid var(--win-border);
             border-radius: 14px;
+            box-shadow: 0 4px 16px rgba(7, 22, 41, .04);
         }
 
         .stat-card p {
@@ -86,6 +151,7 @@
             background: white;
             border: 1px solid var(--win-border);
             border-radius: 15px;
+            box-shadow: 0 4px 16px rgba(7, 22, 41, .04);
         }
 
         .panel-heading {
@@ -272,8 +338,6 @@
             color: #15803d;
         }
 
-        /* DEBTOR REPORTS */
-
         .report-filters {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -385,6 +449,83 @@
             gap: 12px;
         }
 
+        .win-ai-placeholder {
+            position: fixed;
+            right: 22px;
+            bottom: 100px;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 15px;
+            background: var(--win-navy);
+            color: white;
+            border: 1px solid rgba(25, 197, 237, .5);
+            border-radius: 30px;
+            box-shadow: 0 6px 22px rgba(7, 22, 41, .2);
+            font-size: 13px;
+        }
+
+        .win-ai-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, var(--win-blue), var(--win-cyan));
+            color: var(--win-navy);
+            font-weight: 900;
+            font-size: 15px;
+        }
+
+        .win-ai-placeholder strong {
+            display: block;
+            font-size: 13px;
+        }
+
+        .win-ai-placeholder small {
+            color: #b8d8e9;
+            font-size: 11px;
+        }
+
+        .mobile-bottom-nav {
+            position: fixed;
+            z-index: 30;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            min-height: 68px;
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            background: var(--win-navy);
+            border-top: 1px solid #1c3856;
+            padding: 7px 5px;
+            padding-bottom: max(7px, env(safe-area-inset-bottom));
+        }
+
+        .mobile-bottom-nav a {
+            color: #b9c9d9;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            text-align: center;
+            min-width: 0;
+        }
+
+        .mobile-bottom-nav a span:first-child {
+            font-size: 19px;
+            line-height: 1;
+        }
+
+        .mobile-bottom-nav a.active {
+            color: var(--win-cyan);
+        }
+
         @media (max-width: 900px) {
             .debtor-stats,
             .report-stats {
@@ -397,6 +538,25 @@
         }
 
         @media (max-width: 600px) {
+            .workspace-topbar {
+                padding: 13px 15px;
+            }
+
+            .workspace-brand {
+                font-size: 16px;
+            }
+
+            .workspace-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+
+            .workspace-actions a,
+            .workspace-actions button {
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+
             .debtors-container {
                 width: 94%;
                 margin: 22px auto;
@@ -439,22 +599,39 @@
             .report-status-list {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
+
+            .win-ai-placeholder {
+                right: 12px;
+                bottom: 82px;
+            }
+
+            .mobile-bottom-nav {
+                min-height: 64px;
+            }
+
+            .mobile-bottom-nav a {
+                font-size: 10px;
+            }
+
+            .mobile-bottom-nav a span:first-child {
+                font-size: 17px;
+            }
         }
     </style>
 </head>
 
 <body>
 
-    <nav class="navbar">
-        <a href="/dashboard.html" class="logo">WIN BUSINESS SUITE</a>
+    <header class="workspace-topbar">
+        <a href="/dashboard.html" class="workspace-brand">WIN BUSINESS SUITE</a>
 
-        <div class="nav-actions">
+        <div class="workspace-actions">
             <span id="userName">Loading...</span>
-            <button id="logoutButton" class="btn-secondary" type="button">
-                Log Out
-            </button>
+            <a href="/notifications.html">Notifications</a>
+            <a href="/settings.html">Settings</a>
+            <button id="logoutButton" type="button">Log Out</button>
         </div>
-    </nav>
+    </header>
 
     <main class="debtors-container">
 
@@ -464,16 +641,9 @@
                 <h1>Debtor Management</h1>
                 <p>Manage credit customers, goods taken, payments and outstanding balances.</p>
             </div>
-
-            <a href="/dashboard.html" class="back-dashboard">
-                ← Back to Dashboard
-            </a>
         </div>
 
-        <!-- DEBTOR SUMMARY -->
-
         <section class="debtor-stats">
-
             <div class="stat-card">
                 <div class="stat-icon">♙</div>
                 <p>Total Debtors</p>
@@ -497,13 +667,9 @@
                 <p>Customer Credit</p>
                 <h2 id="totalCustomerCredit">--</h2>
             </div>
-
         </section>
 
-        <!-- REGISTER DEBTOR -->
-
         <section class="debtor-panel" id="registerDebtorPanel">
-
             <div class="panel-heading">
                 <div>
                     <h2>Register New Debtor</h2>
@@ -512,7 +678,6 @@
             </div>
 
             <form id="debtorForm">
-
                 <div class="debtor-form-grid">
 
                     <div class="form-group">
@@ -564,15 +729,10 @@
                 </div>
 
                 <div id="debtorFormMessage" class="message-box" aria-live="polite"></div>
-
             </form>
-
         </section>
 
-        <!-- DEBTOR LIST -->
-
         <section class="debtor-panel">
-
             <div class="panel-heading">
                 <div>
                     <h2>Debtor Accounts</h2>
@@ -581,7 +741,6 @@
             </div>
 
             <div class="debtor-toolbar">
-
                 <input type="search" id="debtorSearch" class="search-input"
                        placeholder="Search by customer name or phone..."
                        aria-label="Search debtors">
@@ -594,7 +753,6 @@
                     <option value="customer_credit">Customer Credit</option>
                     <option value="no_activity">No Activity</option>
                 </select>
-
             </div>
 
             <div class="table-wrapper">
@@ -622,12 +780,7 @@
             </div>
 
             <div id="debtorListMessage" class="message-box" aria-live="polite"></div>
-
         </section>
-
-        <!-- DEBTOR REPORTS -->
-
-
 
         <footer class="debtor-footer">
             <span>WIN Business Suite © 2026</span>
@@ -636,7 +789,43 @@
 
     </main>
 
+    <div class="win-ai-placeholder" aria-label="WIN AI coming in version 2">
+        <div class="win-ai-icon">W</div>
+        <div>
+            <strong>WIN AI</strong>
+            <small>Coming in V2</small>
+        </div>
+    </div>
+
+    <nav class="mobile-bottom-nav" aria-label="Main navigation">
+        <a href="/dashboard.html">
+            <span>⌂</span>
+            <span>Overview</span>
+        </a>
+
+        <a href="/sales.html">
+            <span>▣</span>
+            <span>Sales & POS</span>
+        </a>
+
+        <a href="/inventory.html">
+            <span>▤</span>
+            <span>Inventory</span>
+        </a>
+
+        <a href="/debtors.html" class="active" aria-current="page">
+            <span>♧</span>
+            <span>Debtors</span>
+        </a>
+
+        <a href="/finance.html">
+            <span>▥</span>
+            <span>Finance</span>
+        </a>
+    </nav>
+
     <script src="/js/debtors.js"></script>
 
 </body>
 </html>
+```

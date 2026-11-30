@@ -24,6 +24,7 @@
 
     <link rel="stylesheet" href="/css/style.css">
 </head>
+
 <body>
     <header class="topbar">
         <a href="/" class="brand">
@@ -139,5 +140,32 @@
 
     <!-- WIN PWA Registration -->
     <script src="/js/pwa.js"></script>
+
+    <!-- Android First-Install Welcome Experience -->
+    <script>
+    (function () {
+        "use strict";
+
+        const isAndroidApp =
+            window.Capacitor &&
+            typeof window.Capacitor.isNativePlatform === "function" &&
+            window.Capacitor.isNativePlatform();
+
+        // Normal website visitors keep the existing landing page.
+        if (!isAndroidApp) return;
+
+        try {
+            const onboardingCompleted =
+                localStorage.getItem("win_android_onboarding_completed");
+
+            if (onboardingCompleted !== "true") {
+                window.location.replace("/android-welcome.html");
+            }
+        } catch (error) {
+            console.error("WIN onboarding check failed:", error);
+        }
+    })();
+    </script>
+
 </body>
 </html>

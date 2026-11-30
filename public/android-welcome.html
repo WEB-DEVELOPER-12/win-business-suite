@@ -1,0 +1,604 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#081426">
+    <title>Welcome to WIN Business Suite</title>
+
+    <style>
+        :root {
+            --navy: #081426;
+            --secondary: #102440;
+            --cyan: #16c8e8;
+            --white: #ffffff;
+            --muted: #a9b8ca;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            min-height: 100dvh;
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--navy);
+            color: var(--white);
+        }
+
+        button {
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .welcome {
+            min-height: 100vh;
+            min-height: 100dvh;
+            max-width: 600px;
+            margin: auto;
+            padding: max(22px, env(safe-area-inset-top)) 24px
+                     max(22px, env(safe-area-inset-bottom));
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            min-height: 48px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: .5px;
+        }
+
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: var(--cyan);
+            color: var(--navy);
+            display: grid;
+            place-items: center;
+            font-size: 24px;
+            font-weight: 900;
+        }
+
+        .skip {
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            padding: 10px;
+            font-size: 14px;
+        }
+
+        .content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 25px 0;
+        }
+
+        .illustration {
+            height: 225px;
+            flex-shrink: 0;
+            border-radius: 23px;
+            border: 1px solid rgba(22, 200, 232, .2);
+            background: linear-gradient(145deg, #102d4d, #0b1c32);
+            display: grid;
+            place-items: center;
+            margin-bottom: 27px;
+            overflow: hidden;
+        }
+
+        .illustration svg {
+            width: 190px;
+            height: 180px;
+            max-width: 85%;
+        }
+
+        .eyebrow {
+            color: var(--cyan);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .heading {
+            font-size: clamp(29px, 8vw, 38px);
+            line-height: 1.17;
+            letter-spacing: -1px;
+            margin-bottom: 13px;
+        }
+
+        .heading span {
+            color: var(--cyan);
+        }
+
+        .description {
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.7;
+            max-width: 470px;
+        }
+
+        .v2-label {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 8px 13px;
+            border: 1px solid rgba(22, 200, 232, .5);
+            border-radius: 20px;
+            color: var(--cyan);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .footer {
+            padding-top: 12px;
+        }
+
+        .progress {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 22px;
+        }
+
+        .progress span {
+            height: 4px;
+            flex: 1;
+            border-radius: 10px;
+            background: #263b52;
+        }
+
+        .progress span.active {
+            background: var(--cyan);
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .previous {
+            min-width: 105px;
+            padding: 15px;
+            border: 1px solid #38506a;
+            border-radius: 12px;
+            background: transparent;
+            color: var(--white);
+        }
+
+        .previous[hidden] {
+            display: none;
+        }
+
+        .next {
+            flex: 1;
+            padding: 16px;
+            border: 0;
+            border-radius: 12px;
+            background: var(--cyan);
+            color: var(--navy);
+            font-weight: 800;
+            font-size: 15px;
+        }
+
+        button:focus-visible {
+            outline: 3px solid white;
+            outline-offset: 3px;
+        }
+
+        .tagline {
+            text-align: center;
+            color: #71849b;
+            font-size: 11px;
+            margin-top: 20px;
+            letter-spacing: .5px;
+        }
+
+        @media (max-height: 700px) {
+            .content {
+                padding: 15px 0;
+            }
+
+            .illustration {
+                height: 175px;
+                margin-bottom: 20px;
+            }
+
+            .illustration svg {
+                height: 145px;
+            }
+
+            .heading {
+                font-size: 29px;
+            }
+
+            .description {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="welcome">
+
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-mark">W</div>
+            <span>WIN BUSINESS SUITE</span>
+        </div>
+
+        <button class="skip" id="skipButton" type="button">
+            Skip
+        </button>
+    </header>
+
+    <section class="content" aria-live="polite">
+
+        <div class="illustration" id="illustration"></div>
+
+        <p class="eyebrow" id="eyebrow"></p>
+
+        <h1 class="heading" id="heading"></h1>
+
+        <p class="description" id="description"></p>
+
+        <span class="v2-label" id="v2Label" hidden>
+            COMING IN V2
+        </span>
+
+    </section>
+
+    <footer class="footer">
+
+        <div class="progress" id="progress"
+             aria-label="Onboarding progress"></div>
+
+        <div class="actions">
+
+            <button class="previous" id="previousButton"
+                    type="button" hidden>
+                Previous
+            </button>
+
+            <button class="next" id="nextButton" type="button">
+                Next
+            </button>
+
+        </div>
+
+        <p class="tagline">
+            MANAGE EVERYTHING. GROW SMARTER.
+        </p>
+
+    </footer>
+
+</main>
+
+<script>
+"use strict";
+
+const STORAGE_KEY = "win_android_onboarding_completed";
+
+const icons = {
+
+    welcome: `
+    <svg viewBox="0 0 200 180" fill="none"
+         xmlns="http://www.w3.org/2000/svg">
+        <rect x="43" y="25" width="114" height="130"
+              rx="25" fill="#16c8e8" opacity=".12"
+              stroke="#16c8e8" stroke-width="2"/>
+        <path d="M65 65 L82 120 L100 85 L118 120 L136 65"
+              stroke="#16c8e8" stroke-width="10"
+              stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="100" cy="143" r="4" fill="#16c8e8"/>
+    </svg>`,
+
+    overview: `
+    <svg viewBox="0 0 200 180" fill="none"
+         xmlns="http://www.w3.org/2000/svg">
+        <rect x="25" y="22" width="150" height="130"
+              rx="14" fill="#102440" stroke="#16c8e8"
+              stroke-width="2"/>
+        <rect x="40" y="38" width="120" height="18"
+              rx="5" fill="#16c8e8" opacity=".2"/>
+        <rect x="43" y="104" width="18" height="32"
+              rx="4" fill="#16c8e8"/>
+        <rect x="73" y="84" width="18" height="52"
+              rx="4" fill="#16c8e8" opacity=".7"/>
+        <rect x="103" y="65" width="18" height="71"
+              rx="4" fill="#16c8e8" opacity=".5"/>
+        <rect x="133" y="48" width="18" height="88"
+              rx="4" fill="#16c8e8" opacity=".9"/>
+        <path d="M43 145 H157" stroke="#7892aa"
+              stroke-width="2"/>
+    </svg>`,
+
+    sales: `
+    <svg viewBox="0 0 200 180" fill="none"
+         xmlns="http://www.w3.org/2000/svg">
+        <rect x="36" y="20" width="128" height="140"
+              rx="15" fill="#102440" stroke="#16c8e8"
+              stroke-width="2"/>
+        <rect x="53" y="37" width="94" height="38"
+              rx="7" fill="#16c8e8" opacity=".2"/>
+        <path d="M66 50 H134 M66 61 H105"
+              stroke="#16c8e8" stroke-width="4"
+              stroke-linecap="round"/>
+        <rect x="53" y="88" width="94" height="13"
+              rx="4" fill="#7892aa" opacity=".4"/>
+        <rect x="53" y="110" width="94" height="30"
+              rx="7" fill="#16c8e8"/>
+        <path d="M77 125 L91 134 L122 116"
+              stroke="#081426" stroke-width="5"
+              stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`,
+
+    inventory: `
+    <svg viewBox="0 0 200 180" fill="none"
+         xmlns="http://www.w3.org/2000/svg">
+        <path d="M35 65 L75 43 L115 65 V112 L75 134 L35 112 Z"
+              fill="#16c8e8" opacity=".16"
+              stroke="#16c8e8" stroke-width="2"/>
+        <path d="M75 43 V88 M35 65 L75 88 L115 65"
+              stroke="#16c8e8" stroke-width="2"/>
+        <path d="M105 48 L140 29 L175 48 V89 L140 109 L105 89 Z"
+              fill="#16c8e8" opacity=".2"
+              stroke="#16c8e8" stroke-width="2"/>
+        <path d="M140 29 V70 M105 48 L140 70 L175 48"
+              stroke="#16c8e8" stroke-width="2"/>
+        <path d="M75 88 V134 M140 70 V109"
+              stroke="#16c8e8" stroke-width="2"/>
+        <path d="M47 151 H153" stroke="#16c8e8"
+              stroke-width="4" stroke-linecap="round"/>
+    </svg>`,
+
+    finance: `
+    <svg viewBox="0 0 200 180" fill="none"
+         xmlns="http://www.w3.org/2000/svg">
+        <circle cx="100" cy="88" r="59"
+                fill="#16c8e8" opacity=".1"
+                stroke="#16c8e8" stroke-width="2"/>
+        <path d="M100 44 V132 M121 61 C114 47 82 48 77 67
+                 C70 91 126 80 124 106
+                 C121 130 85 135 72 115"
+              stroke="#16c8e8" stroke-width="7"
+              stroke-linecap="round"/>
+        <path d="M42 148 H158" stroke="#16c8e8"
+              stroke-width="3" stroke-linecap="round"/>
+    </svg>`,
+
+    debtors: `
+    <svg viewBox="0 0 200 180" fill="none"
+         xmlns="http://www.w3.org/2000/svg">
+        <circle cx="75" cy="58" r="23"
+                fill="#16c8e8" opacity=".2"
+                stroke="#16c8e8" stroke-width="2"/>
+        <path d="M35 130 C35 99 50 87 75 87
+                 C100 87 115 99 115 130"
+              stroke="#16c8e8" stroke-width="5"
+              stroke-linecap="round"/>
+        <rect x="108" y="48" width="59" height="78"
+              rx="10" fill="#102440" stroke="#16c8e8"
+              stroke-width="2"/>
+        <path d="M120 67 H155 M120 81 H155"
+              stroke="#16c8e8" stroke-width="3"
+              stroke-linecap="round"/>
+        <circle cx="137" cy="103" r="11"
+                fill="#16c8e8" opacity=".2"
+                stroke="#16c8e8" stroke-width="2"/>
+        <path d="M132 103 L136 107 L143 98"
+              stroke="#16c8e8" stroke-width="2.5"
+              stroke-linecap="round"/>
+    </svg>`,
+
+    ai: `
+    <svg viewBox="0 0 200 180" fill="none"
+         xmlns="http://www.w3.org/2000/svg">
+        <rect x="39" y="35" width="122" height="105"
+              rx="20" fill="#16c8e8" opacity=".1"
+              stroke="#16c8e8" stroke-width="2"/>
+        <path d="M100 19 V35 M100 140 V157
+                 M22 87 H39 M161 87 H178"
+              stroke="#16c8e8" stroke-width="4"
+              stroke-linecap="round"/>
+        <circle cx="100" cy="19" r="5" fill="#16c8e8"/>
+        <circle cx="100" cy="157" r="5" fill="#16c8e8"/>
+        <circle cx="22" cy="87" r="5" fill="#16c8e8"/>
+        <circle cx="178" cy="87" r="5" fill="#16c8e8"/>
+        <path d="M75 82 L92 99 L126 66"
+              stroke="#16c8e8" stroke-width="7"
+              stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M71 119 H129" stroke="#16c8e8"
+              stroke-width="3" stroke-linecap="round"/>
+    </svg>`,
+
+    growth: `
+    <svg viewBox="0 0 200 180" fill="none"
+         xmlns="http://www.w3.org/2000/svg">
+        <path d="M32 145 H170" stroke="#7892aa"
+              stroke-width="3" stroke-linecap="round"/>
+        <rect x="45" y="105" width="24" height="40"
+              rx="4" fill="#16c8e8" opacity=".4"/>
+        <rect x="84" y="82" width="24" height="63"
+              rx="4" fill="#16c8e8" opacity=".65"/>
+        <rect x="123" y="53" width="24" height="92"
+              rx="4" fill="#16c8e8"/>
+        <path d="M42 82 L82 59 L111 68 L157 25"
+              stroke="#16c8e8" stroke-width="5"
+              stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M132 25 H157 V50"
+              stroke="#16c8e8" stroke-width="5"
+              stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`
+};
+
+const slides = [
+    {
+        eyebrow: "WELCOME TO WIN",
+        title: "Manage Everything.",
+        highlight: "Grow Smarter.",
+        description: "Your business, one connected platform.",
+        icon: "welcome"
+    },
+    {
+        eyebrow: "YOUR BUSINESS",
+        title: "Business",
+        highlight: "Overview.",
+        description: "See how your business is performing.",
+        icon: "overview"
+    },
+    {
+        eyebrow: "SELL SMARTER",
+        title: "Sales",
+        highlight: "& POS.",
+        description: "Record and manage your sales.",
+        icon: "sales"
+    },
+    {
+        eyebrow: "STAY ORGANIZED",
+        title: "Inventory",
+        highlight: "Management.",
+        description: "Track products and stock levels.",
+        icon: "inventory"
+    },
+    {
+        eyebrow: "UNDERSTAND YOUR NUMBERS",
+        title: "Finance",
+        highlight: "Management.",
+        description: "Track income and expenses.",
+        icon: "finance"
+    },
+    {
+        eyebrow: "MANAGE DEBTORS",
+        title: "Debtor",
+        highlight: "Management.",
+        description: "Track outstanding debts and payments.",
+        icon: "debtors"
+    },
+    {
+        eyebrow: "SMARTER BUSINESS TECHNOLOGY",
+        title: "Introducing",
+        highlight: "WIN AI.",
+        description: "Your future smart business assistant.",
+        icon: "ai",
+        v2: true
+    },
+    {
+        eyebrow: "YOUR JOURNEY STARTS HERE",
+        title: "Ready to",
+        highlight: "Grow?",
+        description: "Sign in or register your business and start managing smarter.",
+        icon: "growth"
+    }
+];
+
+let currentSlide = 0;
+
+const illustration = document.getElementById("illustration");
+const eyebrow = document.getElementById("eyebrow");
+const heading = document.getElementById("heading");
+const description = document.getElementById("description");
+const progress = document.getElementById("progress");
+const nextButton = document.getElementById("nextButton");
+const previousButton = document.getElementById("previousButton");
+const skipButton = document.getElementById("skipButton");
+const v2Label = document.getElementById("v2Label");
+
+function renderProgress() {
+    progress.innerHTML = "";
+
+    slides.forEach((slide, index) => {
+        const segment = document.createElement("span");
+
+        if (index <= currentSlide) {
+            segment.classList.add("active");
+        }
+
+        progress.appendChild(segment);
+    });
+}
+
+function renderSlide() {
+    const slide = slides[currentSlide];
+
+    eyebrow.textContent = slide.eyebrow;
+
+    heading.replaceChildren(
+        document.createTextNode(slide.title + " ")
+    );
+
+    const highlight = document.createElement("span");
+    highlight.textContent = slide.highlight;
+    heading.appendChild(highlight);
+
+    description.textContent = slide.description;
+
+    // Illustrations are fixed SVG assets defined above.
+    illustration.innerHTML = icons[slide.icon];
+
+    v2Label.hidden = !slide.v2;
+
+    previousButton.hidden = currentSlide === 0;
+
+    skipButton.hidden = currentSlide === slides.length - 1;
+
+    nextButton.textContent =
+        currentSlide === slides.length - 1
+            ? "Get Started"
+            : "Next";
+
+    renderProgress();
+}
+
+function finishOnboarding() {
+    try {
+        localStorage.setItem(STORAGE_KEY, "true");
+        window.location.replace("/login.html");
+    } catch (error) {
+        console.error("Unable to save onboarding completion:", error);
+        alert("Unable to save your progress. Please try again.");
+    }
+}
+
+nextButton.addEventListener("click", () => {
+    if (currentSlide === slides.length - 1) {
+        finishOnboarding();
+        return;
+    }
+
+    currentSlide++;
+    renderSlide();
+});
+
+previousButton.addEventListener("click", () => {
+    if (currentSlide > 0) {
+        currentSlide--;
+        renderSlide();
+    }
+});
+
+skipButton.addEventListener("click", finishOnboarding);
+
+renderSlide();
+
+</script>
+
+</body>
+</html>

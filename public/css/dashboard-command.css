@@ -1,7 +1,6 @@
-
 /* =========================================
-   WIN BUSINESS SUITE — COMMAND CENTRE
-   Responsive dashboard styling
+   WIN BUSINESS SUITE — UNIFIED COMMAND CENTRE
+   Desktop, tablet and mobile navigation
    ========================================= */
 
 body.win-dashboard {
@@ -16,148 +15,74 @@ body.win-dashboard {
 }
 
 .dashboard-layout {
-    display: flex;
+    display: block;
     min-height: 100vh;
 }
 
-/* SIDEBAR */
-
-.dashboard-sidebar {
-    width: 255px;
-    min-width: 255px;
-    background: #101b2d;
-    border-right: 1px solid #223149;
-    padding: 25px 16px;
-    display: flex;
-    flex-direction: column;
+.dashboard-main {
+    width: 100%;
+    min-width: 0;
+    padding: 0 35px 115px;
 }
 
+/* BRAND */
+
 .sidebar-brand {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     color: #fff;
     text-decoration: none;
-    padding: 5px 10px 30px;
+    flex-shrink: 0;
 }
 
 .brand-icon {
-    width: 43px;
-    height: 43px;
+    width: 39px;
+    height: 39px;
     display: grid;
     place-items: center;
     background: linear-gradient(135deg, #06b6d4, #2563eb);
     color: white;
-    font-size: 24px;
+    font-size: 22px;
     font-weight: 900;
-    border-radius: 12px;
+    border-radius: 11px;
     flex-shrink: 0;
 }
 
-.sidebar-brand strong {
+.sidebar-brand strong,
+.sidebar-brand small {
     display: block;
-    font-size: 21px;
+}
+
+.sidebar-brand strong {
+    font-size: 19px;
     letter-spacing: 2px;
 }
 
 .sidebar-brand small {
-    display: block;
-    font-size: 9px;
+    font-size: 8px;
     color: #8da3bd;
-    letter-spacing: 1.5px;
+    letter-spacing: 1.3px;
     margin-top: 3px;
 }
 
-.sidebar-section {
-    margin-bottom: 25px;
-}
-
-.sidebar-label {
-    color: #71839d;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    padding: 0 12px;
-    margin-bottom: 12px;
-}
-
-.sidebar-link {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-    width: 100%;
-    padding: 12px;
-    margin: 4px 0;
-    border: 0;
-    border-radius: 9px;
-    color: #aebdd0;
-    background: transparent;
-    text-decoration: none;
-    font-size: 13px;
-    text-align: left;
-    cursor: pointer;
-    transition: 0.2s ease;
-}
-
-.sidebar-link span {
-    width: 20px;
-    font-size: 17px;
-    text-align: center;
-}
-
-.sidebar-link:hover,
-.sidebar-link.active {
-    background: #17324a;
-    color: #38d7ed;
-}
-
-.sidebar-bottom {
-    margin-top: auto;
-}
-
-.logout-link:hover {
-    color: #fb7185;
-    background: #3b1e2b;
-}
-
-.sidebar-footer {
-    border-top: 1px solid #26364d;
-    padding: 20px 10px 0;
-    margin-top: 10px;
-}
-
-.sidebar-footer strong,
-.sidebar-footer small {
-    display: block;
-}
-
-.sidebar-footer strong {
-    font-size: 11px;
-    color: #cbd8e8;
-}
-
-.sidebar-footer small {
-    color: #71839d;
-    font-size: 10px;
-    margin-top: 6px;
-}
-
-/* MAIN AREA */
-
-.dashboard-main {
-    flex: 1;
-    min-width: 0;
-    padding: 0 35px 25px;
-}
+/* TOP NAVIGATION */
 
 .dashboard-topbar {
     min-height: 85px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 15px;
+    gap: 20px;
     border-bottom: 1px solid #1e2d42;
     margin-bottom: 30px;
+}
+
+.topbar-heading {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    min-width: 0;
 }
 
 .topbar-label {
@@ -176,19 +101,56 @@ body.win-dashboard {
 .topbar-actions {
     display: flex;
     align-items: center;
-    gap: 18px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 13px;
+}
+
+.topbar-action-link,
+.topbar-logout-button {
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 11px;
+    border: 1px solid #34445b;
+    border-radius: 8px;
+    background: #121f32;
+    color: #cbd8e8;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.topbar-action-link:hover {
+    border-color: #16c8e8;
+    color: #67e8f9;
+}
+
+.topbar-logout-button {
+    background: #351e2a;
+    border-color: #623047;
+    color: #fda4af;
+}
+
+.topbar-logout-button:hover {
+    background: #4a2030;
+    border-color: #fb7185;
 }
 
 .topbar-user {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     min-width: 0;
 }
 
 .user-avatar {
-    width: 40px;
-    height: 40px;
+    width: 39px;
+    height: 39px;
     border-radius: 50%;
     display: grid;
     place-items: center;
@@ -212,6 +174,48 @@ body.win-dashboard {
     font-size: 10px;
     color: #8da3bd;
     margin-top: 4px;
+}
+
+/* NOTIFICATIONS */
+
+.notification-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.notification-bell {
+    position: relative;
+    width: 39px;
+    height: 39px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #34445b;
+    border-radius: 10px;
+    color: #cbd8e8;
+    background: #121f32;
+    text-decoration: none;
+}
+
+.notification-bell:hover {
+    color: #67e8f9;
+    border-color: #16c8e8;
+}
+
+.notification-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 18px;
+    height: 18px;
+    display: grid;
+    place-items: center;
+    padding: 0 4px;
+    border-radius: 20px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
 }
 
 /* WELCOME */
@@ -313,7 +317,7 @@ body.win-dashboard {
 
 .quick-actions-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 14px;
 }
 
@@ -352,7 +356,7 @@ body.win-dashboard {
     font-size: 11px;
 }
 
-/* OVERVIEW CARDS */
+/* BUSINESS OVERVIEW */
 
 .overview-grid {
     display: grid;
@@ -412,62 +416,47 @@ body.win-dashboard {
     margin-top: 12px;
 }
 
-/* MODULES */
+/* WIN AI — V2 PLACEHOLDER */
 
-.modules-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 15px;
-}
-
-.module-card {
-    display: block;
-    min-width: 0;
-    min-height: 175px;
-    padding: 20px;
-    border: 1px solid #273951;
+.win-ai-placeholder {
+    width: fit-content;
+    min-width: 190px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin: 20px 0 30px auto;
+    padding: 13px 18px;
+    border: 1px solid #17617a;
     border-radius: 13px;
-    background: #121f32;
-    color: inherit;
-    text-decoration: none;
-    transition: 0.2s ease;
+    background: linear-gradient(120deg, #10283e, #123c50);
+    color: #fff;
 }
 
-.module-card:hover {
-    border-color: #06b6d4;
-    background: #162b40;
-    transform: translateY(-3px);
-}
-
-.module-icon {
-    width: 40px;
-    height: 40px;
+.win-ai-placeholder-icon {
+    width: 39px;
+    height: 39px;
     display: grid;
     place-items: center;
     border-radius: 11px;
-    background: #123c50;
+    background: #164e63;
     color: #67e8f9;
-    font-size: 20px;
+    font-size: 23px;
 }
 
-.module-card h3 {
-    color: #e7f0fa;
-    font-size: 14px;
-    margin: 15px 0 7px;
+.win-ai-placeholder strong,
+.win-ai-placeholder small {
+    display: block;
 }
 
-.module-card p {
-    color: #8da3bd;
-    font-size: 11px;
-    line-height: 1.6;
-    min-height: 35px;
+.win-ai-placeholder strong {
+    font-size: 13px;
+    letter-spacing: 1px;
 }
 
-.module-arrow {
-    display: inline-block;
-    color: #22d3ee;
+.win-ai-placeholder small {
+    margin-top: 4px;
+    color: #67e8f9;
     font-size: 10px;
-    font-weight: 700;
 }
 
 /* SUBSCRIPTION */
@@ -561,10 +550,58 @@ body.win-dashboard {
     font-size: 10px;
 }
 
-/* MOBILE NAVIGATION - HIDDEN ON DESKTOP */
+/* FIVE-MODULE NAVIGATION */
 
 .mobile-bottom-nav {
-    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 4px;
+    min-height: 72px;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    background: #101b2d;
+    border-top: 1px solid #263b55;
+    box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.22);
+}
+
+.mobile-nav-link {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 5px 3px;
+    border-radius: 10px;
+    color: #9aacc2;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.2;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.mobile-nav-icon {
+    display: block;
+    font-size: 21px;
+    line-height: 1;
+}
+
+.mobile-nav-link:hover,
+.mobile-nav-link.active {
+    color: #38d7ed;
+    background: #17324a;
+}
+
+.mobile-nav-link:focus-visible {
+    outline: 2px solid #22d3ee;
+    outline-offset: -2px;
 }
 
 /* LIGHT MODE */
@@ -572,35 +609,6 @@ body.win-dashboard {
 .win-dashboard.light-mode {
     background: #f1f5f9;
     color: #172b42;
-}
-
-.win-dashboard.light-mode .dashboard-sidebar {
-    background: #fff;
-    border-color: #e2e8f0;
-}
-
-.win-dashboard.light-mode .sidebar-brand,
-.win-dashboard.light-mode .sidebar-link {
-    color: #334155;
-}
-
-.win-dashboard.light-mode .sidebar-link:hover,
-.win-dashboard.light-mode .sidebar-link.active {
-    background: #e0f7fb;
-    color: #087e9a;
-}
-
-.win-dashboard.light-mode .sidebar-label,
-.win-dashboard.light-mode .sidebar-footer small {
-    color: #8493a7;
-}
-
-.win-dashboard.light-mode .sidebar-footer {
-    border-color: #e2e8f0;
-}
-
-.win-dashboard.light-mode .sidebar-footer strong {
-    color: #334155;
 }
 
 .win-dashboard.light-mode .dashboard-topbar {
@@ -617,30 +625,41 @@ body.win-dashboard {
     color: #64748b;
 }
 
+.win-dashboard.light-mode .topbar-action-link,
+.win-dashboard.light-mode .notification-bell {
+    background: #fff;
+    border-color: #dce5ef;
+    color: #334155;
+}
+
+.win-dashboard.light-mode .topbar-logout-button {
+    background: #fff1f2;
+    border-color: #fecdd3;
+    color: #be123c;
+}
+
 .win-dashboard.light-mode .quick-action,
-.win-dashboard.light-mode .overview-card,
-.win-dashboard.light-mode .module-card {
+.win-dashboard.light-mode .overview-card {
     background: #fff;
     border-color: #dce5ef;
 }
 
-.win-dashboard.light-mode .quick-action,
-.win-dashboard.light-mode .module-card h3,
+.win-dashboard.light-mode .quick-action {
+    color: #172b42;
+}
+
 .win-dashboard.light-mode .overview-card h3 {
     color: #172b42;
 }
 
-.win-dashboard.light-mode .module-card:hover {
-    background: #f0faff;
-}
-
-.win-dashboard.light-mode .overview-card p,
-.win-dashboard.light-mode .module-card p {
+.win-dashboard.light-mode .overview-card p {
     color: #64748b;
 }
 
-.win-dashboard.light-mode .win-subscription-card {
-    box-shadow: 0 8px 25px rgba(15, 23, 42, 0.08);
+.win-dashboard.light-mode .win-ai-placeholder {
+    background: linear-gradient(120deg, #fff, #e8f8fc);
+    border-color: #b8e7f0;
+    color: #172b42;
 }
 
 .win-dashboard.light-mode .dashboard-footer {
@@ -648,104 +667,103 @@ body.win-dashboard {
     color: #64748b;
 }
 
+.win-dashboard.light-mode .mobile-bottom-nav {
+    background: #fff;
+    border-top-color: #dce5ef;
+    box-shadow: 0 -5px 20px rgba(15, 23, 42, 0.09);
+}
+
+.win-dashboard.light-mode .mobile-nav-link {
+    color: #64748b;
+}
+
+.win-dashboard.light-mode .mobile-nav-link:hover,
+.win-dashboard.light-mode .mobile-nav-link.active {
+    color: #087e9a;
+    background: #e0f7fb;
+}
+
 /* TABLET */
 
-@media (max-width: 1100px) {
-    .overview-grid,
-    .modules-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .quick-actions-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
+@media (max-width: 1000px) {
     .dashboard-main {
-        padding-left: 25px;
-        padding-right: 25px;
+        padding-left: 22px;
+        padding-right: 22px;
+    }
+
+    .overview-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .topbar-heading {
+        gap: 15px;
+    }
+
+    .topbar-actions {
+        gap: 8px;
+    }
+
+    .topbar-action-link,
+    .topbar-logout-button {
+        padding: 8px;
     }
 }
 
 /* MOBILE */
 
 @media (max-width: 760px) {
-    .dashboard-layout {
-        display: block;
-        min-height: 100vh;
-    }
-
-    .dashboard-sidebar {
-        width: 100%;
-        min-width: 0;
-        padding: 12px 15px;
-        border-right: 0;
-        border-bottom: 1px solid #223149;
-    }
-
-    .sidebar-brand {
-        padding: 3px 5px 12px;
-    }
-
-    .sidebar-brand strong {
-        font-size: 18px;
-    }
-
-    .sidebar-section {
-        margin-bottom: 8px;
-    }
-
-    .sidebar-section:first-of-type {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 4px;
-    }
-
-    .sidebar-label {
-        width: 100%;
-        margin-bottom: 5px;
-    }
-
-    .sidebar-link {
-        width: auto;
-        padding: 9px;
-        margin: 2px 0;
-        font-size: 11px;
-    }
-
-    .sidebar-bottom {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 5px;
-        margin-top: 5px;
-    }
-
-    .sidebar-bottom .sidebar-label {
-        width: 100%;
-    }
-
-    .sidebar-footer {
-        display: none;
-    }
-
     .dashboard-main {
-        padding: 0 16px 110px;
+        padding: 0 16px 105px;
     }
 
     .dashboard-topbar {
-        min-height: 70px;
-        margin-bottom: 18px;
+        min-height: 75px;
+        margin-bottom: 20px;
+        align-items: center;
+    }
+
+    .topbar-heading {
+        gap: 12px;
+    }
+
+    .sidebar-brand strong {
+        font-size: 16px;
+    }
+
+    .sidebar-brand small {
+        font-size: 7px;
+    }
+
+    .brand-icon {
+        width: 35px;
+        height: 35px;
+        font-size: 19px;
+    }
+
+    .topbar-label {
+        font-size: 8px;
     }
 
     .dashboard-topbar h2 {
-        font-size: 18px;
+        font-size: 17px;
+    }
+
+    .topbar-actions {
+        gap: 7px;
     }
 
     .topbar-user {
-        gap: 8px;
+        display: none;
     }
 
-    .user-avatar {
+    .topbar-action-link,
+    .topbar-logout-button {
+        min-height: 34px;
+        padding: 7px;
+        font-size: 10px;
+    }
+
+    .notification-bell {
         width: 35px;
         height: 35px;
     }
@@ -783,10 +801,6 @@ body.win-dashboard {
         font-size: 19px;
     }
 
-    .section-heading > div > p:last-child:not(.eyebrow) {
-        font-size: 11px;
-    }
-
     .overview-period {
         padding: 7px 9px;
         font-size: 10px;
@@ -813,14 +827,11 @@ body.win-dashboard {
         font-size: 10px;
     }
 
-    .overview-grid,
-    .modules-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+    .overview-grid {
         gap: 11px;
     }
 
-    .overview-card,
-    .module-card {
+    .overview-card {
         padding: 15px;
         border-radius: 12px;
     }
@@ -832,18 +843,6 @@ body.win-dashboard {
 
     .overview-card-top small {
         font-size: 8px;
-    }
-
-    .module-card {
-        min-height: 165px;
-    }
-
-    .module-card h3 {
-        font-size: 13px;
-    }
-
-    .module-card p {
-        font-size: 10px;
     }
 
     .win-dashboard .win-subscription-card {
@@ -886,80 +885,9 @@ body.win-dashboard {
         padding-bottom: 15px;
     }
 
-    /* FIXED MOBILE BOTTOM NAVIGATION */
-
-    .mobile-bottom-nav {
-        position: fixed;
-        z-index: 1000;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        display: grid;
-        grid-template-columns: repeat(6, minmax(0, 1fr));
-        align-items: stretch;
-        gap: 0;
-        min-height: 66px;
-        padding: 7px 3px calc(7px + env(safe-area-inset-bottom));
-        background: #101b2d;
-        border-top: 1px solid #263b55;
-        box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.22);
-    }
-
-    .mobile-nav-link {
-        min-width: 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 4px;
-        padding: 4px 1px;
-        border-radius: 9px;
-        color: #9aacc2;
-        text-decoration: none;
-        font-size: 9px;
-        font-weight: 600;
-        text-align: center;
-        line-height: 1.15;
-        transition: background 0.2s ease, color 0.2s ease;
-    }
-
-    .mobile-nav-icon {
-        display: block;
-        font-size: 19px;
-        line-height: 1;
-    }
-
-    .mobile-nav-link:hover,
-    .mobile-nav-link.active {
-        color: #38d7ed;
-        background: #17324a;
-    }
-
-    .mobile-nav-link:focus-visible {
-        outline: 2px solid #22d3ee;
-        outline-offset: -2px;
-    }
-
-    /* LIGHT MODE MOBILE NAVIGATION */
-
-    .win-dashboard.light-mode .mobile-bottom-nav {
-        background: #fff;
-        border-top-color: #dce5ef;
-        box-shadow: 0 -5px 20px rgba(15, 23, 42, 0.09);
-    }
-
-    .win-dashboard.light-mode .mobile-nav-link {
-        color: #64748b;
-    }
-
-    .win-dashboard.light-mode .mobile-nav-link:hover,
-    .win-dashboard.light-mode .mobile-nav-link.active {
-        color: #087e9a;
-        background: #e0f7fb;
-    }
-
-    .win-dashboard.light-mode .dashboard-sidebar {
-        border-color: #e2e8f0;
+    .win-ai-placeholder {
+        margin-top: 10px;
+        margin-bottom: 25px;
     }
 }
 
@@ -972,19 +900,55 @@ body.win-dashboard {
     }
 
     .dashboard-topbar {
-        min-height: 65px;
+        min-height: 68px;
+    }
+
+    .topbar-heading {
+        gap: 8px;
+    }
+
+    .sidebar-brand {
+        gap: 6px;
+    }
+
+    .sidebar-brand strong {
+        font-size: 14px;
+    }
+
+    .sidebar-brand small {
+        font-size: 6px;
+        letter-spacing: 0.8px;
+    }
+
+    .brand-icon {
+        width: 31px;
+        height: 31px;
+        font-size: 17px;
     }
 
     .dashboard-topbar h2 {
-        font-size: 16px;
+        font-size: 15px;
     }
 
-    .topbar-user strong {
-        font-size: 10px;
+    .topbar-label {
+        font-size: 7px;
+        letter-spacing: 0.8px;
     }
 
-    .topbar-user small {
+    .topbar-actions {
+        gap: 5px;
+    }
+
+    .topbar-action-link,
+    .topbar-logout-button {
+        min-height: 31px;
+        padding: 6px;
         font-size: 9px;
+    }
+
+    .notification-bell {
+        width: 32px;
+        height: 32px;
     }
 
     .command-welcome {
@@ -1004,13 +968,11 @@ body.win-dashboard {
         font-size: 9px;
     }
 
-    .overview-grid,
-    .modules-grid {
+    .overview-grid {
         gap: 8px;
     }
 
-    .overview-card,
-    .module-card {
+    .overview-card {
         padding: 12px;
     }
 
@@ -1018,44 +980,60 @@ body.win-dashboard {
         font-size: 19px;
     }
 
-    .module-card {
-        min-height: 155px;
+    .mobile-bottom-nav {
+        min-height: 66px;
+        padding-left: 5px;
+        padding-right: 5px;
+        gap: 2px;
     }
 
     .mobile-nav-link {
-        font-size: 8px;
+        font-size: 9px;
+        padding: 4px 1px;
     }
 
     .mobile-nav-icon {
-        font-size: 18px;
+        font-size: 19px;
     }
 }
 
 /* VERY SMALL PHONES */
 
 @media (max-width: 340px) {
-    .overview-grid,
-    .modules-grid,
+    .topbar-heading {
+        gap: 5px;
+    }
+
+    .sidebar-brand strong {
+        font-size: 12px;
+    }
+
+    .sidebar-brand small {
+        font-size: 5px;
+    }
+
+    .brand-icon {
+        width: 27px;
+        height: 27px;
+        font-size: 15px;
+    }
+
+    .topbar-action-link,
+    .topbar-logout-button {
+        font-size: 8px;
+        padding: 5px;
+    }
+
     .quick-actions-grid {
         grid-template-columns: 1fr;
     }
 
-    .overview-card,
-    .module-card {
-        padding: 16px;
-    }
-
-    .quick-action {
-        min-height: 58px;
-    }
-
-    .mobile-bottom-nav {
-        padding-left: 1px;
-        padding-right: 1px;
+    .overview-grid {
+        grid-template-columns: 1fr;
     }
 
     .mobile-nav-link {
-        font-size: 7px;
+        font-size: 8px;
     }
 
     .mobile-nav-icon {

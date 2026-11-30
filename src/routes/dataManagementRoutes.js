@@ -1,4 +1,6 @@
 
+"use strict";
+
 const express = require("express");
 const fs = require("fs");
 const path = require("path");
@@ -16,21 +18,55 @@ const backupDirectory = path.join(
     "business-backups"
 );
 
+// ========================================
+// VALIDATE BUSINESS ACCESS
+// ========================================
+
+function getBusinessId(req) {
+    const businessId = Number(req.session?.user?.business_id);
+
+    if (!Number.isSafeInteger(businessId) || businessId <= 0) {
+        return null;
+    }
+
+    return businessId;
+}
+
 function requireBusinessOwner(req, res, next) {
-    if (req.session.user.role !== "owner") {
+    if (req.session?.user?.role !== "owner") {
         return res.status(403).json({
             success: false,
             message: "Only the business owner can perform this action."
         });
     }
 
+    const businessId = getBusinessId(req);
+
+    if (!businessId) {
+        return res.status(400).json({
+            success: false,
+            message: "Your business account could not be identified."
+        });
+    }
+
     next();
 }
 
+// ========================================
+// FORMAT FILE SIZE
+// ========================================
+
 function formatBytes(bytes) {
-    if (bytes < 1024) return `${bytes} B`;
+    if (!Number.isFinite(bytes) || bytes < 0) {
+        return "Unknown";
+    }
+
+    if (bytes < 1024) {
+        return `${bytes} B`;
+    }
 
     const units = ["KB", "MB", "GB", "TB"];
+
     let size = bytes / 1024;
     let index = 0;
 
@@ -41,6 +77,21 @@ function formatBytes(bytes) {
 
     return `${size.toFixed(2)} ${units[index]}`;
 }
+
+// ========================================
+// PREPARE PRIVATE BACKUP DIRECTORY
+// ========================================
+
+async function ensureBackupDirectory() {
+    await fs.promises.mkdir(backupDirectory, {
+        recursive: true,
+        mode: 0o700
+    });
+}
+
+// ========================================
+// GET DATABASE STORAGE INFORMATION
+// ========================================
 
 async function getPostgresStorageInformation() {
     const result = await pool.query(`
@@ -61,11 +112,17 @@ async function getPostgresStorageInformation() {
     };
 }
 
+// ========================================
+// COLLECT BUSINESS DATA
+// ========================================
+
 async function getBusinessData(businessId) {
     const client = await pool.connect();
 
     try {
-        await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
+        await client.query(
+            "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY"
+        );
 
         const businessResult = await client.query(
             `SELECT
@@ -91,77 +148,114 @@ async function getBusinessData(businessId) {
             throw new Error("Business not found.");
         }
 
+        // Keep this list aligned with the existing database schema.
         const queries = [
             [
                 "users",
-                `SELECT id, business_id, full_name, email, phone, role, created_at
-                 FROM users WHERE business_id = $1`
+                `SELECT
+                    id,
+                    business_id,
+                    full_name,
+                    email,
+                    phone,
+                    role,
+                    created_at
+                 FROM users
+                 WHERE business_id = $1`
             ],
             [
                 "business_categories",
-                "SELECT * FROM business_categories WHERE business_id = $1"
+                `SELECT *
+                 FROM business_categories
+                 WHERE business_id = $1`
             ],
             [
                 "products",
-                "SELECT * FROM products WHERE business_id = $1"
+                `SELECT *
+                 FROM products
+                 WHERE business_id = $1`
             ],
             [
                 "customers",
-                "SELECT * FROM customers WHERE business_id = $1"
+                `SELECT *
+                 FROM customers
+                 WHERE business_id = $1`
             ],
             [
                 "suppliers",
-                "SELECT * FROM suppliers WHERE business_id = $1"
+                `SELECT *
+                 FROM suppliers
+                 WHERE business_id = $1`
             ],
             [
                 "purchases",
-                "SELECT * FROM purchases WHERE business_id = $1"
+                `SELECT *
+                 FROM purchases
+                 WHERE business_id = $1`
             ],
             [
                 "purchase_items",
                 `SELECT pi.*
                  FROM purchase_items pi
-                 INNER JOIN purchases p ON p.id = pi.purchase_id
+                 INNER JOIN purchases p
+                    ON p.id = pi.purchase_id
                  WHERE p.business_id = $1`
             ],
             [
                 "supplier_payments",
-                "SELECT * FROM supplier_payments WHERE business_id = $1"
+                `SELECT *
+                 FROM supplier_payments
+                 WHERE business_id = $1`
             ],
             [
                 "supplier_month_closures",
-                "SELECT * FROM supplier_month_closures WHERE business_id = $1"
+                `SELECT *
+                 FROM supplier_month_closures
+                 WHERE business_id = $1`
             ],
             [
                 "stock_movements",
-                "SELECT * FROM stock_movements WHERE business_id = $1"
+                `SELECT *
+                 FROM stock_movements
+                 WHERE business_id = $1`
             ],
             [
                 "subscriptions",
-                "SELECT * FROM subscriptions WHERE business_id = $1"
+                `SELECT *
+                 FROM subscriptions
+                 WHERE business_id = $1`
             ],
             [
                 "subscription_payments",
-                "SELECT * FROM subscription_payments WHERE business_id = $1"
+                `SELECT *
+                 FROM subscription_payments
+                 WHERE business_id = $1`
             ],
             [
                 "sales",
-                "SELECT * FROM sales WHERE business_id = $1"
+                `SELECT *
+                 FROM sales
+                 WHERE business_id = $1`
             ],
             [
                 "sale_items",
                 `SELECT si.*
                  FROM sale_items si
-                 INNER JOIN sales s ON s.id = si.sale_id
+                 INNER JOIN sales s
+                    ON s.id = si.sale_id
                  WHERE s.business_id = $1`
             ],
             [
                 "sale_payments",
-                "SELECT * FROM sale_payments WHERE business_id = $1"
+                `SELECT *
+                 FROM sale_payments
+                 WHERE business_id = $1`
             ],
             [
                 "debtor_transactions",
-                "SELECT * FROM debtor_transactions WHERE business_id = $1"
+                `SELECT *
+                 FROM debtor_transactions
+                 WHERE business_id = $1`
             ],
             [
                 "debtor_transaction_items",
@@ -173,23 +267,33 @@ async function getBusinessData(businessId) {
             ],
             [
                 "debtor_payments",
-                "SELECT * FROM debtor_payments WHERE business_id = $1"
+                `SELECT *
+                 FROM debtor_payments
+                 WHERE business_id = $1`
             ],
             [
                 "debtor_payment_allocations",
-                "SELECT * FROM debtor_payment_allocations WHERE business_id = $1"
+                `SELECT *
+                 FROM debtor_payment_allocations
+                 WHERE business_id = $1`
             ],
             [
                 "debtor_daily_notebooks",
-                "SELECT * FROM debtor_daily_notebooks WHERE business_id = $1"
+                `SELECT *
+                 FROM debtor_daily_notebooks
+                 WHERE business_id = $1`
             ],
             [
                 "debtor_monthly_notebooks",
-                "SELECT * FROM debtor_monthly_notebooks WHERE business_id = $1"
+                `SELECT *
+                 FROM debtor_monthly_notebooks
+                 WHERE business_id = $1`
             ],
             [
                 "support_messages",
-                "SELECT * FROM support_messages WHERE business_id = $1"
+                `SELECT *
+                 FROM support_messages
+                 WHERE business_id = $1`
             ]
         ];
 
@@ -218,12 +322,15 @@ async function getBusinessData(businessId) {
     }
 }
 
-// GET SERVER AND DATABASE CONNECTION STATUS.
+// ========================================
+// GET SERVER AND DATABASE STATUS
+// ========================================
+
 router.get("/status", async (req, res) => {
     try {
         await pool.query("SELECT 1 AS connected");
 
-        res.json({
+        return res.json({
             success: true,
             status: "connected",
             server: "online",
@@ -232,9 +339,12 @@ router.get("/status", async (req, res) => {
             checkedAt: new Date().toISOString()
         });
     } catch (error) {
-        console.error("Data management status error:", error);
+        console.error(
+            "Data management status error:",
+            error.message
+        );
 
-        res.status(503).json({
+        return res.status(503).json({
             success: false,
             status: "unavailable",
             server: "online",
@@ -244,155 +354,210 @@ router.get("/status", async (req, res) => {
     }
 });
 
-// GET POSTGRESQL DATABASE STORAGE INFORMATION.
+// ========================================
+// GET DATABASE STORAGE INFORMATION
+// ========================================
+
 router.get("/storage", async (req, res) => {
     try {
         const storage = await getPostgresStorageInformation();
 
-        res.json({
+        return res.json({
             success: true,
             storage
         });
     } catch (error) {
-        console.error("Storage information error:", error);
+        console.error(
+            "Storage information error:",
+            error.message
+        );
 
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: "Could not read database storage information."
         });
     }
 });
 
-// EXPORT THE LOGGED-IN BUSINESS'S DATA.
-router.get("/export", requireBusinessOwner, async (req, res) => {
-    const businessId = req.session.user.business_id;
+// ========================================
+// EXPORT BUSINESS DATA
+// ========================================
 
-    try {
-        const exportData = await getBusinessData(businessId);
+router.get(
+    "/export",
+    requireBusinessOwner,
+    async (req, res) => {
+        const businessId = getBusinessId(req);
 
-        const filename =
-            `win-business-data-${businessId}-${Date.now()}.json`;
+        try {
+            const exportData = await getBusinessData(businessId);
 
-        res.setHeader(
-            "Content-Type",
-            "application/json; charset=utf-8"
-        );
+            const filename =
+                `win-business-data-${businessId}-${Date.now()}.json`;
 
-        res.setHeader(
-            "Content-Disposition",
-            `attachment; filename="${filename}"`
-        );
+            res.setHeader(
+                "Content-Type",
+                "application/json; charset=utf-8"
+            );
 
-        res.json(exportData);
-    } catch (error) {
-        console.error("Business data export error:", error);
+            res.setHeader(
+                "Content-Disposition",
+                `attachment; filename="${filename}"`
+            );
 
-        res.status(500).json({
-            success: false,
-            message: "Could not export business data."
-        });
-    }
-});
+            return res.json(exportData);
+        } catch (error) {
+            console.error(
+                "Business data export error:",
+                error.message
+            );
 
-// CREATE A BUSINESS-SPECIFIC BACKUP.
-router.post("/backups", requireBusinessOwner, async (req, res) => {
-    const businessId = req.session.user.business_id;
-
-    try {
-        await fs.promises.mkdir(backupDirectory, {
-            recursive: true
-        });
-
-        const backupData = await getBusinessData(businessId);
-
-        const filename =
-            `business-${businessId}-backup-${Date.now()}.json`;
-
-        const backupPath = path.join(backupDirectory, filename);
-
-        const backupJson = JSON.stringify(backupData, null, 2);
-
-        await fs.promises.writeFile(
-            backupPath,
-            backupJson,
-            {
-                encoding: "utf8",
-                flag: "wx",
-                mode: 0o600
-            }
-        );
-
-        res.status(201).json({
-            success: true,
-            message: "Business backup created successfully.",
-            backup: {
-                filename,
-                createdAt: backupData.exportedAt,
-                size: formatBytes(
-                    Buffer.byteLength(backupJson, "utf8")
-                )
-            }
-        });
-    } catch (error) {
-        console.error("Business backup creation error:", error);
-
-        res.status(500).json({
-            success: false,
-            message: "Could not create a business backup."
-        });
-    }
-});
-
-// LIST ONLY THE LOGGED-IN BUSINESS'S BACKUPS.
-router.get("/backups", requireBusinessOwner, async (req, res) => {
-    const businessId = req.session.user.business_id;
-    const prefix = `business-${businessId}-backup-`;
-
-    try {
-        await fs.promises.mkdir(backupDirectory, {
-            recursive: true
-        });
-
-        const filenames = await fs.promises.readdir(backupDirectory);
-        const backups = [];
-
-        for (const filename of filenames) {
-            if (
-                !filename.startsWith(prefix) ||
-                !filename.endsWith(".json")
-            ) {
-                continue;
-            }
-
-            const backupPath = path.join(backupDirectory, filename);
-            const stats = await fs.promises.stat(backupPath);
-
-            if (!stats.isFile()) continue;
-
-            backups.push({
-                filename,
-                createdAt: stats.mtime.toISOString(),
-                size: formatBytes(stats.size),
-                sizeBytes: stats.size
+            return res.status(500).json({
+                success: false,
+                message: "Could not export business data."
             });
         }
-
-        backups.sort((a, b) =>
-            new Date(b.createdAt) - new Date(a.createdAt)
-        );
-
-        res.json({
-            success: true,
-            backups
-        });
-    } catch (error) {
-        console.error("Business backup list error:", error);
-
-        res.status(500).json({
-            success: false,
-            message: "Could not load business backups."
-        });
     }
-});
+);
+
+// ========================================
+// CREATE BUSINESS BACKUP
+// ========================================
+
+router.post(
+    "/backups",
+    requireBusinessOwner,
+    async (req, res) => {
+        const businessId = getBusinessId(req);
+
+        try {
+            await ensureBackupDirectory();
+
+            const backupData = await getBusinessData(businessId);
+
+            const filename =
+                `business-${businessId}-backup-${Date.now()}.json`;
+
+            const backupPath = path.join(
+                backupDirectory,
+                filename
+            );
+
+            const backupJson = JSON.stringify(
+                backupData,
+                null,
+                2
+            );
+
+            const backupSize = Buffer.byteLength(
+                backupJson,
+                "utf8"
+            );
+
+            await fs.promises.writeFile(
+                backupPath,
+                backupJson,
+                {
+                    encoding: "utf8",
+                    flag: "wx",
+                    mode: 0o600
+                }
+            );
+
+            return res.status(201).json({
+                success: true,
+                message: "Business backup created successfully.",
+                backup: {
+                    filename,
+                    createdAt: backupData.exportedAt,
+                    size: formatBytes(backupSize),
+                    sizeBytes: backupSize
+                }
+            });
+        } catch (error) {
+            console.error(
+                "Business backup creation error:",
+                error.message
+            );
+
+            return res.status(500).json({
+                success: false,
+                message: "Could not create a business backup."
+            });
+        }
+    }
+);
+
+// ========================================
+// LIST BUSINESS BACKUPS
+// ========================================
+
+router.get(
+    "/backups",
+    requireBusinessOwner,
+    async (req, res) => {
+        const businessId = getBusinessId(req);
+
+        const prefix = `business-${businessId}-backup-`;
+
+        try {
+            await ensureBackupDirectory();
+
+            const filenames = await fs.promises.readdir(
+                backupDirectory
+            );
+
+            const backups = [];
+
+            for (const filename of filenames) {
+                if (
+                    !filename.startsWith(prefix) ||
+                    !filename.endsWith(".json")
+                ) {
+                    continue;
+                }
+
+                const backupPath = path.join(
+                    backupDirectory,
+                    filename
+                );
+
+                const stats = await fs.promises.stat(
+                    backupPath
+                );
+
+                if (!stats.isFile()) {
+                    continue;
+                }
+
+                backups.push({
+                    filename,
+                    createdAt: stats.mtime.toISOString(),
+                    size: formatBytes(stats.size),
+                    sizeBytes: stats.size
+                });
+            }
+
+            backups.sort((a, b) =>
+                new Date(b.createdAt) - new Date(a.createdAt)
+            );
+
+            return res.json({
+                success: true,
+                backups
+            });
+        } catch (error) {
+            console.error(
+                "Business backup list error:",
+                error.message
+            );
+
+            return res.status(500).json({
+                success: false,
+                message: "Could not load business backups."
+            });
+        }
+    }
+);
 
 module.exports = router;

@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -32,20 +32,24 @@
             background: var(--background);
             color: var(--text);
             min-height: 100vh;
+            padding-bottom: 95px;
         }
 
         .topbar {
             background: var(--navy);
             color: var(--white);
-            padding: 17px 5%;
+            padding: 15px 5%;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 15px;
+            flex-wrap: wrap;
         }
 
         .brand {
-            font-size: 20px;
+            color: white;
+            text-decoration: none;
+            font-size: 19px;
             font-weight: 800;
             letter-spacing: 0.2px;
         }
@@ -54,21 +58,37 @@
             color: var(--cyan);
         }
 
-        .dashboard-link {
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 9px;
+        }
+
+        .topbar-actions a,
+        .topbar-actions button {
             color: var(--white);
             text-decoration: none;
             background: var(--navy-light);
             border: 1px solid rgba(255,255,255,0.15);
-            padding: 10px 16px;
+            padding: 9px 12px;
             border-radius: 8px;
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 600;
-            transition: 0.2s;
+            font-family: inherit;
+            cursor: pointer;
         }
 
-        .dashboard-link:hover {
+        .topbar-actions a:hover,
+        .topbar-actions button:hover {
             background: var(--cyan);
             color: var(--navy);
+        }
+
+        #userName {
+            font-size: 13px;
+            color: #dceaf6;
         }
 
         .container {
@@ -267,6 +287,81 @@
             padding: 35px 15px 25px;
         }
 
+        .win-ai-placeholder {
+            position: fixed;
+            right: 22px;
+            bottom: 100px;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 15px;
+            background: var(--navy);
+            color: white;
+            border: 1px solid rgba(18, 189, 224, .5);
+            border-radius: 30px;
+            box-shadow: 0 6px 22px rgba(7, 27, 53, .2);
+            font-size: 13px;
+        }
+
+        .win-ai-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, #08a9e8, var(--cyan));
+            color: var(--navy);
+            font-weight: 900;
+        }
+
+        .win-ai-placeholder strong {
+            display: block;
+        }
+
+        .win-ai-placeholder small {
+            color: #b8d8e9;
+            font-size: 11px;
+        }
+
+        .mobile-bottom-nav {
+            position: fixed;
+            z-index: 30;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            min-height: 68px;
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            background: var(--navy);
+            border-top: 1px solid #1c3856;
+            padding: 7px 5px;
+            padding-bottom: max(7px, env(safe-area-inset-bottom));
+        }
+
+        .mobile-bottom-nav a {
+            color: #b9c9d9;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            text-align: center;
+            min-width: 0;
+        }
+
+        .mobile-bottom-nav a span:first-child {
+            font-size: 19px;
+            line-height: 1;
+        }
+
+        .mobile-bottom-nav a.active {
+            color: var(--cyan);
+        }
+
         @media (max-width: 900px) {
             .summary-grid {
                 grid-template-columns: repeat(2, 1fr);
@@ -286,9 +381,15 @@
                 font-size: 16px;
             }
 
-            .dashboard-link {
-                padding: 9px 11px;
-                font-size: 12px;
+            .topbar-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+
+            .topbar-actions a,
+            .topbar-actions button {
+                padding: 8px 10px;
+                font-size: 11px;
             }
 
             .container {
@@ -322,6 +423,23 @@
                 min-height: auto;
                 padding: 21px;
             }
+
+            .win-ai-placeholder {
+                right: 12px;
+                bottom: 82px;
+            }
+
+            .mobile-bottom-nav {
+                min-height: 64px;
+            }
+
+            .mobile-bottom-nav a {
+                font-size: 10px;
+            }
+
+            .mobile-bottom-nav a span:first-child {
+                font-size: 17px;
+            }
         }
     </style>
 </head>
@@ -329,10 +447,16 @@
 <body>
 
     <header class="topbar">
-        <div class="brand">WIN <span>Business Suite</span></div>
-        <a href="/dashboard.html" class="dashboard-link">
-            ← Dashboard
+        <a href="/dashboard.html" class="brand">
+            WIN <span>Business Suite</span>
         </a>
+
+        <div class="topbar-actions">
+            <span id="userName">Loading...</span>
+            <a href="/notifications.html">Notifications</a>
+            <a href="/settings.html">Settings</a>
+            <button id="logoutButton" type="button">Log Out</button>
+        </div>
     </header>
 
     <main class="container">
@@ -454,6 +578,41 @@
         © 2026 WIN Business Suite. All rights reserved.
     </footer>
 
+    <div class="win-ai-placeholder" aria-label="WIN AI coming in version 2">
+        <div class="win-ai-icon">W</div>
+        <div>
+            <strong>WIN AI</strong>
+            <small>Coming in V2</small>
+        </div>
+    </div>
+
+    <nav class="mobile-bottom-nav" aria-label="Main navigation">
+        <a href="/dashboard.html">
+            <span>⌂</span>
+            <span>Overview</span>
+        </a>
+
+        <a href="/sales.html">
+            <span>▣</span>
+            <span>Sales & POS</span>
+        </a>
+
+        <a href="/inventory.html">
+            <span>▤</span>
+            <span>Inventory</span>
+        </a>
+
+        <a href="/debtors.html">
+            <span>♧</span>
+            <span>Debtors</span>
+        </a>
+
+        <a href="/finance.html" class="active" aria-current="page">
+            <span>▥</span>
+            <span>Finance</span>
+        </a>
+    </nav>
+
     <script>
         function formatMoney(amount) {
             return new Intl.NumberFormat("en-KE", {
@@ -485,10 +644,17 @@
                     }
                 });
 
+                if (response.status === 401) {
+                    window.location.href = "/login.html";
+                    return;
+                }
+
                 const data = await response.json();
 
                 if (!response.ok || !data.success) {
-                    throw new Error(data.message || "Unable to load Finance Summary.");
+                    throw new Error(
+                        data.message || "Unable to load Finance Summary."
+                    );
                 }
 
                 const summary = data.summary;
@@ -516,8 +682,82 @@
             }
         }
 
-        document.addEventListener("DOMContentLoaded", loadFinanceSummary);
+        async function loadAccount() {
+            try {
+                const response = await fetch("/api/auth/me", {
+                    method: "GET",
+                    credentials: "same-origin",
+                    headers: {
+                        "Accept": "application/json"
+                    }
+                });
+
+                if (response.status === 401) {
+                    window.location.href = "/login.html";
+                    return;
+                }
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success || !data.user) {
+                    throw new Error("Unable to load account information.");
+                }
+
+                const userName = data.user.full_name || data.user.name;
+
+                if (userName) {
+                    document.getElementById("userName").textContent = userName;
+                }
+
+            } catch (error) {
+                console.error("Account loading error:", error);
+            }
+        }
+
+        async function logout() {
+            const confirmed = window.confirm(
+                "Are you sure you want to log out?"
+            );
+
+            if (!confirmed) {
+                return;
+            }
+
+            const logoutButton = document.getElementById("logoutButton");
+            logoutButton.disabled = true;
+            logoutButton.textContent = "Logging out...";
+
+            try {
+                const response = await fetch("/api/auth/logout", {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: {
+                        "Accept": "application/json"
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error("Logout failed. Please try again.");
+                }
+
+                window.location.href = "/login.html";
+
+            } catch (error) {
+                alert(error.message || "Unable to log out.");
+                logoutButton.disabled = false;
+                logoutButton.textContent = "Log Out";
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            document.getElementById("logoutButton")
+                .addEventListener("click", logout);
+
+            loadAccount();
+            loadFinanceSummary();
+        });
     </script>
 
 </body>
 </html>
+```

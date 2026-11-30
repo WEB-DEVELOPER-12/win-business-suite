@@ -24,6 +24,9 @@ if (
     );
 }
 
+// Persistent session policy: one year of inactivity.
+const SESSION_TTL = 365 * 24 * 60 * 60 * 1000;
+
 // Persistent PostgreSQL session storage.
 const businessSessionStore = new PostgresSessionStore({
     pool,
@@ -89,18 +92,19 @@ app.use(express.urlencoded({ extended: true }));
 // CSRF origin protection.
 app.use(createCsrfProtection());
 
-// Persistent business-user sessions.
+// Persistent business-user and admin sessions.
 app.use(session({
     name: "win.sid",
     secret: sessionSecret,
     store: businessSessionStore,
     resave: false,
     saveUninitialized: false,
+    rolling: true,
     cookie: {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
         sameSite: "lax",
-        maxAge: 1000 * 60 * 60 * 8
+        maxAge: SESSION_TTL
     }
 }));
 
@@ -188,22 +192,18 @@ async function startServer() {
     let server;
 
     try {
-        // Create the login confirmation code tables.
         await migrateLoginConfirmationCodes();
-
-        // Verify the PostgreSQL connection, schema and triggers.
         await initializePostgresDatabase();
-
-        // Prepare persistent PostgreSQL session storage.
         await businessSessionStore.initialize();
 
         console.log("PostgreSQL database initialization: completed");
         console.log("Login confirmation code tables: enabled");
         console.log("Persistent PostgreSQL session storage: enabled");
+        console.log("Session inactivity limit: 365 days");
+        console.log("Rolling session renewal: enabled");
         console.log("Helmet HTTP security headers: enabled");
         console.log("CSRF origin protection: enabled");
 
-        // Process overdue maintenance schedules after restart.
         await adminMaintenanceRoutes.processDueMaintenance();
 
         server = app.listen(PORT, "0.0.0.0", () => {
@@ -215,8 +215,9 @@ async function startServer() {
             console.log(`Environment: ${process.env.NODE_ENV || "development"}`);
 
             console.log("Database: PostgreSQL");
-            console.log("Persistent business-user sessions: enabled");
-            console.log("Session duration: 8 hours");
+            console.log("Persistent sessions: enabled");
+            console.log("Session inactivity limit: 365 days");
+            console.log("Rolling session renewal: enabled");
 
             console.log("Helmet HTTP security headers: enabled");
             console.log("CSRF origin protection: enabled");

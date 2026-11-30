@@ -1,10 +1,10 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#101d3a">
+    <meta name="theme-color" content="#07182e">
     <title>Dashboard | WIN Business Suite</title>
 
     <link rel="stylesheet" href="/css/style.css">
@@ -13,75 +13,28 @@
     <link rel="stylesheet" href="/css/notifications.css">
     <link rel="stylesheet" href="/css/notification-popup.css">
 </head>
+
 <body class="win-dashboard">
 
     <div class="dashboard-layout">
-
-        <aside class="dashboard-sidebar">
-            <a href="/dashboard.html" class="sidebar-brand">
-                <span class="brand-icon">W</span>
-                <span>
-                    <strong>WIN</strong>
-                    <small>BUSINESS SUITE</small>
-                </span>
-            </a>
-
-            <div class="sidebar-section">
-                <p class="sidebar-label">MAIN MENU</p>
-
-                <a href="/dashboard.html" class="sidebar-link active">
-                    <span>⌂</span> Overview
-                </a>
-
-                <a href="/sales.html" class="sidebar-link">
-                    <span>▤</span> Sales &amp; POS
-                </a>
-
-                <a href="/inventory.html" class="sidebar-link">
-                    <span>▦</span> Inventory
-                </a>
-
-                <a href="/debtors.html" class="sidebar-link">
-                    <span>📒</span> Debtor Management
-                </a>
-
-                <a href="/finance.html" class="sidebar-link">
-                    <span>▥</span> Finance
-                </a>
-
-                <a href="#" class="sidebar-link">
-                    <span>✦</span> WIN AI
-                </a>
-            </div>
-
-            <div class="sidebar-section sidebar-bottom">
-                <p class="sidebar-label">PREFERENCES</p>
-
-                <a href="/settings.html" class="sidebar-link">
-                    <span>⚙</span> Settings
-                </a>
-
-                <button id="themeToggle" class="sidebar-link theme-toggle">
-                    <span>◐</span> Light / Dark Mode
-                </button>
-
-                <button id="logoutButton" class="sidebar-link logout-link">
-                    <span>⇥</span> Log Out
-                </button>
-            </div>
-
-            <div class="sidebar-footer">
-                <strong>WIN Business Suite</strong>
-                <small>Manage Everything. Grow Smarter.</small>
-            </div>
-        </aside>
-
         <main class="dashboard-main">
 
+            <!-- TOP NAVIGATION -->
             <header class="dashboard-topbar">
+
                 <div class="topbar-heading">
-                    <p class="topbar-label">BUSINESS MANAGEMENT</p>
-                    <h2>Dashboard</h2>
+                    <a href="/dashboard.html" class="sidebar-brand">
+                        <span class="brand-icon">W</span>
+                        <span>
+                            <strong>WIN</strong>
+                            <small>BUSINESS SUITE</small>
+                        </span>
+                    </a>
+
+                    <div>
+                        <p class="topbar-label">BUSINESS MANAGEMENT</p>
+                        <h2>Dashboard</h2>
+                    </div>
                 </div>
 
                 <div class="topbar-actions">
@@ -117,6 +70,28 @@
                         </a>
                     </div>
 
+                    <a href="/settings.html" class="topbar-action-link">
+                        <span aria-hidden="true">⚙</span>
+                        Settings
+                    </a>
+
+                    <button
+                        type="button"
+                        id="themeToggle"
+                        class="topbar-action-link theme-toggle"
+                    >
+                        <span aria-hidden="true">◐</span>
+                        Theme
+                    </button>
+
+                    <button
+                        type="button"
+                        id="logoutButton"
+                        class="topbar-logout-button"
+                    >
+                        Log Out
+                    </button>
+
                     <div class="topbar-user">
                         <div class="user-avatar">W</div>
                         <div>
@@ -128,6 +103,7 @@
                 </div>
             </header>
 
+            <!-- WELCOME -->
             <section class="command-welcome">
                 <div>
                     <p class="eyebrow">YOUR BUSINESS COMMAND CENTRE</p>
@@ -142,13 +118,12 @@
                 </div>
             </section>
 
-            <!-- SUBSCRIPTION CARD - SHOWN INSIDE POPUP -->
+            <!-- SUBSCRIPTION CARD -->
             <section
                 class="win-subscription-card"
                 id="subscriptionCard"
                 style="display: none;"
             >
-
                 <div class="subscription-header">
                     <div>
                         <p class="eyebrow">YOUR SUBSCRIPTION</p>
@@ -186,9 +161,7 @@
                 </div>
 
                 <p id="subscriptionNotice" class="subscription-notice"></p>
-
             </section>
-            <!-- END SUBSCRIPTION CARD -->
 
             <!-- QUICK ACTIONS -->
             <section class="command-section">
@@ -221,6 +194,7 @@
 
             <!-- BUSINESS OVERVIEW -->
             <section class="command-section">
+
                 <div class="section-heading">
                     <div>
                         <p class="eyebrow">YOUR BUSINESS AT A GLANCE</p>
@@ -275,9 +249,19 @@
                 <p class="data-note" id="overviewStatus" aria-live="polite">
                     Loading your business figures...
                 </p>
-            </section>
-            <!-- END BUSINESS OVERVIEW -->
 
+            </section>
+
+            <!-- WIN AI V2 PLACEHOLDER -->
+            <div class="win-ai-placeholder" aria-label="WIN AI coming in V2">
+                <div class="win-ai-placeholder-icon">✦</div>
+                <div>
+                    <strong>WIN AI</strong>
+                    <small>Coming in V2</small>
+                </div>
+            </div>
+
+            <!-- FOOTER -->
             <footer class="dashboard-footer">
                 <p>WIN Business Suite © 2026</p>
                 <p>Manage Everything. Grow Smarter.</p>
@@ -286,8 +270,8 @@
         </main>
     </div>
 
-    <!-- MOBILE BOTTOM NAVIGATION -->
-    <nav class="mobile-bottom-nav" aria-label="Main mobile navigation">
+    <!-- UNIFIED FIVE-MODULE NAVIGATION -->
+    <nav class="mobile-bottom-nav" aria-label="Main business navigation">
 
         <a
             href="/dashboard.html"
@@ -310,7 +294,7 @@
 
         <a href="/debtors.html" class="mobile-nav-link">
             <span class="mobile-nav-icon" aria-hidden="true">📒</span>
-            <span>Debtor Management</span>
+            <span>Debtors</span>
         </a>
 
         <a href="/finance.html" class="mobile-nav-link">
@@ -318,19 +302,12 @@
             <span>Finance</span>
         </a>
 
-        <a href="#" class="mobile-nav-link">
-            <span class="mobile-nav-icon" aria-hidden="true">✦</span>
-            <span>WIN AI</span>
-        </a>
-
     </nav>
-    <!-- END MOBILE BOTTOM NAVIGATION -->
 
-    <!-- DASHBOARD AND NOTIFICATION SCRIPTS -->
+    <!-- DASHBOARD SCRIPT -->
     <script src="/js/dashboard.js"></script>
-    <script src="/js/notifications.js"></script>
-    <script src="/js/notification-popup.js"></script>
 
+    <!-- THEME AND WELCOME BUSINESS NAME -->
     <script>
         const themeToggle = document.getElementById("themeToggle");
 
@@ -369,3 +346,4 @@
 
 </body>
 </html>
+```
