@@ -416,6 +416,119 @@ body.win-dashboard {
     margin-top: 12px;
 }
 
+/* =========================================
+   DASHBOARD LOW STOCK PRODUCTS
+========================================= */
+
+.low-stock-section {
+    width: 100%;
+}
+
+.low-stock-description {
+    margin-top: 8px;
+    line-height: 1.5;
+}
+
+.low-stock-view-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 8px 13px;
+    border: 1px solid #17617a;
+    border-radius: 8px;
+    background: #123448;
+    color: #67e8f9;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: 0.2s ease;
+}
+
+.low-stock-view-link:hover {
+    background: #164e63;
+    border-color: #22d3ee;
+}
+
+.low-stock-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+}
+
+.low-stock-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    min-width: 0;
+    padding: 15px 18px;
+    background: #121f32;
+    border: 1px solid #273951;
+    border-left: 3px solid #f59e0b;
+    border-radius: 11px;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.low-stock-item:hover {
+    border-color: #3b526e;
+    border-left-color: #fbbf24;
+    background: #15243a;
+}
+
+.low-stock-item-details {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.low-stock-product-name {
+    color: #f1f5f9;
+    font-size: 13px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.low-stock-minimum {
+    color: #8497af;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.low-stock-quantity {
+    flex-shrink: 0;
+    padding: 7px 11px;
+    border: 1px solid #713d27;
+    border-radius: 8px;
+    background: rgba(180, 83, 9, 0.15);
+    color: #fbbf24;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.low-stock-empty,
+.low-stock-error {
+    margin: 0;
+    padding: 19px;
+    border: 1px dashed #34445b;
+    border-radius: 11px;
+    color: #9aacc2;
+    background: #101b2d;
+    font-size: 12px;
+    line-height: 1.6;
+    text-align: center;
+}
+
+.low-stock-error {
+    color: #fda4af;
+    border-color: #713d48;
+    background: rgba(127, 29, 29, 0.12);
+}
+
 /* WIN AI — V2 PLACEHOLDER */
 
 .win-ai-placeholder {
@@ -656,6 +769,57 @@ body.win-dashboard {
     color: #64748b;
 }
 
+/* LOW STOCK — LIGHT MODE */
+
+.win-dashboard.light-mode .low-stock-item {
+    background: #fff;
+    border-color: #dce5ef;
+    border-left-color: #d97706;
+}
+
+.win-dashboard.light-mode .low-stock-item:hover {
+    background: #f8fafc;
+    border-color: #b8c8d9;
+    border-left-color: #d97706;
+}
+
+.win-dashboard.light-mode .low-stock-product-name {
+    color: #172b42;
+}
+
+.win-dashboard.light-mode .low-stock-minimum {
+    color: #64748b;
+}
+
+.win-dashboard.light-mode .low-stock-quantity {
+    background: #fff7ed;
+    border-color: #fed7aa;
+    color: #b45309;
+}
+
+.win-dashboard.light-mode .low-stock-empty {
+    background: #fff;
+    border-color: #cbd5e1;
+    color: #64748b;
+}
+
+.win-dashboard.light-mode .low-stock-error {
+    background: #fff1f2;
+    border-color: #fecdd3;
+    color: #be123c;
+}
+
+.win-dashboard.light-mode .low-stock-view-link {
+    background: #e0f7fb;
+    border-color: #a5e3ed;
+    color: #087e9a;
+}
+
+.win-dashboard.light-mode .low-stock-view-link:hover {
+    background: #cff3f8;
+    border-color: #67d5e5;
+}
+
 .win-dashboard.light-mode .win-ai-placeholder {
     background: linear-gradient(120deg, #fff, #e8f8fc);
     border-color: #b8e7f0;
@@ -845,6 +1009,32 @@ body.win-dashboard {
         font-size: 8px;
     }
 
+    /* LOW STOCK — MOBILE */
+
+    .low-stock-item {
+        padding: 13px;
+        gap: 10px;
+    }
+
+    .low-stock-product-name {
+        font-size: 12px;
+    }
+
+    .low-stock-minimum {
+        font-size: 9px;
+    }
+
+    .low-stock-quantity {
+        padding: 6px 8px;
+        font-size: 10px;
+    }
+
+    .low-stock-view-link {
+        min-height: 33px;
+        padding: 7px 9px;
+        font-size: 10px;
+    }
+
     .win-dashboard .win-subscription-card {
         margin: 25px 0;
         padding: 20px 17px;
@@ -978,6 +1168,19 @@ body.win-dashboard {
 
     .overview-card h3 {
         font-size: 19px;
+    }
+
+    .low-stock-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .low-stock-quantity {
+        align-self: flex-start;
+    }
+
+    .section-heading {
+        flex-wrap: wrap;
     }
 
     .mobile-bottom-nav {

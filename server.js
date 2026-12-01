@@ -1,4 +1,3 @@
-
 require("dotenv").config();
 
 const express = require("express");
@@ -24,7 +23,7 @@ if (
     );
 }
 
-// Persistent session policy: one year of inactivity.
+// Persistent session policy: fixed one-year lifetime from login.
 const SESSION_TTL = 365 * 24 * 60 * 60 * 1000;
 
 // Persistent PostgreSQL session storage.
@@ -99,7 +98,7 @@ app.use(session({
     store: businessSessionStore,
     resave: false,
     saveUninitialized: false,
-    rolling: true,
+    rolling: false,
     cookie: {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
@@ -199,8 +198,8 @@ async function startServer() {
         console.log("PostgreSQL database initialization: completed");
         console.log("Login confirmation code tables: enabled");
         console.log("Persistent PostgreSQL session storage: enabled");
-        console.log("Session inactivity limit: 365 days");
-        console.log("Rolling session renewal: enabled");
+        console.log("Session maximum lifetime: 365 days");
+        console.log("Rolling session renewal: disabled");
         console.log("Helmet HTTP security headers: enabled");
         console.log("CSRF origin protection: enabled");
 
@@ -216,8 +215,8 @@ async function startServer() {
 
             console.log("Database: PostgreSQL");
             console.log("Persistent sessions: enabled");
-            console.log("Session inactivity limit: 365 days");
-            console.log("Rolling session renewal: enabled");
+            console.log("Session maximum lifetime: 365 days");
+            console.log("Rolling session renewal: disabled");
 
             console.log("Helmet HTTP security headers: enabled");
             console.log("CSRF origin protection: enabled");
@@ -248,7 +247,10 @@ async function startServer() {
                 Promise.resolve(
                     adminNotificationsRoutes.processDueAnnouncements()
                 ).catch(error => {
-                    console.error("Scheduled notification processing failed:", error);
+                    console.error(
+                        "Scheduled notification processing failed:",
+                        error
+                    );
                 });
             }, 15000);
 
@@ -260,7 +262,10 @@ async function startServer() {
                 Promise.resolve(
                     adminMaintenanceRoutes.processDueMaintenance()
                 ).catch(error => {
-                    console.error("Scheduled maintenance processing failed:", error);
+                    console.error(
+                        "Scheduled maintenance processing failed:",
+                        error
+                    );
                 });
             }, 15000);
 
@@ -277,7 +282,10 @@ async function startServer() {
             businessSessionStore.close();
 
             pool.end().catch(error => {
-                console.error("PostgreSQL pool shutdown failed:", error.message);
+                console.error(
+                    "PostgreSQL pool shutdown failed:",
+                    error.message
+                );
             });
         });
 
@@ -288,13 +296,19 @@ async function startServer() {
         try {
             await businessSessionStore.close();
         } catch (closeError) {
-            console.error("Session store shutdown failed:", closeError.message);
+            console.error(
+                "Session store shutdown failed:",
+                closeError.message
+            );
         }
 
         try {
             await pool.end();
         } catch (closeError) {
-            console.error("PostgreSQL pool shutdown failed:", closeError.message);
+            console.error(
+                "PostgreSQL pool shutdown failed:",
+                closeError.message
+            );
         }
 
         process.exitCode = 1;

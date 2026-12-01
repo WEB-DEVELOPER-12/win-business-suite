@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -34,10 +34,10 @@
             min-height: 100vh;
         }
 
-        /* TOP NAVIGATION */
+        /* COMMON APP HEADING */
 
         .app-topbar {
-            min-height: 82px;
+            min-height: 76px;
             padding: 14px 4%;
             display: flex;
             align-items: center;
@@ -50,39 +50,16 @@
         .brand {
             display: flex;
             align-items: center;
-            gap: 11px;
             color: white;
             text-decoration: none;
             flex-shrink: 0;
         }
 
-        .brand-icon {
-            width: 39px;
-            height: 39px;
-            display: grid;
-            place-items: center;
-            border-radius: 11px;
-            background: linear-gradient(135deg, #06b6d4, #2563eb);
-            color: white;
-            font-size: 22px;
-            font-weight: 900;
-        }
-
-        .brand-name strong,
-        .brand-name small {
-            display: block;
-        }
-
         .brand-name strong {
-            font-size: 17px;
-            letter-spacing: 1px;
-        }
-
-        .brand-name small {
-            margin-top: 3px;
-            color: #8da3bd;
-            font-size: 8px;
-            letter-spacing: 1px;
+            display: block;
+            font-size: 19px;
+            letter-spacing: 0.3px;
+            font-weight: 800;
         }
 
         .topbar-actions {
@@ -109,11 +86,6 @@
             cursor: pointer;
         }
 
-        .top-action:hover {
-            border-color: var(--cyan);
-            color: var(--cyan);
-        }
-
         .logout-button {
             background: #351e2a;
             border-color: #623047;
@@ -124,6 +96,11 @@
             background: #4a2030;
             border-color: #fb7185;
             color: #fff;
+        }
+
+        .logout-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
         }
 
         /* MAIN CONTENT */
@@ -413,22 +390,8 @@
                 gap: 8px;
             }
 
-            .brand {
-                gap: 7px;
-            }
-
-            .brand-icon {
-                width: 32px;
-                height: 32px;
-                font-size: 18px;
-            }
-
             .brand-name strong {
-                font-size: 13px;
-            }
-
-            .brand-name small {
-                font-size: 6px;
+                font-size: 16px;
             }
 
             .topbar-actions {
@@ -485,7 +448,7 @@
 
         @media (max-width: 340px) {
             .brand-name strong {
-                font-size: 11px;
+                font-size: 14px;
             }
 
             .top-action {
@@ -504,24 +467,18 @@
 
     <header class="app-topbar">
 
-        <a href="/dashboard.html" class="brand">
-            <span class="brand-icon">W</span>
+        <div class="brand">
             <span class="brand-name">
-                <strong>WIN BUSINESS</strong>
-                <small>MANAGE EVERYTHING. GROW SMARTER.</small>
+                <strong>WIN Business Suite</strong>
             </span>
-        </a>
+        </div>
 
         <div class="topbar-actions">
-            <a href="/notifications.html" class="top-action">
-                Notifications
-            </a>
-
-            <a href="/settings.html" class="top-action">
-                Settings
-            </a>
-
-            <button type="button" class="top-action logout-button" id="logoutButton">
+            <button
+                type="button"
+                class="top-action logout-button"
+                id="logoutButton"
+            >
                 Log Out
             </button>
         </div>
@@ -767,4 +724,3 @@
 
 </body>
 </html>
-```

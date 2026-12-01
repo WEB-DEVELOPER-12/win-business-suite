@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -74,9 +74,13 @@
             cursor: pointer;
         }
 
-        .workspace-actions a:hover,
         .workspace-actions button:hover {
             background: #173b60;
+        }
+
+        .workspace-actions #userName {
+            color: #dbeafe;
+            font-size: 13px;
         }
 
         .inventory-container {
@@ -392,11 +396,10 @@
             }
 
             .workspace-actions {
-                width: 100%;
-                justify-content: flex-start;
+                width: auto;
+                justify-content: flex-end;
             }
 
-            .workspace-actions a,
             .workspace-actions button {
                 padding: 8px 10px;
                 font-size: 12px;
@@ -442,12 +445,12 @@
 <body>
 
 <header class="workspace-topbar">
-    <a href="/dashboard.html" class="workspace-brand">WIN BUSINESS SUITE</a>
+    <a href="/dashboard.html" class="workspace-brand">
+        WIN Business Suite
+    </a>
 
     <div class="workspace-actions">
         <span id="userName">Loading...</span>
-        <a href="/notifications.html" aria-label="Notifications">Notifications</a>
-        <a href="/settings.html">Settings</a>
         <button id="logoutButton" type="button">Log Out</button>
     </div>
 </header>
@@ -690,4 +693,3 @@
 
 </body>
 </html>
-```

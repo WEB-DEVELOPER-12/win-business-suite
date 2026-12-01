@@ -1,5 +1,4 @@
-﻿
-const session = require("express-session");
+﻿const session = require("express-session");
 
 const DEFAULT_SESSION_TTL = 365 * 24 * 60 * 60 * 1000;
 const DEFAULT_CLEANUP_INTERVAL = 15 * 60 * 1000;

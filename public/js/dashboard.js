@@ -1,5 +1,4 @@
-
-const userName = document.getElementById("userName");
+﻿const userName = document.getElementById("userName");
 const businessName = document.getElementById("businessName");
 const logoutButton = document.getElementById("logoutButton");
 
@@ -15,6 +14,10 @@ const overviewExpenses = document.getElementById("overviewExpenses");
 const overviewProfit = document.getElementById("overviewProfit");
 const overviewStock = document.getElementById("overviewStock");
 const overviewStatus = document.getElementById("overviewStatus");
+
+const dashboardLowStockList = document.getElementById(
+    "dashboardLowStockList"
+);
 
 let countdownInterval = null;
 let remainingSeconds = 0;
@@ -70,6 +73,119 @@ async function fetchSummary(url) {
 
     return result;
 }
+
+/* =========================================
+   DASHBOARD LOW STOCK PRODUCTS
+========================================= */
+
+function createLowStockMessage(message, className = "low-stock-empty") {
+    const paragraph = document.createElement("p");
+
+    paragraph.className = className;
+    paragraph.textContent = message;
+
+    return paragraph;
+}
+
+function renderLowStockProducts(products) {
+    if (!dashboardLowStockList) {
+        return;
+    }
+
+    dashboardLowStockList.replaceChildren();
+
+    if (products.length === 0) {
+        dashboardLowStockList.appendChild(
+            createLowStockMessage(
+                "All products are sufficiently stocked."
+            )
+        );
+
+        return;
+    }
+
+    products.forEach(product => {
+        const stock = Number(product.stock_quantity);
+        const minimumStock = Number(product.low_stock_level);
+
+        const item = document.createElement("article");
+        item.className = "low-stock-item";
+
+        const details = document.createElement("div");
+        details.className = "low-stock-item-details";
+
+        const name = document.createElement("strong");
+        name.className = "low-stock-product-name";
+        name.textContent = product.product_name || "Unnamed product";
+
+        const threshold = document.createElement("small");
+        threshold.className = "low-stock-minimum";
+        threshold.textContent =
+            `Minimum stock level: ${minimumStock.toLocaleString("en-KE")}`;
+
+        const quantity = document.createElement("span");
+        quantity.className = "low-stock-quantity";
+        quantity.textContent =
+            `${stock.toLocaleString("en-KE")} left`;
+
+        details.appendChild(name);
+        details.appendChild(threshold);
+
+        item.appendChild(details);
+        item.appendChild(quantity);
+
+        dashboardLowStockList.appendChild(item);
+    });
+}
+
+async function loadDashboardLowStock() {
+    if (!dashboardLowStockList) {
+        return;
+    }
+
+    dashboardLowStockList.replaceChildren();
+
+    dashboardLowStockList.appendChild(
+        createLowStockMessage("Checking inventory...")
+    );
+
+    try {
+        const result = await fetchSummary("/api/inventory/");
+
+        if (!Array.isArray(result.products)) {
+            throw new Error("Inventory products are missing.");
+        }
+
+        const lowStockProducts = result.products.filter(product => {
+            const stock = Number(product.stock_quantity);
+            const minimumStock = Number(product.low_stock_level);
+
+            return (
+                Number.isFinite(stock) &&
+                Number.isFinite(minimumStock) &&
+                stock <= minimumStock
+            );
+        });
+
+        renderLowStockProducts(lowStockProducts);
+
+    } catch (error) {
+        console.error("Dashboard low-stock error:", error);
+
+        dashboardLowStockList.replaceChildren();
+
+        dashboardLowStockList.appendChild(
+            createLowStockMessage(
+                "Low-stock information could not load. Please refresh the page.",
+                "low-stock-error"
+            )
+        );
+    }
+}
+
+/* =========================================
+   DASHBOARD OVERVIEW
+========================================= */
 
 async function loadOverview() {
     setOverviewStatus("Loading today's business figures...");
@@ -169,7 +285,9 @@ async function loadOverview() {
     }
 
     if (failedTasks.length === 0) {
-        setOverviewStatus("Showing today's figures using Kenya business dates.");
+        setOverviewStatus(
+            "Showing today's figures using Kenya business dates."
+        );
     } else if (failedTasks.length === tasks.length) {
         setOverviewStatus(
             "Business figures could not load. Please refresh the page."
@@ -180,6 +298,10 @@ async function loadOverview() {
         );
     }
 }
+
+/* =========================================
+   SUBSCRIPTION POPUP
+========================================= */
 
 function createSubscriptionPopup() {
     if (!subscriptionCard || subscriptionOverlay) {
@@ -320,6 +442,10 @@ function closeSubscriptionPopup() {
     sessionStorage.setItem(POPUP_DISMISSED_KEY, "true");
 }
 
+/* =========================================
+   LOAD DASHBOARD
+========================================= */
+
 async function loadDashboard() {
     try {
         const response = await fetch("/api/auth/me", {
@@ -350,6 +476,7 @@ async function loadDashboard() {
 
         await Promise.allSettled([
             loadOverview(),
+            loadDashboardLowStock(),
             loadSubscription()
         ]);
 
@@ -368,6 +495,10 @@ async function loadDashboard() {
         }
     }
 }
+
+/* =========================================
+   SUBSCRIPTION INFORMATION
+========================================= */
 
 async function loadSubscription() {
     try {
@@ -473,6 +604,10 @@ async function loadSubscription() {
     }
 }
 
+/* =========================================
+   SUBSCRIPTION COUNTDOWN
+========================================= */
+
 function startCountdown() {
     if (countdownInterval) {
         clearInterval(countdownInterval);
@@ -540,6 +675,10 @@ function updateCountdown() {
     }
 }
 
+/* =========================================
+   DATE FORMATTING
+========================================= */
+
 function formatDate(dateValue) {
     if (!dateValue) {
         return "Not available";
@@ -554,6 +693,10 @@ function formatDate(dateValue) {
 
     return date.toLocaleString();
 }
+
+/* =========================================
+   LOG OUT
+========================================= */
 
 if (logoutButton) {
     logoutButton.addEventListener("click", async () => {
@@ -585,5 +728,9 @@ if (logoutButton) {
         }
     });
 }
+
+/* =========================================
+   START DASHBOARD
+========================================= */
 
 loadDashboard();

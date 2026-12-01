@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -54,10 +54,6 @@
             letter-spacing: 0.2px;
         }
 
-        .brand span {
-            color: var(--cyan);
-        }
-
         .topbar-actions {
             display: flex;
             align-items: center;
@@ -66,7 +62,6 @@
             gap: 9px;
         }
 
-        .topbar-actions a,
         .topbar-actions button {
             color: var(--white);
             text-decoration: none;
@@ -80,7 +75,6 @@
             cursor: pointer;
         }
 
-        .topbar-actions a:hover,
         .topbar-actions button:hover {
             background: var(--cyan);
             color: var(--navy);
@@ -190,6 +184,12 @@
         .refresh-button:hover {
             border-color: var(--cyan);
             color: #087e9a;
+        }
+
+        .refresh-button:disabled,
+        .topbar-actions button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
         }
 
         .action-grid {
@@ -382,11 +382,10 @@
             }
 
             .topbar-actions {
-                width: 100%;
-                justify-content: flex-start;
+                width: auto;
+                justify-content: flex-end;
             }
 
-            .topbar-actions a,
             .topbar-actions button {
                 padding: 8px 10px;
                 font-size: 11px;
@@ -448,13 +447,11 @@
 
     <header class="topbar">
         <a href="/dashboard.html" class="brand">
-            WIN <span>Business Suite</span>
+            WIN Business Suite
         </a>
 
         <div class="topbar-actions">
             <span id="userName">Loading...</span>
-            <a href="/notifications.html">Notifications</a>
-            <a href="/settings.html">Settings</a>
             <button id="logoutButton" type="button">Log Out</button>
         </div>
     </header>
@@ -760,4 +757,3 @@
 
 </body>
 </html>
-```

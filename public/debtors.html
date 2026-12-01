@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -61,7 +61,6 @@
             flex-wrap: wrap;
         }
 
-        .workspace-actions a,
         .workspace-actions button {
             border: 1px solid rgba(255,255,255,.2);
             border-radius: 8px;
@@ -74,9 +73,13 @@
             cursor: pointer;
         }
 
-        .workspace-actions a:hover,
         .workspace-actions button:hover {
             background: #173b60;
+        }
+
+        .workspace-actions #userName {
+            color: #dbeafe;
+            font-size: 13px;
         }
 
         .debtors-container {
@@ -547,11 +550,10 @@
             }
 
             .workspace-actions {
-                width: 100%;
+                width: auto;
                 justify-content: flex-start;
             }
 
-            .workspace-actions a,
             .workspace-actions button {
                 padding: 8px 10px;
                 font-size: 12px;
@@ -623,12 +625,12 @@
 <body>
 
     <header class="workspace-topbar">
-        <a href="/dashboard.html" class="workspace-brand">WIN BUSINESS SUITE</a>
+        <a href="/dashboard.html" class="workspace-brand">
+            WIN Business Suite
+        </a>
 
         <div class="workspace-actions">
             <span id="userName">Loading...</span>
-            <a href="/notifications.html">Notifications</a>
-            <a href="/settings.html">Settings</a>
             <button id="logoutButton" type="button">Log Out</button>
         </div>
     </header>
@@ -828,4 +830,3 @@
 
 </body>
 </html>
-```
