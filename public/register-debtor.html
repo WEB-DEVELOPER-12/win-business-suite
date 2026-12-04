@@ -1,0 +1,326 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1b33">
+  <title>Register New Debtor | WIN Business Suite</title>
+
+  <link rel="stylesheet" href="/css/dashboard-command.css">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #f4f7fb;
+      color: #17243a;
+      font-family: Arial, sans-serif;
+    }
+
+    .register-page {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    .register-topbar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .back-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #e8f2fc;
+      color: #0878c9;
+      text-decoration: none;
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .register-heading h1 {
+      margin: 0;
+      color: #10213b;
+      font-size: 22px;
+    }
+
+    .register-heading p {
+      margin: 5px 0 0;
+      color: #718096;
+      font-size: 13px;
+    }
+
+    .register-card {
+      background: #fff;
+      border: 1px solid #e5eaf1;
+      border-radius: 15px;
+      padding: 22px;
+      box-shadow: 0 4px 18px rgba(16, 33, 59, 0.04);
+    }
+
+    .register-card h2 {
+      margin: 0 0 6px;
+      color: #10213b;
+      font-size: 18px;
+    }
+
+    .form-description {
+      margin: 0 0 22px;
+      color: #718096;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .form-group {
+      min-width: 0;
+    }
+
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 7px;
+      color: #34445c;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid #dce3ed;
+      border-radius: 9px;
+      background: #fff;
+      color: #17243a;
+      font: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      border-color: #1686d9;
+      box-shadow: 0 0 0 3px rgba(22, 134, 217, 0.10);
+    }
+
+    .form-group textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .cancel-button,
+    .save-button {
+      min-height: 42px;
+      padding: 0 18px;
+      border: 0;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cancel-button {
+      background: #edf1f6;
+      color: #40516a;
+    }
+
+    .save-button {
+      background: #0878c9;
+      color: #fff;
+    }
+
+    .save-button:hover {
+      background: #0668ae;
+    }
+
+    .save-button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    #debtorFormMessage {
+      margin-top: 14px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 520px) {
+      .register-page {
+        padding: 14px;
+      }
+
+      .register-topbar {
+        margin-bottom: 18px;
+      }
+
+      .register-heading h1 {
+        font-size: 19px;
+      }
+
+      .register-card {
+        padding: 17px;
+        border-radius: 12px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .form-group.full-width {
+        grid-column: auto;
+      }
+
+      .form-actions {
+        flex-direction: column-reverse;
+      }
+
+      .cancel-button,
+      .save-button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="register-page">
+
+    <header class="register-topbar">
+      <a href="/debtors.html" class="back-button" aria-label="Back to Debtors">
+        &#8592;
+      </a>
+
+      <div class="register-heading">
+        <h1>Register New Debtor</h1>
+        <p>Add a customer to your debtor accounts</p>
+      </div>
+    </header>
+
+    <section class="register-card">
+      <h2>Debtor Information</h2>
+      <p class="form-description">
+        Enter the customer's details below to create a debtor account.
+      </p>
+
+      <form id="debtorForm">
+        <div class="form-grid">
+
+          <div class="form-group full-width">
+            <label for="fullName">Full Name *</label>
+            <input
+              type="text"
+              id="fullName"
+              name="fullName"
+              placeholder="Enter customer's full name"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Phone Number *</label>
+            <input
+              type="tel"
+              id="phone"
+              name="phone"
+              placeholder="Enter phone number"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              placeholder="Enter email address"
+            >
+          </div>
+
+          <div class="form-group full-width">
+            <label for="address">Address</label>
+            <input
+              type="text"
+              id="address"
+              name="address"
+              placeholder="Enter customer's address"
+            >
+          </div>
+
+          <div class="form-group full-width">
+            <label for="creditLimit">Credit Limit (KSh)</label>
+            <input
+              type="number"
+              id="creditLimit"
+              name="creditLimit"
+              min="0"
+              step="0.01"
+              placeholder="Enter credit limit"
+            >
+          </div>
+
+          <div class="form-group full-width">
+            <label for="notes">Notes</label>
+            <textarea
+              id="notes"
+              name="notes"
+              placeholder="Additional information (optional)"
+            ></textarea>
+          </div>
+
+        </div>
+
+        <div class="form-actions">
+          <a href="/debtors.html" class="cancel-button">Cancel</a>
+
+          <button
+            type="submit"
+            id="saveDebtorButton"
+            class="save-button"
+          >
+            Register Debtor
+          </button>
+        </div>
+
+        <div id="debtorFormMessage" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+
+  </main>
+
+  <script src="/js/debtors.js"></script>
+</body>
+</html>

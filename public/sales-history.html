@@ -8,19 +8,24 @@
 
     <style>
         :root {
-            --bg: #0b1220;
-            --surface: #111c2e;
-            --surface-light: #192941;
-            --border: #263750;
-            --text: #f4f8ff;
-            --muted: #91a3bb;
+            --bg: #f4f7fb;
+            --surface: #ffffff;
+            --surface-light: #f7f9fc;
+            --border: #e2e8f0;
+            --text: #172b4d;
+            --muted: #8493a8;
+            --navy: #172b4d;
+            --navy-light: #263d60;
             --cyan: #22c5e8;
-            --green: #13c98a;
-            --red: #ff6678;
-            --orange: #ffbd66;
+            --cyan-light: #e8faff;
+            --green: #159b70;
+            --red: #d95363;
+            --orange: #c58a27;
         }
 
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
 
         body {
             margin: 0;
@@ -31,99 +36,122 @@
         }
 
         .page {
-            width: min(100% - 30px, 1100px);
+            width: min(100% - 28px, 1050px);
             margin: 0 auto;
-            padding: 25px 0 45px;
+            padding: 17px 0 35px;
         }
 
         .topbar {
             display: flex;
             align-items: center;
-            gap: 15px;
-            margin-bottom: 25px;
+            gap: 11px;
+            margin-bottom: 18px;
         }
 
         .back {
-            width: 43px;
-            height: 43px;
+            width: 34px;
+            height: 34px;
             display: grid;
             place-items: center;
             border: 1px solid var(--border);
-            border-radius: 13px;
-            color: var(--text);
+            border-radius: 9px;
+            background: var(--surface);
+            color: var(--navy);
             text-decoration: none;
-            font-size: 22px;
+            font-size: 19px;
+            transition: .2s;
         }
 
-        h1 { margin: 0; font-size: 24px; }
+        .back:hover {
+            background: var(--navy);
+            color: #ffffff;
+        }
+
+        h1 {
+            margin: 0;
+            color: var(--navy);
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -.3px;
+        }
 
         .subtitle {
-            margin: 6px 0 0;
+            margin: 3px 0 0;
             color: var(--muted);
-            font-size: 13px;
+            font-size: 11px;
         }
 
         .report-panel {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 20px;
-            padding: 20px;
-            margin-bottom: 20px;
-            border: 1px solid rgba(34, 197, 232, .25);
-            border-radius: 17px;
-            background: linear-gradient(120deg, #142b42, #111c2e);
+            gap: 14px;
+            padding: 13px;
+            margin-bottom: 13px;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            background: var(--surface);
         }
 
         .report-info h2 {
             margin: 0;
-            font-size: 16px;
+            color: var(--navy);
+            font-size: 14px;
         }
 
         .report-info p {
-            margin: 7px 0 0;
+            margin: 4px 0 0;
             color: var(--muted);
-            font-size: 12px;
-            line-height: 1.5;
+            font-size: 11px;
+            line-height: 1.4;
         }
 
         .report-controls {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
         }
 
-        input, select {
-            min-height: 45px;
-            padding: 0 12px;
+        input,
+        select {
+            min-height: 36px;
+            padding: 0 9px;
             border: 1px solid var(--border);
-            border-radius: 10px;
+            border-radius: 7px;
             outline: none;
             background: var(--surface-light);
             color: var(--text);
             font: inherit;
-            font-size: 13px;
+            font-size: 11px;
+            transition: .2s;
         }
 
-        input:focus, select:focus {
+        input:focus,
+        select:focus {
             border-color: var(--cyan);
+            box-shadow: 0 0 0 2px rgba(34, 197, 232, .12);
         }
 
-        input::placeholder { color: #71839b; }
+        input::placeholder {
+            color: #a2aaba;
+        }
+
         .download-button {
-            min-height: 45px;
-            padding: 0 16px;
+            min-height: 36px;
+            padding: 0 12px;
             border: 0;
-            border-radius: 10px;
-            background: var(--cyan);
-            color: #061521;
-            font-size: 12px;
-            font-weight: 800;
+            border-radius: 7px;
+            background: var(--navy);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 750;
             white-space: nowrap;
             cursor: pointer;
         }
 
-        .download-button:hover { filter: brightness(1.08); }
+        .download-button:hover {
+            background: var(--navy-light);
+        }
 
         .download-button:disabled {
             opacity: .55;
@@ -133,177 +161,221 @@
         .toolbar {
             display: grid;
             grid-template-columns: 1.5fr 1fr 1fr 1fr;
-            gap: 12px;
-            padding: 17px;
+            gap: 9px;
+            padding: 12px;
             border: 1px solid var(--border);
-            border-radius: 17px;
+            border-radius: 11px;
             background: var(--surface);
         }
 
         .field label {
             display: block;
-            margin-bottom: 8px;
-            color: #c3d0e0;
-            font-size: 12px;
-            font-weight: 650;
+            margin-bottom: 5px;
+            color: var(--navy);
+            font-size: 10px;
+            font-weight: 700;
         }
 
-        .field input, .field select { width: 100%; }
+        .field input,
+        .field select {
+            width: 100%;
+        }
 
         .summary {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 14px;
-            margin: 20px 0;
+            gap: 10px;
+            margin: 13px 0;
         }
 
         .summary-card {
-            padding: 17px;
+            position: relative;
+            overflow: hidden;
+            padding: 12px 13px;
             border: 1px solid var(--border);
-            border-radius: 15px;
+            border-radius: 10px;
             background: var(--surface);
+        }
+
+        .summary-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 100%;
+            background: var(--cyan);
         }
 
         .summary-card span {
             color: var(--muted);
-            font-size: 12px;
+            font-size: 10px;
+            font-weight: 600;
         }
 
         .summary-card strong {
             display: block;
-            margin-top: 9px;
-            font-size: 22px;
+            margin-top: 6px;
+            color: var(--navy);
+            font-size: 18px;
+            font-weight: 800;
+            overflow-wrap: anywhere;
         }
 
         .section-heading {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
-            margin: 27px 0 14px;
+            gap: 10px;
+            margin: 19px 0 10px;
         }
 
         .section-heading h2 {
             margin: 0;
-            font-size: 17px;
+            color: var(--navy);
+            font-size: 14px;
+            font-weight: 800;
         }
 
         .count {
             color: var(--muted);
-            font-size: 12px;
+            font-size: 10px;
         }
 
         .sales-list {
             display: grid;
-            gap: 11px;
+            gap: 8px;
         }
 
         .sale-card {
             display: grid;
             grid-template-columns: 1.4fr 1fr 1fr 1fr auto;
             align-items: center;
-            gap: 15px;
-            padding: 17px;
+            gap: 11px;
+            padding: 12px;
             border: 1px solid var(--border);
-            border-radius: 15px;
+            border-radius: 10px;
             background: var(--surface);
             transition: border-color .2s;
         }
 
-        .sale-card:hover { border-color: #3c5b7c; }
+        .sale-card:hover {
+            border-color: var(--cyan);
+        }
 
         .sale-number {
-            color: var(--cyan);
-            font-size: 14px;
-            font-weight: 750;
+            color: var(--navy);
+            font-size: 12px;
+            font-weight: 800;
+            overflow-wrap: anywhere;
         }
 
         .sale-customer {
-            margin-top: 5px;
+            margin-top: 4px;
             color: var(--muted);
-            font-size: 12px;
+            font-size: 10px;
         }
 
         .data-label {
-            margin-bottom: 5px;
+            margin-bottom: 4px;
             color: var(--muted);
-            font-size: 11px;
+            font-size: 9px;
         }
 
         .data-value {
-            font-size: 13px;
-            font-weight: 650;
+            color: var(--navy);
+            font-size: 11px;
+            font-weight: 750;
+            overflow-wrap: anywhere;
         }
 
         .status {
             display: inline-block;
-            padding: 6px 10px;
-            border-radius: 20px;
-            font-size: 11px;
-            font-weight: 700;
+            padding: 4px 7px;
+            border-radius: 5px;
+            font-size: 9px;
+            font-weight: 750;
             text-transform: capitalize;
         }
 
         .status.paid {
-            background: rgba(19, 201, 138, .12);
+            background: #e8f6ef;
             color: var(--green);
         }
 
         .status.partial {
-            background: rgba(255, 189, 102, .12);
+            background: #fff4df;
             color: var(--orange);
         }
 
         .status.unpaid {
-            background: rgba(255, 102, 120, .12);
+            background: #fdecef;
             color: var(--red);
         }
 
         .details-link {
             display: inline-block;
-            padding: 10px 13px;
-            border: 1px solid rgba(34, 197, 232, .3);
-            border-radius: 10px;
-            color: var(--cyan);
+            padding: 7px 9px;
+            border: 1px solid var(--cyan);
+            border-radius: 7px;
+            background: var(--cyan-light);
+            color: var(--navy);
             text-decoration: none;
-            font-size: 12px;
-            font-weight: 700;
+            font-size: 10px;
+            font-weight: 750;
             text-align: center;
+            transition: .2s;
+            white-space: nowrap;
         }
 
         .details-link:hover {
-            background: rgba(34, 197, 232, .08);
+            background: var(--navy);
+            border-color: var(--navy);
+            color: #ffffff;
         }
 
-        .empty, .loading, .error {
-            padding: 35px 18px;
+        .empty,
+        .loading,
+        .error {
+            padding: 24px 14px;
             border: 1px solid var(--border);
-            border-radius: 15px;
+            border-radius: 10px;
             background: var(--surface);
             color: var(--muted);
             text-align: center;
-            font-size: 13px;
+            font-size: 11px;
             line-height: 1.6;
         }
 
-        .error { color: #ff9aa6; }
+        .error {
+            color: var(--red);
+        }
 
         .pagination {
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 14px;
-            margin-top: 22px;
+            gap: 10px;
+            margin-top: 16px;
         }
 
         .pagination button {
-            min-height: 39px;
-            padding: 0 15px;
+            min-height: 32px;
+            padding: 0 11px;
             border: 1px solid var(--border);
-            border-radius: 10px;
+            border-radius: 7px;
             background: var(--surface);
-            color: var(--text);
+            color: var(--navy);
+            font-size: 10px;
+            font-weight: 700;
             cursor: pointer;
+            transition: .2s;
+        }
+
+        .pagination button:not(:disabled):hover {
+            background: var(--navy);
+            border-color: var(--navy);
+            color: #ffffff;
         }
 
         .pagination button:disabled {
@@ -313,17 +385,25 @@
 
         #pageInfo {
             color: var(--muted);
-            font-size: 12px;
+            font-size: 10px;
         }
 
         @media (max-width: 850px) {
-            .toolbar { grid-template-columns: 1fr 1fr; }
+            .toolbar {
+                grid-template-columns: 1fr 1fr;
+            }
 
-            .sale-card { grid-template-columns: 1fr 1fr; }
+            .sale-card {
+                grid-template-columns: 1fr 1fr;
+            }
 
-            .sale-card .sale-main { grid-column: 1 / -1; }
+            .sale-card .sale-main {
+                grid-column: 1 / -1;
+            }
 
-            .details-link { width: 100%; }
+            .details-link {
+                width: 100%;
+            }
 
             .report-panel {
                 align-items: flex-start;
@@ -333,11 +413,35 @@
 
         @media (max-width: 520px) {
             .page {
-                width: min(100% - 22px, 1100px);
-                padding-top: 18px;
+                width: min(100% - 20px, 1050px);
+                padding-top: 13px;
             }
 
-            .toolbar { grid-template-columns: 1fr; }
+            .toolbar {
+                gap: 8px;
+                padding: 10px;
+            }
+
+            .summary {
+                gap: 7px;
+            }
+
+            .summary-card {
+                padding: 10px 9px;
+            }
+
+            .summary-card strong {
+                font-size: 14px;
+            }
+
+            .summary-card span {
+                font-size: 9px;
+            }
+
+            .sale-card {
+                gap: 10px 8px;
+                padding: 10px;
+            }
 
             .report-controls {
                 width: 100%;
@@ -350,19 +454,6 @@
             .download-button {
                 width: 100%;
             }
-
-            .summary { gap: 8px; }
-
-            .summary-card { padding: 12px; }
-
-            .summary-card strong { font-size: 16px; }
-
-            .summary-card span { font-size: 10px; }
-
-            .sale-card {
-                gap: 13px 9px;
-                padding: 14px;
-            }
         }
     </style>
 </head>
@@ -371,15 +462,13 @@
     <main class="page">
 
         <header class="topbar">
-            <a href="/sales.html" class="back" aria-label="Back to Sale Centre">â†</a>
+            <a href="/sales.html" class="back" aria-label="Back to Sale Centre">←</a>
 
             <div>
                 <h1>Sales History</h1>
                 <p class="subtitle">View, search and review your sales records</p>
             </div>
         </header>
-
-        
 
         <section class="toolbar">
             <div class="field">
@@ -415,17 +504,17 @@
         <section class="summary">
             <div class="summary-card">
                 <span>Sales displayed</span>
-                <strong id="salesCount">â€”</strong>
+                <strong id="salesCount">—</strong>
             </div>
 
             <div class="summary-card">
                 <span>Total sales value</span>
-                <strong id="salesTotal">â€”</strong>
+                <strong id="salesTotal">—</strong>
             </div>
 
             <div class="summary-card">
                 <span>Outstanding balance</span>
-                <strong id="outstandingTotal">â€”</strong>
+                <strong id="outstandingTotal">—</strong>
             </div>
         </section>
 
@@ -445,6 +534,7 @@
         </div>
 
     </main>
+
     <script>
         const salesList = document.getElementById("salesList");
         const searchInput = document.getElementById("searchInput");
@@ -468,7 +558,6 @@
         let currentPage = 1;
         let searchTimer = null;
 
-        // Default currency is KES until the saved business profile loads.
         let summaryCurrencyLabel = "KSh";
 
         function money(value) {
@@ -480,9 +569,6 @@
             });
         }
 
-        // FIXED DATE DISPLAY
-        // Date-only values remain on their original calendar date.
-        // Actual timestamps continue displaying both date and time.
         function formatDate(value) {
             if (!value) return "Date unavailable";
 
@@ -660,11 +746,6 @@
             try {
                 allSales = await fetchSalesPages();
 
-                /*
-                 * Load the business currency for the webpage summary cards.
-                 * If profile loading fails, keep the KSh fallback so that
-                 * the sales history itself remains available.
-                 */
                 try {
                     const profile = await fetchBusinessProfile();
                     summaryCurrencyLabel = getCurrencyLabel(profile);
@@ -832,10 +913,6 @@
             }).join("");
         }
 
-        /*
-         * BUSINESS PROFILE
-         */
-
         async function fetchBusinessProfile() {
             const data = await apiGet("/api/business-settings");
 
@@ -868,6 +945,7 @@
         fromDate.addEventListener("change", applyFilters);
         toDate.addEventListener("change", applyFilters);
         statusFilter.addEventListener("change", applyFilters);
+
         previousButton.addEventListener("click", () => {
             if (currentPage > 1) {
                 currentPage--;
@@ -885,8 +963,8 @@
                 renderSales();
             }
         });
+
         loadSales();
     </script>
 </body>
 </html>
-

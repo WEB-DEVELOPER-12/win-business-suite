@@ -2,7 +2,7 @@
 document.addEventListener("DOMContentLoaded", () => {
     const API_BASE = "/api";
 
-    // Account and existing debtor elements
+    // ACCOUNT AND PAGE ELEMENTS
     const userName = document.getElementById("userName");
     const logoutButton = document.getElementById("logoutButton");
 
@@ -21,7 +21,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const totalPayments = document.getElementById("totalPayments");
     const totalCustomerCredit = document.getElementById("totalCustomerCredit");
 
-    // Report elements
+    // REPORT ELEMENTS - PRESERVED FOR V2
     const reportPeriod = document.getElementById("reportPeriod");
     const reportDateGroup = document.getElementById("reportDateGroup");
     const reportDate = document.getElementById("reportDate");
@@ -60,6 +60,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let debtors = [];
 
+    // GENERAL HELPERS
     function formatMoney(amount) {
         const value = Number(amount) || 0;
 
@@ -130,10 +131,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // ACCOUNT
     async function loadAccount() {
+        if (!userName) return;
+
         try {
             const result = await apiRequest("/auth/me");
 
-            if (result.user && userName) {
+            if (result.user) {
                 userName.textContent = result.user.full_name || "Account";
             }
         } catch (error) {
@@ -211,15 +214,33 @@ document.addEventListener("DOMContentLoaded", () => {
             credit: 0
         });
 
-        totalDebtors.textContent = debtors.length;
-        totalOutstanding.textContent = formatMoney(totals.balance);
-        totalPayments.textContent = formatMoney(totals.paid);
-        totalCustomerCredit.textContent = formatMoney(totals.credit);
+        if (totalDebtors) {
+            totalDebtors.textContent = debtors.length;
+        }
+
+        if (totalOutstanding) {
+            totalOutstanding.textContent = formatMoney(totals.balance);
+        }
+
+        if (totalPayments) {
+            totalPayments.textContent = formatMoney(totals.paid);
+        }
+
+        if (totalCustomerCredit) {
+            totalCustomerCredit.textContent = formatMoney(totals.credit);
+        }
     }
 
     function renderDebtors() {
-        const searchTerm = debtorSearch.value.trim().toLowerCase();
-        const selectedStatus = statusFilter.value;
+        if (!debtorsTableBody) return;
+
+        const searchTerm = debtorSearch
+            ? debtorSearch.value.trim().toLowerCase()
+            : "";
+
+        const selectedStatus = statusFilter
+            ? statusFilter.value
+            : "";
 
         const filteredDebtors = debtors.filter(debtor => {
             const name = String(debtor.full_name || "").toLowerCase();
@@ -281,14 +302,29 @@ document.addEventListener("DOMContentLoaded", () => {
                     </td>
 
                     <td>
-                        <button
-                            type="button"
-                            class="btn-secondary view-debtor-button"
-                            data-debtor-id="${id}"
-                            style="padding: 8px 12px; font-size: 12px;"
-                        >
-                            View
-                        </button>
+                        <div class="debtor-actions" style="position:relative;display:inline-block;">
+                            <button
+                                type="button"
+                                class="more-actions-button"
+                                data-debtor-id="${id}"
+                                aria-label="More actions"
+                                aria-expanded="false"
+                                style="width:34px;height:34px;border:1px solid #dce3ed;border-radius:8px;background:#fff;color:#34445c;font-size:20px;cursor:pointer;"
+                            >&#8942;</button>
+
+                            <div
+                                class="debtor-actions-menu"
+                                hidden
+                                style="position:absolute;right:0;top:38px;z-index:20;min-width:135px;padding:5px;background:#fff;border:1px solid #e2e8f0;border-radius:9px;box-shadow:0 5px 18px rgba(16,33,59,.12);"
+                            >
+                                <button
+                                    type="button"
+                                    class="view-debtor-button"
+                                    data-debtor-id="${id}"
+                                    style="width:100%;padding:9px 10px;border:0;border-radius:6px;background:#fff;color:#24364f;text-align:left;font-size:13px;cursor:pointer;"
+                                >View Details</button>
+                            </div>
+                        </div>
                     </td>
                 </tr>
             `;
@@ -296,6 +332,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     async function loadDebtors() {
+        if (!debtorsTableBody) return;
+
         debtorsTableBody.innerHTML = `
             <tr>
                 <td colspan="7" class="table-empty">
@@ -331,19 +369,30 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    // REGISTER NEW DEBTOR
     async function registerDebtor(event) {
         event.preventDefault();
+
+        if (!debtorForm || !saveDebtorButton) return;
 
         showMessage(debtorFormMessage, "");
 
         const formData = new FormData(debtorForm);
 
+        // Form field names are camelCase in register-debtor.html.
+        // The API continues receiving the existing snake_case fields.
+        const creditLimitValue = String(
+            formData.get("creditLimit") || ""
+        ).trim();
+
         const debtorData = {
-            full_name: String(formData.get("full_name") || "").trim(),
+            full_name: String(formData.get("fullName") || "").trim(),
             phone: String(formData.get("phone") || "").trim(),
             email: String(formData.get("email") || "").trim(),
             address: String(formData.get("address") || "").trim(),
-            credit_limit: Number(formData.get("credit_limit")),
+            credit_limit: creditLimitValue === ""
+                ? 0
+                : Number(creditLimitValue),
             notes: String(formData.get("notes") || "").trim()
         };
 
@@ -351,6 +400,15 @@ document.addEventListener("DOMContentLoaded", () => {
             showMessage(
                 debtorFormMessage,
                 "Please enter the customer or institution name.",
+                "error"
+            );
+            return;
+        }
+
+        if (!debtorData.phone) {
+            showMessage(
+                debtorFormMessage,
+                "Please enter the customer's phone number.",
                 "error"
             );
             return;
@@ -377,21 +435,16 @@ document.addEventListener("DOMContentLoaded", () => {
                 body: JSON.stringify(debtorData)
             });
 
-            debtorForm.reset();
-
-            const creditLimitInput = document.getElementById("creditLimit");
-
-            if (creditLimitInput) {
-                creditLimitInput.value = "0";
-            }
-
             showMessage(
                 debtorFormMessage,
                 result.message || "Debtor registered successfully.",
                 "success"
             );
 
-            await loadDebtors();
+            debtorForm.reset();
+
+            // Return to the debtor list after successful registration.
+            window.location.href = "/debtors.html?registered=1";
 
         } catch (error) {
             console.error("Debtor registration error:", error);
@@ -402,7 +455,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 "error"
             );
 
-        } finally {
             saveDebtorButton.disabled = false;
             saveDebtorButton.textContent = "Register Debtor";
         }
@@ -420,7 +472,7 @@ document.addEventListener("DOMContentLoaded", () => {
             `/debtor-profile.html?id=${encodeURIComponent(debtorId)}`;
     }
 
-    // REPORTS
+    // REPORTS - EXISTING FUNCTIONS PRESERVED FOR V2
     function getLocalDateParts() {
         const now = new Date();
 
@@ -545,9 +597,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return `
                 <tr>
                     <td>${index + 1}</td>
-                    <td>
-                        <strong>${name}</strong>
-                    </td>
+                    <td><strong>${name}</strong></td>
                     <td>${phone}</td>
                     <td><strong>${escapeHTML(balance)}</strong></td>
                 </tr>
@@ -647,24 +697,97 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // EVENT LISTENERS
-    debtorForm.addEventListener("submit", registerDebtor);
+    if (debtorForm) {
+        debtorForm.addEventListener("submit", registerDebtor);
+    }
 
-    debtorSearch.addEventListener("input", renderDebtors);
-    statusFilter.addEventListener("change", renderDebtors);
+    if (debtorSearch) {
+        debtorSearch.addEventListener("input", renderDebtors);
+    }
 
-    debtorsTableBody.addEventListener("click", event => {
-        const button = event.target.closest(".view-debtor-button");
+    if (statusFilter) {
+        statusFilter.addEventListener("change", renderDebtors);
+    }
 
-        if (!button) return;
+    if (debtorsTableBody) {
+        debtorsTableBody.addEventListener("click", event => {
+            const moreButton = event.target.closest(".more-actions-button");
+            const viewButton = event.target.closest(".view-debtor-button");
 
-        const debtorId = Number(button.dataset.debtorId);
+            if (viewButton) {
+                const debtorId = Number(viewButton.dataset.debtorId);
 
-        if (Number.isInteger(debtorId) && debtorId > 0) {
-            viewDebtor(debtorId);
+                if (Number.isInteger(debtorId) && debtorId > 0) {
+                    viewDebtor(debtorId);
+                }
+
+                return;
+            }
+
+            if (moreButton) {
+                const currentMenu = moreButton.parentElement.querySelector(
+                    ".debtor-actions-menu"
+                );
+
+                const wasOpen = currentMenu && !currentMenu.hidden;
+
+                // Close all other open menus.
+                debtorsTableBody
+                    .querySelectorAll(".debtor-actions-menu")
+                    .forEach(menu => {
+                        menu.hidden = true;
+                    });
+
+                debtorsTableBody
+                    .querySelectorAll(".more-actions-button")
+                    .forEach(button => {
+                        button.setAttribute("aria-expanded", "false");
+                    });
+
+                if (currentMenu && !wasOpen) {
+                    currentMenu.hidden = false;
+                    moreButton.setAttribute("aria-expanded", "true");
+                }
+
+                return;
+            }
+
+            // Close menus when another part of the table is clicked.
+            debtorsTableBody
+                .querySelectorAll(".debtor-actions-menu")
+                .forEach(menu => {
+                    menu.hidden = true;
+                });
+
+            debtorsTableBody
+                .querySelectorAll(".more-actions-button")
+                .forEach(button => {
+                    button.setAttribute("aria-expanded", "false");
+                });
+        });
+    }
+
+    document.addEventListener("click", event => {
+        if (event.target.closest(".debtor-actions")) return;
+
+        if (debtorsTableBody) {
+            debtorsTableBody
+                .querySelectorAll(".debtor-actions-menu")
+                .forEach(menu => {
+                    menu.hidden = true;
+                });
+
+            debtorsTableBody
+                .querySelectorAll(".more-actions-button")
+                .forEach(button => {
+                    button.setAttribute("aria-expanded", "false");
+                });
         }
     });
 
-    logoutButton.addEventListener("click", logout);
+    if (logoutButton) {
+        logoutButton.addEventListener("click", logout);
+    }
 
     if (reportPeriod) {
         reportPeriod.addEventListener("change", updateReportFilterVisibility);
@@ -678,8 +801,29 @@ document.addEventListener("DOMContentLoaded", () => {
     async function initialisePage() {
         initialiseReportFilters();
 
-        await loadAccount();
-        await loadDebtors();
+        // Only load the account and debtor list on the dashboard.
+        if (debtorsTableBody) {
+            await loadAccount();
+            await loadDebtors();
+
+            const params = new URLSearchParams(window.location.search);
+
+            if (params.get("registered") === "1") {
+                showMessage(
+                    debtorListMessage,
+                    "Debtor registered successfully.",
+                    "success"
+                );
+
+                window.history.replaceState(
+                    {},
+                    document.title,
+                    window.location.pathname
+                );
+            }
+        }
+
+        // The registration page does not need to load the debtor table.
     }
 
     initialisePage();

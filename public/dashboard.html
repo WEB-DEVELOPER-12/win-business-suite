@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -23,12 +24,13 @@
             <header class="dashboard-topbar">
 
                 <div class="topbar-heading">
-                    <a href="/dashboard.html" class="sidebar-brand">
-                        <span class="brand-icon">W</span>
-                        <span>
-                            <strong>WIN</strong>
-                            <small>BUSINESS SUITE</small>
-                        </span>
+                    <a href="/dashboard.html" class="sidebar-brand" aria-label="WIN Business Suite dashboard">
+                        <img
+                            src="/images/WIN%20Business%20Suite%20Growth%20Logo.png"
+                            alt="WIN Business Suite — Manage Everything. Grow Smarter."
+                            class="brand-logo-image"
+                            style="display:block;width:64px;height:64px;object-fit:contain;"
+                        >
                     </a>
 
                     <div>
@@ -74,7 +76,9 @@
                         type="button"
                         id="openSettingsButton"
                         class="topbar-action-link"
-                    >⚙ Settings</button>
+                        aria-label="Settings"
+                        title="Settings"
+                    >⚙️</button>
 
                     <div class="topbar-user">
                         <div class="user-avatar">W</div>
@@ -593,13 +597,6 @@
                             <div class="settings-card">
 
                                 <div class="settings-about-brand">
-
-                                    <img
-                                        src="/images/winbusinesssuitelogo.jpeg"
-                                        alt="WIN Business Suite logo"
-                                        style="display:block; width:min(100%, 220px); max-height:150px; object-fit:contain; margin:0 auto 18px;"
-                                    >
-
                                     <h2>WIN Business Suite</h2>
                                     <p>Manage Everything. Grow Smarter.</p>
 
@@ -608,7 +605,6 @@
                                             A product of Bori Technologies Group
                                         </strong>
                                     </p>
-
                                 </div>
 
                                 <div class="settings-information">
@@ -1013,7 +1009,7 @@
 
                 <div
                     class="low-stock-list"
-                    id="lowStockList"
+                    id="dashboardLowStockList"
                     aria-live="polite"
                 >
                     <p class="low-stock-state">

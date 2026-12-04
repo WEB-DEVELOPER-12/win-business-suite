@@ -4,21 +4,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0b1220">
-
+    <meta name="theme-color" content="#0b1f3a">
     <title>Sales & POS | WIN Business Suite</title>
 
     <style>
         :root {
-            --navy: #0b1220;
-            --navy-light: #121f32;
-            --cyan: #22d3ee;
-            --background: #0b1220;
-            --text: #e8eef8;
-            --muted: #91a4bc;
-            --border: #273951;
-            --white: #121f32;
-            --green: #34d399;
+            --navy: #0b1f3a;
+            --navy-light: #142d4d;
+            --cyan: #13bfe3;
+            --cyan-light: #e8faff;
+            --bg: #f4f7fb;
+            --white: #ffffff;
+            --text: #172b45;
+            --muted: #7b899d;
+            --border: #e5ebf2;
+            --green: #15966a;
+            --orange: #c58a27;
+            --red: #d95363;
         }
 
         * {
@@ -28,265 +30,356 @@
         }
 
         body {
-            font-family: Arial, Helvetica, sans-serif;
-            background: var(--background);
-            color: var(--text);
             min-height: 100vh;
+            padding-bottom: 78px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Arial, Helvetica, sans-serif;
         }
 
-        /* COMMON APP HEADING */
+        a, button {
+            font: inherit;
+        }
 
-        .app-topbar {
-            min-height: 76px;
-            padding: 14px 4%;
+        /* HEADER */
+
+        .topbar {
+            min-height: 55px;
+            padding: 9px 4%;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 20px;
-            border-bottom: 1px solid #1e2d42;
-            background: #0b1220;
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
         }
 
         .brand {
-            display: flex;
-            align-items: center;
-            color: white;
-            text-decoration: none;
-            flex-shrink: 0;
-        }
-
-        .brand-name strong {
-            display: block;
-            font-size: 19px;
-            letter-spacing: 0.3px;
+            color: var(--navy);
+            font-size: 16px;
             font-weight: 800;
+            letter-spacing: -.3px;
         }
 
         .topbar-actions {
             display: flex;
             align-items: center;
-            justify-content: flex-end;
-            flex-wrap: wrap;
-            gap: 9px;
-        }
-
-        .top-action {
-            min-height: 37px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 8px 12px;
-            border: 1px solid #34445b;
-            border-radius: 8px;
-            background: #121f32;
-            color: #cbd8e8;
-            font-size: 11px;
-            font-weight: 700;
-            text-decoration: none;
-            cursor: pointer;
         }
 
         .logout-button {
-            background: #351e2a;
-            border-color: #623047;
-            color: #fda4af;
-        }
-
-        .logout-button:hover {
-            background: #4a2030;
-            border-color: #fb7185;
-            color: #fff;
+            min-height: 30px;
+            padding: 6px 11px;
+            border: 0;
+            border-radius: 7px;
+            background: var(--navy);
+            color: white;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
         }
 
         .logout-button:disabled {
-            opacity: 0.6;
+            opacity: .6;
             cursor: not-allowed;
         }
 
-        /* MAIN CONTENT */
+        /* PAGE */
 
         .container {
-            width: min(1120px, 92%);
-            margin: 35px auto 60px;
-            padding-bottom: 35px;
+            width: min(100% - 28px, 950px);
+            margin: 18px auto 25px;
         }
 
         .page-heading {
-            margin-bottom: 30px;
-        }
-
-        .eyebrow {
-            color: var(--cyan);
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 1.6px;
-            margin-bottom: 9px;
-        }
-
-        .page-heading h1 {
-            font-size: clamp(26px, 4vw, 34px);
-            color: #f1f5f9;
-            margin-bottom: 9px;
-        }
-
-        .page-heading p {
-            color: var(--muted);
-            font-size: 13px;
-            line-height: 1.7;
-        }
-
-        .overview-title {
-            font-size: 17px;
-            font-weight: 750;
-            color: #f1f5f9;
-            margin-bottom: 15px;
-        }
-
-        /* SUMMARY CARDS */
-
-        .summary-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 17px;
-            margin-bottom: 20px;
-        }
-
-        .summary-card {
-            background: var(--white);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 23px;
-            min-height: 135px;
-        }
-
-        .summary-label {
-            color: var(--muted);
-            font-size: 12px;
-            font-weight: 650;
             margin-bottom: 13px;
         }
 
-        .summary-value {
-            font-size: clamp(23px, 3vw, 30px);
+        .eyebrow {
+            margin-bottom: 4px;
+            color: #079fc2;
+            font-size: 9px;
             font-weight: 800;
-            color: #f1f5f9;
-            overflow-wrap: anywhere;
+            letter-spacing: 1.2px;
         }
 
-        .profit-value {
-            color: var(--green);
+        .page-heading h1 {
+            color: var(--navy);
+            font-size: 23px;
+            font-weight: 800;
         }
 
-        .summary-note {
-            color: #8497af;
+        .page-heading p {
+            margin-top: 4px;
+            color: var(--muted);
             font-size: 10px;
-            margin-top: 9px;
             line-height: 1.5;
         }
 
-        .status-message {
-            font-size: 11px;
-            color: var(--muted);
-            margin: 13px 0 38px;
-            min-height: 17px;
+        /* MAIN SALES BANNER */
+
+        .sales-banner {
+            position: relative;
+            overflow: hidden;
+            padding: 17px;
+            border-radius: 12px;
+            background: linear-gradient(125deg, #0b1f3a, #173d63);
+            color: white;
+            box-shadow: 0 5px 15px rgba(11, 31, 58, .10);
         }
 
-        /* SALES ACTIONS */
+        .banner-label {
+            color: #c6eaf5;
+            font-size: 9px;
+            font-weight: 750;
+            letter-spacing: 1px;
+        }
+
+        .banner-amount {
+            margin-top: 7px;
+            color: #ffffff;
+            font-size: clamp(25px, 5vw, 34px);
+            font-weight: 800;
+            letter-spacing: -.8px;
+            overflow-wrap: anywhere;
+        }
+
+        .banner-bottom {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-top: 13px;
+            padding-top: 11px;
+            border-top: 1px solid rgba(255, 255, 255, .17);
+        }
+
+        .banner-stat {
+            min-width: 0;
+        }
+
+        .banner-stat span {
+            display: block;
+            margin-bottom: 4px;
+            color: #b9d3e7;
+            font-size: 9px;
+        }
+
+        .banner-stat strong {
+            display: block;
+            color: white;
+            font-size: 13px;
+            font-weight: 750;
+            overflow-wrap: anywhere;
+        }
+
+        .banner-status {
+            min-height: 13px;
+            margin-top: 9px;
+            color: #c6eaf5;
+            font-size: 9px;
+        }
+
+        /* QUICK ACTIONS */
 
         .section-heading {
-            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 18px 0 9px;
         }
 
         .section-heading h2 {
-            font-size: 20px;
-            color: #f1f5f9;
-            margin-bottom: 7px;
+            color: var(--navy);
+            font-size: 14px;
+            font-weight: 800;
         }
 
-        .section-heading p {
-            font-size: 12px;
-            color: var(--muted);
+        .section-heading a {
+            color: #079fc2;
+            text-decoration: none;
+            font-size: 10px;
+            font-weight: 750;
         }
 
         .actions-grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 17px;
+            gap: 9px;
         }
 
         .action-card {
-            background: var(--white);
+            min-width: 0;
+            min-height: 88px;
+            padding: 12px 7px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
             border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 24px 21px;
+            border-radius: 10px;
+            background: var(--white);
+            color: var(--navy);
             text-decoration: none;
-            color: inherit;
-            transition: transform 0.2s ease, border-color 0.2s ease;
-            display: block;
-            min-height: 190px;
+            text-align: center;
+            transition: border-color .2s, transform .2s;
         }
 
         .action-card:hover {
-            transform: translateY(-3px);
             border-color: var(--cyan);
+            transform: translateY(-2px);
         }
 
         .action-icon {
-            width: 47px;
-            height: 47px;
-            border-radius: 12px;
+            width: 34px;
+            height: 34px;
             display: grid;
             place-items: center;
-            background: #123c50;
-            color: #67e8f9;
-            font-size: 23px;
-            margin-bottom: 18px;
+            border-radius: 9px;
+            background: var(--cyan-light);
+            color: #078eae;
+            font-size: 19px;
+            font-weight: 700;
         }
 
-        .action-card h3 {
-            color: #f1f5f9;
-            font-size: 16px;
-            margin-bottom: 9px;
-        }
-
-        .action-card p {
-            color: var(--muted);
-            font-size: 12px;
-            line-height: 1.7;
-        }
-
-        .action-arrow {
-            display: block;
-            color: var(--cyan);
-            font-size: 11px;
+        .action-card strong {
+            font-size: 10px;
             font-weight: 750;
-            margin-top: 16px;
         }
 
-        /* WIN AI V2 PLACEHOLDER */
+        /* RECENT SALES */
+
+        .recent-section {
+            margin-top: 19px;
+        }
+
+        .recent-list {
+            display: grid;
+            gap: 8px;
+        }
+
+        .recent-sale {
+            min-width: 0;
+            display: grid;
+            grid-template-columns: 35px minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 10px;
+            padding: 11px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: var(--white);
+        }
+
+        .sale-icon {
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            border-radius: 8px;
+            background: var(--cyan-light);
+            color: #078eae;
+            font-size: 16px;
+        }
+
+        .sale-info {
+            min-width: 0;
+        }
+
+        .sale-number {
+            color: var(--navy);
+            font-size: 11px;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        .sale-customer {
+            margin-top: 3px;
+            color: var(--muted);
+            font-size: 9px;
+            overflow-wrap: anywhere;
+        }
+
+        .sale-date {
+            margin-top: 3px;
+            color: #9aa5b4;
+            font-size: 9px;
+        }
+
+        .sale-right {
+            min-width: 0;
+            text-align: right;
+        }
+
+        .sale-amount {
+            color: var(--navy);
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .status {
+            display: inline-block;
+            margin-top: 5px;
+            padding: 3px 6px;
+            border-radius: 5px;
+            font-size: 8px;
+            font-weight: 750;
+            text-transform: capitalize;
+        }
+
+        .status.paid {
+            background: #e8f6ef;
+            color: var(--green);
+        }
+
+        .status.partial {
+            background: #fff4df;
+            color: var(--orange);
+        }
+
+        .status.unpaid {
+            background: #fdecef;
+            color: var(--red);
+        }
+
+        .recent-message {
+            padding: 18px 12px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: var(--white);
+            color: var(--muted);
+            text-align: center;
+            font-size: 10px;
+            line-height: 1.6;
+        }
+
+        .recent-message.error {
+            color: var(--red);
+        }
+
+        /* WIN AI V2 */
 
         .win-ai-placeholder {
             width: fit-content;
-            min-width: 190px;
+            min-width: 155px;
             display: flex;
             align-items: center;
-            gap: 12px;
-            margin: 28px 0 25px auto;
-            padding: 12px 16px;
-            border: 1px solid #17617a;
-            border-radius: 12px;
-            background: linear-gradient(120deg, #10283e, #123c50);
+            gap: 9px;
+            margin: 19px 0 14px auto;
+            padding: 9px 11px;
+            border: 1px solid #c9edf5;
+            border-radius: 9px;
+            background: #effbfe;
         }
 
         .win-ai-icon {
-            width: 38px;
-            height: 38px;
+            width: 31px;
+            height: 31px;
             display: grid;
             place-items: center;
-            border-radius: 10px;
-            background: #164e63;
+            border-radius: 8px;
+            background: var(--navy);
             color: #67e8f9;
-            font-size: 21px;
+            font-size: 17px;
         }
 
         .win-ai-placeholder strong,
@@ -295,24 +388,23 @@
         }
 
         .win-ai-placeholder strong {
-            color: white;
-            font-size: 12px;
+            color: var(--navy);
+            font-size: 10px;
         }
 
         .win-ai-placeholder small {
-            color: #67e8f9;
-            font-size: 10px;
-            margin-top: 4px;
+            margin-top: 3px;
+            color: #078eae;
+            font-size: 9px;
         }
 
         /* FOOTER */
 
         .footer {
+            padding: 12px 10px 15px;
+            color: #8996a8;
             text-align: center;
-            color: #71839d;
-            font-size: 10px;
-            padding: 25px 10px 105px;
-            border-top: 1px solid #25364b;
+            font-size: 9px;
         }
 
         /* BOTTOM NAVIGATION */
@@ -325,12 +417,12 @@
             bottom: 0;
             display: grid;
             grid-template-columns: repeat(5, minmax(0, 1fr));
-            gap: 4px;
-            min-height: 72px;
-            padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
-            background: #101b2d;
-            border-top: 1px solid #263b55;
-            box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.22);
+            gap: 3px;
+            min-height: 61px;
+            padding: 5px 7px calc(5px + env(safe-area-inset-bottom));
+            border-top: 1px solid var(--border);
+            background: var(--white);
+            box-shadow: 0 -3px 14px rgba(11, 31, 58, .06);
         }
 
         .mobile-nav-link {
@@ -339,125 +431,126 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 5px;
-            padding: 5px 3px;
-            border-radius: 10px;
-            color: #9aacc2;
+            gap: 4px;
+            padding: 4px 2px;
+            border-radius: 8px;
+            color: #7b899b;
             text-decoration: none;
-            font-size: 10px;
-            font-weight: 600;
+            font-size: 9px;
+            font-weight: 650;
             text-align: center;
-            line-height: 1.2;
         }
 
-        .mobile-nav-link:hover,
-        .mobile-nav-link.active {
-            color: #38d7ed;
-            background: #17324a;
+        .mobile-nav-link.active,
+        .mobile-nav-link:hover {
+            background: var(--cyan-light);
+            color: #078eae;
         }
 
         .mobile-nav-icon {
-            font-size: 20px;
+            font-size: 17px;
             line-height: 1;
         }
 
-        /* RESPONSIVE */
+        /* SMALL PHONE */
 
-        @media (max-width: 850px) {
-            .app-topbar {
-                padding: 13px 3%;
-            }
-
-            .topbar-actions {
-                gap: 6px;
-            }
-
-            .top-action {
-                padding: 8px;
-                font-size: 10px;
-            }
-
-            .summary-grid,
-            .actions-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-        }
-
-        @media (max-width: 600px) {
-            .app-topbar {
-                min-height: 70px;
-                padding: 10px 12px;
-                gap: 8px;
-            }
-
-            .brand-name strong {
-                font-size: 16px;
-            }
-
-            .topbar-actions {
-                gap: 5px;
-            }
-
-            .top-action {
-                min-height: 32px;
-                padding: 6px;
-                font-size: 9px;
-            }
-
+        @media (max-width: 390px) {
             .container {
-                width: 92%;
-                margin-top: 25px;
+                width: calc(100% - 22px);
+                margin-top: 14px;
             }
 
-            .summary-grid,
-            .actions-grid {
-                grid-template-columns: 1fr;
-                gap: 11px;
+            .topbar {
+                min-height: 51px;
+                padding: 8px 11px;
             }
 
-            .summary-card {
-                min-height: 110px;
-                padding: 18px;
-            }
-
-            .action-card {
-                min-height: 160px;
-                padding: 20px;
-            }
-
-            .page-heading {
-                margin-bottom: 25px;
-            }
-
-            .mobile-bottom-nav {
-                min-height: 66px;
-                padding-left: 5px;
-                padding-right: 5px;
-                gap: 2px;
-            }
-
-            .mobile-nav-link {
-                font-size: 9px;
-                padding: 4px 1px;
-            }
-
-            .mobile-nav-icon {
-                font-size: 18px;
-            }
-        }
-
-        @media (max-width: 340px) {
-            .brand-name strong {
+            .brand {
                 font-size: 14px;
             }
 
-            .top-action {
-                font-size: 8px;
-                padding: 5px;
+            .page-heading {
+                margin-bottom: 11px;
+            }
+
+            .page-heading h1 {
+                font-size: 21px;
+            }
+
+            .sales-banner {
+                padding: 14px;
+                border-radius: 10px;
+            }
+
+            .banner-amount {
+                font-size: 27px;
+            }
+
+            .banner-bottom {
+                gap: 17px;
+                margin-top: 10px;
+                padding-top: 9px;
+            }
+
+            .banner-stat strong {
+                font-size: 12px;
+            }
+
+            .section-heading {
+                margin-top: 15px;
+            }
+
+            .action-card {
+                min-height: 79px;
+                padding: 9px 4px;
+                gap: 6px;
+            }
+
+            .action-icon {
+                width: 31px;
+                height: 31px;
+                font-size: 17px;
+            }
+
+            .action-card strong {
+                font-size: 9px;
+            }
+
+            .recent-sale {
+                grid-template-columns: 31px minmax(0, 1fr) auto;
+                gap: 8px;
+                padding: 9px;
+            }
+
+            .sale-icon {
+                width: 31px;
+                height: 31px;
+            }
+
+            .sale-amount {
+                font-size: 10px;
             }
 
             .mobile-nav-link {
                 font-size: 8px;
+            }
+
+            .mobile-nav-icon {
+                font-size: 16px;
+            }
+        }
+
+        @media (min-width: 700px) {
+            .container {
+                margin-top: 27px;
+            }
+
+            .actions-grid {
+                max-width: 520px;
+            }
+
+            .recent-list {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
         }
     </style>
@@ -465,24 +558,18 @@
 
 <body>
 
-    <header class="app-topbar">
-
-        <div class="brand">
-            <span class="brand-name">
-                <strong>WIN Business Suite</strong>
-            </span>
-        </div>
+    <header class="topbar">
+        <div class="brand">WIN Business Suite</div>
 
         <div class="topbar-actions">
             <button
                 type="button"
-                class="top-action logout-button"
+                class="logout-button"
                 id="logoutButton"
             >
                 Log Out
             </button>
         </div>
-
     </header>
 
     <main class="container">
@@ -490,100 +577,100 @@
         <section class="page-heading">
             <p class="eyebrow">SALES MANAGEMENT</p>
             <h1>Sales & POS</h1>
-            <p>
-                Manage your sales, review transactions and view your sales performance.
-            </p>
+            <p>Monitor your sales and manage business transactions.</p>
         </section>
 
-        <section>
+        <!-- MAIN SALES BANNER -->
 
-            <h2 class="overview-title">Today's Overview</h2>
+        <section class="sales-banner">
+            <div class="banner-label">TODAY'S SALES</div>
 
-            <div class="summary-grid">
-
-                <article class="summary-card">
-                    <div class="summary-label">Today's Sales</div>
-                    <div class="summary-value" id="todaySales">KSh 0.00</div>
-                    <div class="summary-note">Total completed sales today</div>
-                </article>
-
-                <article class="summary-card">
-                    <div class="summary-label">Today's Gross Profit</div>
-                    <div class="summary-value profit-value" id="todayProfit">
-                        KSh 0.00
-                    </div>
-                    <div class="summary-note">
-                        Sales minus the cost of sold products
-                    </div>
-                </article>
-
-                <article class="summary-card">
-                    <div class="summary-label">Transactions</div>
-                    <div class="summary-value" id="todayTransactions">0</div>
-                    <div class="summary-note">Completed transactions today</div>
-                </article>
-
+            <div class="banner-amount" id="todaySales">
+                KSh 0.00
             </div>
 
-            <div class="status-message" id="summaryStatus">
-                Loading today's sales information...
+            <div class="banner-bottom">
+                <div class="banner-stat">
+                    <span>Gross Profit</span>
+                    <strong id="todayProfit">KSh 0.00</strong>
+                </div>
+
+                <div class="banner-stat">
+                    <span>Transactions</span>
+                    <strong id="todayTransactions">0</strong>
+                </div>
             </div>
 
+            <div class="banner-status" id="summaryStatus">
+                Loading today's sales...
+            </div>
         </section>
 
-        <section>
+        <!-- EXISTING SALES ACTIONS -->
 
+        <section>
             <div class="section-heading">
-                <h2>Manage Sales</h2>
-                <p>Choose what you want to do.</p>
+                <h2>Quick Actions</h2>
             </div>
 
             <div class="actions-grid">
 
                 <a href="/sell.html" class="action-card">
-                    <div class="action-icon">＋</div>
-                    <h3>Sell</h3>
-                    <p>
-                        Record a new sale, add products and receive customer payments.
-                    </p>
-                    <span class="action-arrow">Open Sell →</span>
+                    <span class="action-icon">＋</span>
+                    <strong>Sell</strong>
                 </a>
 
                 <a href="/sales-history.html" class="action-card">
-                    <div class="action-icon">▤</div>
-                    <h3>Sales History</h3>
-                    <p>
-                        View previous sales, search transactions and review payment records.
-                    </p>
-                    <span class="action-arrow">View History →</span>
+                    <span class="action-icon">▤</span>
+                    <strong>Sales History</strong>
                 </a>
 
                 <a href="/sale-details.html" class="action-card">
-                    <div class="action-icon">▣</div>
-                    <h3>Sale Details</h3>
-                    <p>
-                        Open the details of a selected sale and view its items and payments.
-                    </p>
-                    <span class="action-arrow">View Sale Details →</span>
+                    <span class="action-icon">▣</span>
+                    <strong>Sale Details</strong>
                 </a>
 
+            </div>
+        </section>
+
+        <!-- RECENT SALES -->
+
+        <section class="recent-section">
+
+            <div class="section-heading">
+                <h2>Recent Sales</h2>
+                <a href="/sales-history.html">See All →</a>
+            </div>
+
+            <div class="recent-list" id="recentSalesList">
+                <div class="recent-message">
+                    Loading recent sales...
+                </div>
             </div>
 
         </section>
 
-        <div class="win-ai-placeholder" aria-label="WIN AI coming in version 2">
+        <!-- WIN AI V2 PLACEHOLDER -->
+
+        <div class="win-ai-placeholder"
+             aria-label="WIN AI coming in version 2">
+
             <div class="win-ai-icon">✦</div>
+
             <div>
                 <strong>WIN AI</strong>
                 <small>Coming in V2</small>
             </div>
+
         </div>
+
+        <footer class="footer">
+            WIN Business Suite · Manage Everything. Grow Smarter.
+        </footer>
 
     </main>
 
-    <footer class="footer">
-        WIN Business Suite · Manage Everything. Grow Smarter.
-    </footer>
+    <!-- MAIN NAVIGATION -->
 
     <nav class="mobile-bottom-nav" aria-label="Main navigation">
 
@@ -592,7 +679,9 @@
             <span>Overview</span>
         </a>
 
-        <a href="/sales.html" class="mobile-nav-link active" aria-current="page">
+        <a href="/sales.html"
+           class="mobile-nav-link active"
+           aria-current="page">
             <span class="mobile-nav-icon">▣</span>
             <span>Sales & POS</span>
         </a>
@@ -615,74 +704,247 @@
     </nav>
 
     <script>
-        function formatMoney(value) {
-            const amount = Number(value || 0);
+        const recentSalesList = document.getElementById("recentSalesList");
 
-            return "KSh " + amount.toLocaleString("en-KE", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
+        let currencyLabel = "KSh";
+
+        function money(value) {
+            const number = Number(value || 0);
+
+            return (Number.isFinite(number) ? number : 0).toLocaleString(
+                "en-KE",
+                {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }
+            );
+        }
+
+        function escapeHTML(value) {
+            return String(value ?? "").replace(/[&<>"']/g, character => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            })[character]);
+        }
+
+        function formatDate(value) {
+            if (!value) return "Date unavailable";
+
+            const date = new Date(value);
+
+            if (Number.isNaN(date.getTime())) {
+                return String(value);
+            }
+
+            return date.toLocaleString("en-KE", {
+                day: "numeric",
+                month: "short",
+                hour: "numeric",
+                minute: "2-digit"
             });
+        }
+
+        function getStatus(sale) {
+            const status = String(
+                sale.payment_status || ""
+            ).toLowerCase();
+
+            const balance = Number(sale.balance_due || 0);
+            const paid = Number(sale.amount_paid || 0);
+
+            if (status === "paid" || balance <= 0) {
+                return "paid";
+            }
+
+            if (
+                status === "partial" ||
+                status === "partially_paid" ||
+                paid > 0
+            ) {
+                return "partial";
+            }
+
+            return "unpaid";
+        }
+
+        function statusLabel(status) {
+            if (status === "partial") return "Partially paid";
+            if (status === "unpaid") return "Unpaid";
+            return "Paid";
+        }
+
+        function extractSales(data) {
+            if (Array.isArray(data)) return data;
+
+            return data.sales ||
+                data.results ||
+                data.data ||
+                [];
+        }
+
+        async function apiGet(url) {
+            const response = await fetch(url, {
+                method: "GET",
+                credentials: "same-origin",
+                headers: {
+                    "Accept": "application/json"
+                }
+            });
+
+            if (response.status === 401) {
+                window.location.href = "/login.html";
+                throw new Error("Your session has expired.");
+            }
+
+            const data = await response.json();
+
+            if (!response.ok || data.success === false) {
+                throw new Error(
+                    data.message || "Unable to load information."
+                );
+            }
+
+            return data;
+        }
+
+        async function loadBusinessCurrency() {
+            try {
+                const data = await apiGet("/api/business-settings");
+
+                if (data.business && data.business.currency) {
+                    const currency = String(
+                        data.business.currency
+                    ).trim();
+
+                    currencyLabel =
+                        currency.toUpperCase() === "KES"
+                            ? "KSh"
+                            : currency;
+                }
+            } catch (error) {
+                console.warn(
+                    "Business currency could not be loaded:",
+                    error.message
+                );
+            }
         }
 
         async function loadTodaySummary() {
             const status = document.getElementById("summaryStatus");
 
             try {
-                const response = await fetch("/api/sales/summary", {
-                    method: "GET",
-                    credentials: "same-origin",
-                    headers: {
-                        "Accept": "application/json"
-                    }
-                });
-
-                if (response.status === 401) {
-                    window.location.href = "/login.html";
-                    return;
-                }
-
-                const result = await response.json();
-
-                if (!response.ok || !result.success) {
-                    throw new Error(
-                        result.message || "Unable to load sales summary."
-                    );
-                }
-
+                const result = await apiGet("/api/sales/summary");
                 const summary = result.summary || {};
 
                 document.getElementById("todaySales").textContent =
-                    formatMoney(summary.total_revenue);
+                    `${currencyLabel} ${money(summary.total_revenue)}`;
 
                 document.getElementById("todayProfit").textContent =
-                    formatMoney(summary.gross_profit);
+                    `${currencyLabel} ${money(summary.gross_profit)}`;
 
                 document.getElementById("todayTransactions").textContent =
                     Number(summary.total_sales || 0).toLocaleString("en-KE");
 
-                status.textContent =
-                    "Today's sales information is up to date.";
+                status.textContent = "Today's sales information is up to date.";
 
             } catch (error) {
-                console.error("Sale Centre summary error:", error);
+                console.error("Sales summary error:", error);
 
                 status.textContent =
-                    "Could not load today's summary. Please refresh the page.";
+                    "Today's sales information could not be loaded.";
+            }
+        }
+
+        async function loadRecentSales() {
+            recentSalesList.innerHTML = `
+                <div class="recent-message">Loading recent sales...</div>
+            `;
+
+            try {
+                const result = await apiGet(
+                    "/api/sales?page=1&limit=3"
+                );
+
+                const sales = extractSales(result).slice(0, 3);
+
+                if (!sales.length) {
+                    recentSalesList.innerHTML = `
+                        <div class="recent-message">
+                            No sales have been recorded yet.
+                        </div>
+                    `;
+                    return;
+                }
+
+                recentSalesList.innerHTML = sales.map(sale => {
+                    const status = getStatus(sale);
+
+                    const saleNumber = escapeHTML(
+                        sale.sale_number || `Sale #${sale.id}`
+                    );
+
+                    const customer = escapeHTML(
+                        sale.customer_name || "Walk-in customer"
+                    );
+
+                    const amount = `${currencyLabel} ${money(
+                        sale.total_amount
+                    )}`;
+
+                    const detailsLink = sale.id !== undefined &&
+                        sale.id !== null
+                        ? `/sale-details.html?id=${encodeURIComponent(sale.id)}`
+                        : "/sales-history.html";
+
+                    return `
+                        <a
+                            class="recent-sale"
+                            href="${detailsLink}"
+                            style="text-decoration:none"
+                        >
+                            <span class="sale-icon">▤</span>
+
+                            <span class="sale-info">
+                                <span class="sale-number">${saleNumber}</span>
+                                <span class="sale-customer">${customer}</span>
+                                <span class="sale-date">
+                                    ${escapeHTML(formatDate(sale.sale_date))}
+                                </span>
+                            </span>
+
+                            <span class="sale-right">
+                                <span class="sale-amount">
+                                    ${escapeHTML(amount)}
+                                </span>
+                                <span class="status ${status}">
+                                    ${statusLabel(status)}
+                                </span>
+                            </span>
+                        </a>
+                    `;
+                }).join("");
+
+            } catch (error) {
+                console.error("Recent sales error:", error);
+
+                recentSalesList.innerHTML = `
+                    <div class="recent-message error">
+                        Recent sales could not be loaded.
+                        Please use Sales History to view your records.
+                    </div>
+                `;
             }
         }
 
         async function logout() {
             const button = document.getElementById("logoutButton");
 
-            if (button.disabled) {
-                return;
-            }
+            if (button.disabled) return;
 
-            const confirmed = window.confirm(
-                "Are you sure you want to log out?"
-            );
-
-            if (!confirmed) {
+            if (!window.confirm("Are you sure you want to log out?")) {
                 return;
             }
 
@@ -710,7 +972,7 @@
                 button.disabled = false;
                 button.textContent = "Log Out";
 
-                alert(error.message || "Logout failed. Please try again.");
+                alert(error.message || "Logout failed.");
             }
         }
 
@@ -719,7 +981,16 @@
             logout
         );
 
-        loadTodaySummary();
+        async function initializeSalesDashboard() {
+            await loadBusinessCurrency();
+
+            await Promise.all([
+                loadTodaySummary(),
+                loadRecentSales()
+            ]);
+        }
+
+        initializeSalesDashboard();
     </script>
 
 </body>

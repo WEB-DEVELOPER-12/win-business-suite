@@ -1,4 +1,5 @@
-﻿const userName = document.getElementById("userName");
+﻿
+const userName = document.getElementById("userName");
 const businessName = document.getElementById("businessName");
 const logoutButton = document.getElementById("logoutButton");
 
@@ -78,13 +79,17 @@ async function fetchSummary(url) {
    DASHBOARD LOW STOCK PRODUCTS
 ========================================= */
 
-function createLowStockMessage(message, className = "low-stock-empty") {
-    const paragraph = document.createElement("p");
+function createLowStockMessage(
+    message,
+    className = "low-stock-empty"
+) {
+    const container = document.createElement("div");
 
-    paragraph.className = className;
-    paragraph.textContent = message;
+    container.className = className;
+    container.setAttribute("role", "status");
+    container.textContent = message;
 
-    return paragraph;
+    return container;
 }
 
 function renderLowStockProducts(products) {
@@ -97,12 +102,20 @@ function renderLowStockProducts(products) {
     if (products.length === 0) {
         dashboardLowStockList.appendChild(
             createLowStockMessage(
-                "All products are sufficiently stocked."
+                "✓ All products are sufficiently stocked."
             )
         );
 
         return;
     }
+
+    const heading = document.createElement("div");
+
+    heading.className = "low-stock-summary";
+    heading.textContent =
+        `${products.length} product${products.length === 1 ? "" : "s"} need restocking`;
+
+    dashboardLowStockList.appendChild(heading);
 
     products.forEach(product => {
         const stock = Number(product.stock_quantity);
@@ -121,18 +134,20 @@ function renderLowStockProducts(products) {
         const threshold = document.createElement("small");
         threshold.className = "low-stock-minimum";
         threshold.textContent =
-            `Minimum stock level: ${minimumStock.toLocaleString("en-KE")}`;
+            `Minimum required: ${minimumStock.toLocaleString("en-KE")}`;
 
         const quantity = document.createElement("span");
         quantity.className = "low-stock-quantity";
         quantity.textContent =
             `${stock.toLocaleString("en-KE")} left`;
 
-        details.appendChild(name);
-        details.appendChild(threshold);
+        const warning = document.createElement("span");
+        warning.className = "low-stock-warning";
+        warning.textContent =
+            stock <= 0 ? "Out of stock" : "Low stock";
 
-        item.appendChild(details);
-        item.appendChild(quantity);
+        details.append(name, threshold);
+        item.append(details, quantity, warning);
 
         dashboardLowStockList.appendChild(item);
     });
@@ -146,14 +161,17 @@ async function loadDashboardLowStock() {
     dashboardLowStockList.replaceChildren();
 
     dashboardLowStockList.appendChild(
-        createLowStockMessage("Checking inventory...")
+        createLowStockMessage(
+            "Loading inventory...",
+            "low-stock-loading"
+        )
     );
 
     try {
         const result = await fetchSummary("/api/inventory/");
 
         if (!Array.isArray(result.products)) {
-            throw new Error("Inventory products are missing.");
+            throw new Error("Invalid inventory response.");
         }
 
         const lowStockProducts = result.products.filter(product => {
@@ -161,6 +179,10 @@ async function loadDashboardLowStock() {
             const minimumStock = Number(product.low_stock_level);
 
             return (
+                product.stock_quantity !== null &&
+                product.stock_quantity !== "" &&
+                product.low_stock_level !== null &&
+                product.low_stock_level !== "" &&
                 Number.isFinite(stock) &&
                 Number.isFinite(minimumStock) &&
                 stock <= minimumStock
@@ -176,7 +198,7 @@ async function loadDashboardLowStock() {
 
         dashboardLowStockList.appendChild(
             createLowStockMessage(
-                "Low-stock information could not load. Please refresh the page.",
+                "Unable to load inventory. Please try again.",
                 "low-stock-error"
             )
         );

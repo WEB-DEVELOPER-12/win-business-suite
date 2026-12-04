@@ -12,9 +12,17 @@ const productsTableBody = document.getElementById("productsTableBody");
 const productSearch = document.getElementById("productSearch");
 const categorySelect = document.getElementById("category_id");
 
+const inventoryHomeView = document.getElementById("inventoryHomeView");
+const addProductView = document.getElementById("addProductView");
+const openAddProductButton = document.getElementById("openAddProductButton");
+const backToInventoryButton = document.getElementById("backToInventoryButton");
+const categoryFilters = document.getElementById("categoryFilters");
+const stockListCount = document.getElementById("stockListCount");
+
 let products = [];
 let categories = [];
 let editingProductId = null;
+let selectedCategory = "all";
 
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, character => ({
@@ -27,10 +35,31 @@ function escapeHTML(value) {
 }
 
 function formatMoney(value) {
-    return Number(value).toLocaleString("en-KE", {
+    return Number(value || 0).toLocaleString("en-KE", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
     });
+}
+
+// SWITCH BETWEEN INVENTORY AND PRODUCT FORM SCREENS
+function showInventoryScreen() {
+    inventoryHomeView.hidden = false;
+    addProductView.hidden = true;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function showProductScreen() {
+    inventoryHomeView.hidden = true;
+    addProductView.hidden = false;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// OPEN NEW PRODUCT FORM
+function openNewProductForm() {
+    resetForm();
+    document.getElementById("formTitle").textContent = "Add New Product";
+    saveProductButton.textContent = "Add Product";
+    showProductScreen();
 }
 
 // LOAD ACCOUNT
@@ -77,6 +106,29 @@ async function loadCategories() {
             </option>
         `).join("")}
     `;
+
+    renderCategoryFilters();
+}
+
+// DISPLAY CATEGORY FILTERS
+function renderCategoryFilters() {
+    categoryFilters.innerHTML = `
+        <button
+            type="button"
+            class="category-filter ${selectedCategory === "all" ? "active" : ""}"
+            data-category-filter="all">
+            All
+        </button>
+
+        ${categories.map(category => `
+            <button
+                type="button"
+                class="category-filter ${selectedCategory === String(category.id) ? "active" : ""}"
+                data-category-filter="${category.id}">
+                ${escapeHTML(category.name)}
+            </button>
+        `).join("")}
+    `;
 }
 
 // LOAD PRODUCTS
@@ -102,7 +154,7 @@ async function loadProducts() {
     updateStatistics();
 }
 
-// DISPLAY PRODUCTS GROUPED BY CATEGORY
+// DISPLAY PRODUCTS
 function renderProducts() {
     const search = productSearch.value.trim().toLowerCase();
 
@@ -110,8 +162,18 @@ function renderProducts() {
         const productName = String(product.product_name || "").toLowerCase();
         const categoryName = String(product.category_name || "Uncategorised").toLowerCase();
 
-        return productName.includes(search) || categoryName.includes(search);
+        const matchesSearch =
+            productName.includes(search) || categoryName.includes(search);
+
+        const matchesCategory =
+            selectedCategory === "all" ||
+            String(product.category_id || "") === selectedCategory;
+
+        return matchesSearch && matchesCategory;
     });
+
+    stockListCount.textContent =
+        `${filteredProducts.length} ${filteredProducts.length === 1 ? "Product" : "Products"}`;
 
     if (filteredProducts.length === 0) {
         productsTableBody.innerHTML = `
@@ -141,7 +203,7 @@ function renderProducts() {
             <tr class="category-group-row">
                 <td colspan="6">
                     ${escapeHTML(categoryName)}
-                    (${categoryProducts.length} products)
+                    (${categoryProducts.length})
                 </td>
             </tr>
 
@@ -165,13 +227,15 @@ function renderProducts() {
 
                         <td>
                             <div class="inventory-actions">
-                                <button class="edit-button"
+                                <button
+                                    class="edit-button"
                                     data-action="edit"
                                     data-id="${product.id}">
                                     Edit
                                 </button>
 
-                                <button class="delete-button"
+                                <button
+                                    class="delete-button"
                                     data-action="delete"
                                     data-id="${product.id}">
                                     Delete
@@ -184,25 +248,25 @@ function renderProducts() {
         `).join("");
 }
 
-// UPDATE STATISTICS
+// UPDATE SUMMARY CARDS
 function updateStatistics() {
-    document.getElementById("totalProducts").textContent =
-        products.length;
-
-    const totalStock = products.reduce(
-        (total, product) => total + Number(product.stock_quantity),
-        0
-    );
+    document.getElementById("totalProducts").textContent = products.length;
 
     const lowStock = products.filter(product =>
         Number(product.stock_quantity) <= Number(product.low_stock_level)
     ).length;
 
-    document.getElementById("totalStock").textContent =
-        formatMoney(totalStock);
+    const stockCostValue = products.reduce(
+        (total, product) =>
+            total +
+            (Number(product.stock_quantity) * Number(product.buying_price)),
+        0
+    );
 
-    document.getElementById("lowStockProducts").textContent =
-        lowStock;
+    document.getElementById("lowStockProducts").textContent = lowStock;
+
+    document.getElementById("stockCostValue").textContent =
+        `KSh ${formatMoney(stockCostValue)}`;
 }
 
 // RESET FORM
@@ -220,6 +284,7 @@ function resetForm() {
     saveProductButton.textContent = "Add Product";
     cancelEditButton.hidden = true;
     formMessage.textContent = "";
+    formMessage.style.color = "";
 }
 
 // ADD OR UPDATE PRODUCT
@@ -261,12 +326,14 @@ productForm.addEventListener("submit", async event => {
             throw new Error(result.message || "Could not save product.");
         }
 
-        formMessage.style.color = "green";
-        formMessage.textContent = result.message;
-
         resetForm();
 
         await loadProducts();
+
+        showInventoryScreen();
+
+        tableMessage.style.color = "green";
+        tableMessage.textContent = result.message;
 
     } catch (error) {
         formMessage.style.color = "red";
@@ -288,8 +355,7 @@ productsTableBody.addEventListener("click", async event => {
     if (!button) return;
 
     const productId = Number(button.dataset.id);
-
-    const product = products.find(item => item.id === productId);
+    const product = products.find(item => Number(item.id) === productId);
 
     if (!product) return;
 
@@ -322,12 +388,10 @@ productsTableBody.addEventListener("click", async event => {
         saveProductButton.textContent = "Update Product";
         cancelEditButton.hidden = false;
 
+        formMessage.style.color = "";
         formMessage.textContent = "Editing " + product.product_name;
 
-        window.scrollTo({
-            top: 0,
-            behavior: "smooth"
-        });
+        showProductScreen();
     }
 
     if (button.dataset.action === "delete") {
@@ -354,10 +418,6 @@ productsTableBody.addEventListener("click", async event => {
             tableMessage.style.color = "green";
             tableMessage.textContent = result.message;
 
-            if (editingProductId === productId) {
-                resetForm();
-            }
-
             await loadProducts();
 
         } catch (error) {
@@ -370,8 +430,35 @@ productsTableBody.addEventListener("click", async event => {
     }
 });
 
+// CATEGORY FILTER CLICK
+categoryFilters.addEventListener("click", event => {
+    const button = event.target.closest("button[data-category-filter]");
+
+    if (!button) return;
+
+    selectedCategory = button.dataset.categoryFilter;
+
+    renderCategoryFilters();
+    renderProducts();
+});
+
+// OPEN ADD PRODUCT SCREEN
+openAddProductButton.addEventListener("click", openNewProductForm);
+
+// BACK TO INVENTORY
+backToInventoryButton.addEventListener("click", () => {
+    if (editingProductId) {
+        resetForm();
+    }
+
+    showInventoryScreen();
+});
+
 // CANCEL EDIT
-cancelEditButton.addEventListener("click", resetForm);
+cancelEditButton.addEventListener("click", () => {
+    resetForm();
+    showInventoryScreen();
+});
 
 // SEARCH PRODUCTS
 productSearch.addEventListener("input", renderProducts);
@@ -412,6 +499,8 @@ async function initializeInventory() {
         await loadCategories();
         await loadProducts();
 
+        showInventoryScreen();
+
     } catch (error) {
         console.error(error);
 
@@ -423,8 +512,8 @@ async function initializeInventory() {
             </tr>
         `;
 
-        formMessage.style.color = "red";
         formMessage.textContent = error.message;
+        formMessage.style.color = "red";
     }
 }
 

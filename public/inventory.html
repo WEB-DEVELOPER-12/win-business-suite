@@ -15,184 +15,411 @@
             --win-navy-light: #10243e;
             --win-blue: #08a9e8;
             --win-cyan: #19c5ed;
-            --win-bg: #f3f7fc;
+            --win-bg: #f4f7fb;
             --win-text: #172b45;
-            --win-muted: #64748b;
-            --win-border: #e1e8f0;
+            --win-muted: #718096;
+            --win-border: #e5eaf1;
         }
 
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
             margin: 0;
-            padding-bottom: 95px;
+            padding-bottom: 90px;
             background: var(--win-bg);
             color: var(--win-text);
             font-family: Arial, sans-serif;
         }
 
         .workspace-topbar {
-            min-height: 72px;
-            padding: 12px 24px;
-            background: var(--win-navy);
-            color: white;
+            min-height: 58px;
+            padding: 10px 20px;
+            background: white;
+            border-bottom: 1px solid var(--win-border);
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 16px;
-            flex-wrap: wrap;
+            gap: 12px;
         }
 
         .workspace-brand {
-            color: white;
+            color: var(--win-navy);
             text-decoration: none;
-            font-size: 18px;
+            font-size: 16px;
             font-weight: 800;
-            letter-spacing: .5px;
         }
 
         .workspace-actions {
             display: flex;
             align-items: center;
-            justify-content: flex-end;
             gap: 10px;
-            flex-wrap: wrap;
         }
 
-        .workspace-actions a,
+        #userName {
+            color: var(--win-muted);
+            font-size: 12px;
+        }
+
         .workspace-actions button {
-            border: 1px solid rgba(255,255,255,.2);
-            border-radius: 8px;
-            padding: 9px 13px;
-            background: var(--win-navy-light);
+            background: var(--win-navy);
             color: white;
-            text-decoration: none;
-            font: inherit;
-            font-size: 13px;
+            border: 0;
+            border-radius: 7px;
+            padding: 8px 11px;
+            font-size: 12px;
             cursor: pointer;
         }
 
-        .workspace-actions button:hover {
-            background: #173b60;
-        }
-
-        .workspace-actions #userName {
-            color: #dbeafe;
-            font-size: 13px;
-        }
-
         .inventory-container {
-            max-width: 1250px;
-            margin: 30px auto;
-            padding: 20px;
+            width: 100%;
+            max-width: 850px;
+            margin: 0 auto;
+            padding: 20px 17px;
         }
 
         .inventory-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-            flex-wrap: wrap;
-            margin-bottom: 25px;
+            margin-bottom: 16px;
         }
 
         .inventory-header h1 {
-            margin: 7px 0;
+            margin: 0 0 5px;
             color: var(--win-navy);
+            font-size: 23px;
         }
 
         .inventory-header p {
+            margin: 0;
             color: var(--win-muted);
-        }
-
-        .eyebrow {
-            color: #078fc9 !important;
-            font-weight: 800;
             font-size: 12px;
-            letter-spacing: 1.3px;
         }
 
         #businessName {
-            color: #087eaf;
-            margin-top: 10px;
+            display: none;
+        }
+
+        .inventory-search-wrap {
+            position: relative;
+            margin: 15px 0;
+        }
+
+        .inventory-search-wrap span {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--win-muted);
+        }
+
+        .inventory-search {
+            width: 100%;
+            height: 42px;
+            padding: 10px 12px 10px 37px;
+            border: 1px solid var(--win-border);
+            border-radius: 9px;
+            background: white;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .inventory-search:focus {
+            border-color: var(--win-blue);
+            box-shadow: 0 0 0 2px rgba(8,169,232,.10);
         }
 
         .inventory-stats {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 16px;
-            margin-bottom: 25px;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            margin: 15px 0;
         }
 
-        .inventory-stat,
-        .inventory-panel {
+        .inventory-stat {
+            min-width: 0;
+            padding: 13px 11px;
             background: white;
             border: 1px solid var(--win-border);
-            border-radius: 13px;
-            padding: 20px;
-            box-shadow: 0 4px 16px rgba(7, 22, 41, .04);
+            border-radius: 10px;
         }
 
         .inventory-stat h3 {
+            margin: 0 0 8px;
             color: var(--win-muted);
-            font-size: 14px;
-            margin: 0 0 10px;
+            font-size: 10px;
+            font-weight: 600;
         }
 
         .inventory-stat strong {
-            font-size: 23px;
+            display: block;
             color: var(--win-navy);
+            font-size: 18px;
             overflow-wrap: anywhere;
         }
 
-        .inventory-panel {
-            margin-bottom: 25px;
+        .inventory-stat.stock-value {
+            background: var(--win-navy);
+            border-color: var(--win-navy);
         }
 
-        .inventory-panel h2 {
+        .inventory-stat.stock-value h3,
+        .inventory-stat.stock-value strong {
+            color: white;
+        }
+
+        .category-filters {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 3px 0 12px;
+            scrollbar-width: none;
+        }
+
+        .category-filters::-webkit-scrollbar {
+            display: none;
+        }
+
+        .category-filter {
+            flex: 0 0 auto;
+            border: 1px solid var(--win-border);
+            border-radius: 20px;
+            background: white;
+            color: var(--win-text);
+            padding: 7px 13px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .category-filter.active {
+            background: var(--win-navy);
+            color: white;
+            border-color: var(--win-navy);
+        }
+
+        .stock-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 7px 0 12px;
+        }
+
+        .stock-heading h2 {
+            margin: 0;
             color: var(--win-navy);
-            margin-top: 0;
+            font-size: 16px;
         }
 
-        .inventory-panel > p {
+        .stock-heading span {
             color: var(--win-muted);
-            margin-top: 6px;
+            font-size: 11px;
+        }
+
+        .inventory-panel {
+            background: transparent;
+            border: 0;
+            padding: 0;
+            margin: 0;
+        }
+
+        .inventory-table-wrap {
+            overflow-x: auto;
+        }
+
+        .inventory-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+        }
+
+        .inventory-table thead {
+            display: none;
+        }
+
+        .inventory-table tbody tr:not(.category-group-row) {
+            background: white;
+        }
+
+        .inventory-table td {
+            padding: 12px 9px;
+            border: 0;
+            border-top: 1px solid var(--win-border);
+            border-bottom: 1px solid var(--win-border);
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .inventory-table td:first-child {
+            border-left: 1px solid var(--win-border);
+            border-radius: 9px 0 0 9px;
+            color: var(--win-navy);
+            font-weight: 700;
+            white-space: normal;
+        }
+
+        .inventory-table td:last-child {
+            border-right: 1px solid var(--win-border);
+            border-radius: 0 9px 9px 0;
+        }
+
+        .category-group-row td {
+            padding: 9px 3px;
+            color: var(--win-blue);
+            font-size: 11px;
+            font-weight: 700;
+            border: 0;
+            background: transparent;
+        }
+
+        .stock-low {
+            color: #d97706;
+            font-weight: 700;
+        }
+
+        .stock-ok {
+            color: #15803d;
+            font-weight: 700;
+        }
+
+        .inventory-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .inventory-actions button {
+            padding: 6px 8px;
+            border: 0;
+            border-radius: 5px;
+            font-size: 10px;
+            cursor: pointer;
+        }
+
+        .edit-button {
+            background: #e5f6fd;
+            color: #087eaf;
+        }
+
+        .delete-button {
+            background: #fff0f0;
+            color: #b91c1c;
+        }
+
+        .inventory-empty {
+            text-align: center;
+            color: var(--win-muted);
+            padding: 25px !important;
+            background: white;
+            border-radius: 9px;
+        }
+
+        .inventory-message {
+            margin-top: 10px;
+            font-size: 12px;
+        }
+
+        .add-product-button {
+            width: 100%;
+            margin-top: 13px;
+            min-height: 43px;
+            border: 0;
+            border-radius: 9px;
+            background: var(--win-navy);
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .add-product-button:hover {
+            background: var(--win-navy-light);
+        }
+
+        /* Add/edit product screen */
+        #addProductView[hidden],
+        #inventoryHomeView[hidden] {
+            display: none !important;
+        }
+
+        .product-screen-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .back-button {
+            width: 36px;
+            height: 36px;
+            border: 1px solid var(--win-border);
+            border-radius: 9px;
+            background: white;
+            color: var(--win-navy);
+            font-size: 19px;
+            cursor: pointer;
+        }
+
+        .product-screen-header h1 {
+            margin: 0 0 4px;
+            color: var(--win-navy);
+            font-size: 20px;
+        }
+
+        .product-screen-header p {
+            margin: 0;
+            color: var(--win-muted);
+            font-size: 12px;
+        }
+
+        .product-form-panel {
+            padding: 17px;
+            background: white;
+            border: 1px solid var(--win-border);
+            border-radius: 12px;
+        }
+
+        .product-form-panel h2 {
+            margin: 0 0 5px;
+            color: var(--win-navy);
+            font-size: 16px;
+        }
+
+        .product-form-panel > p {
+            margin: 0 0 17px;
+            color: var(--win-muted);
+            font-size: 12px;
         }
 
         .inventory-form {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 15px;
-            margin-top: 18px;
+            gap: 14px;
         }
 
         .inventory-form label {
             display: block;
-            font-weight: 600;
             margin-bottom: 6px;
-            color: #243b55;
+            color: var(--win-text);
+            font-size: 12px;
+            font-weight: 700;
         }
 
         .inventory-form input,
         .inventory-form textarea,
-        .inventory-form select,
-        .inventory-search {
+        .inventory-form select {
             width: 100%;
-            padding: 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            font: inherit;
+            min-height: 40px;
+            padding: 10px;
+            border: 1px solid #dce4ed;
+            border-radius: 7px;
             background: white;
             color: var(--win-text);
+            font: inherit;
+            font-size: 13px;
         }
 
         .inventory-form input:focus,
         .inventory-form textarea:focus,
-        .inventory-form select:focus,
-        .inventory-search:focus {
-            outline: 2px solid rgba(8, 169, 232, .2);
+        .inventory-form select:focus {
+            outline: 2px solid rgba(8,169,232,.15);
             border-color: var(--win-blue);
         }
 
@@ -205,91 +432,48 @@
             grid-column: 1 / -1;
         }
 
-        .inventory-table-wrap {
-            overflow-x: auto;
-            margin-top: 15px;
+        .inventory-small-text {
+            margin: 5px 0 0;
+            color: var(--win-muted);
+            font-size: 10px;
         }
 
-        .inventory-table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 760px;
-        }
-
-        .inventory-table th,
-        .inventory-table td {
-            padding: 13px;
-            text-align: left;
-            border-bottom: 1px solid var(--win-border);
-        }
-
-        .inventory-table th {
-            background: #edf5fc;
-            color: #263f59;
-            white-space: nowrap;
-        }
-
-        .category-group-row td {
-            background: #eaf3ff;
-            color: #164e8a;
-            font-weight: 700;
-            padding: 12px 13px;
-        }
-
-        .stock-low {
-            color: #b45309;
-            font-weight: 700;
-        }
-
-        .stock-ok {
-            color: #15803d;
-            font-weight: 700;
-        }
-
-        .inventory-actions {
+        .form-buttons {
             display: flex;
-            gap: 6px;
+            gap: 9px;
             flex-wrap: wrap;
         }
 
-        .inventory-actions button {
-            padding: 7px 9px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font: inherit;
+        .form-buttons button {
+            min-height: 40px;
+            padding: 10px 17px;
+            border-radius: 7px;
             font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
         }
 
-        .edit-button {
-            background: #e0f2fe;
-            color: #075985;
+        .btn-primary {
+            border: 0;
+            background: var(--win-navy);
+            color: white;
         }
 
-        .delete-button {
-            background: #fee2e2;
-            color: #b91c1c;
-        }
-
-        .inventory-message {
-            margin-top: 12px;
-            font-weight: 600;
-        }
-
-        .inventory-empty {
-            text-align: center;
-            color: var(--win-muted);
-            padding: 30px;
+        .btn-secondary {
+            border: 1px solid var(--win-border);
+            background: white;
+            color: var(--win-navy);
         }
 
         .inventory-note {
-            background: #eff6ff;
-            border: 1px solid #bfdbfe;
-            color: #1e40af;
+            margin-top: 15px;
+            padding: 11px;
+            border: 1px solid #ccecf8;
             border-radius: 8px;
-            padding: 12px;
-            margin-top: 14px;
-            font-size: 14px;
+            background: #effaff;
+            color: #17536c;
+            font-size: 11px;
+            line-height: 1.5;
         }
 
         button:disabled {
@@ -297,48 +481,42 @@
             cursor: not-allowed;
         }
 
-        .inventory-small-text {
-            font-size: 13px;
-            color: var(--win-muted);
-        }
-
         .win-ai-placeholder {
             position: fixed;
-            right: 22px;
-            bottom: 100px;
+            right: 17px;
+            bottom: 83px;
             z-index: 20;
             display: flex;
             align-items: center;
-            gap: 10px;
-            padding: 11px 15px;
+            gap: 8px;
+            padding: 8px 12px;
             background: var(--win-navy);
             color: white;
-            border: 1px solid rgba(25, 197, 237, .5);
+            border: 1px solid rgba(25,197,237,.5);
             border-radius: 30px;
-            box-shadow: 0 6px 22px rgba(7, 22, 41, .2);
-            font-size: 13px;
+            box-shadow: 0 5px 18px rgba(7,22,41,.17);
+            font-size: 12px;
         }
 
         .win-ai-icon {
-            width: 34px;
-            height: 34px;
+            width: 28px;
+            height: 28px;
             border-radius: 50%;
             display: grid;
             place-items: center;
-            background: linear-gradient(135deg, var(--win-blue), var(--win-cyan));
+            background: linear-gradient(135deg,var(--win-blue),var(--win-cyan));
             color: var(--win-navy);
             font-weight: 900;
-            font-size: 15px;
         }
 
-        .win-ai-placeholder strong {
+        .win-ai-placeholder strong,
+        .win-ai-placeholder small {
             display: block;
-            font-size: 13px;
         }
 
         .win-ai-placeholder small {
             color: #b8d8e9;
-            font-size: 11px;
+            font-size: 10px;
         }
 
         .mobile-bottom-nav {
@@ -347,31 +525,30 @@
             bottom: 0;
             left: 0;
             right: 0;
-            min-height: 68px;
+            min-height: 65px;
             display: grid;
-            grid-template-columns: repeat(5, minmax(0, 1fr));
+            grid-template-columns: repeat(5,minmax(0,1fr));
             background: var(--win-navy);
             border-top: 1px solid #1c3856;
-            padding: 7px 5px;
-            padding-bottom: max(7px, env(safe-area-inset-bottom));
+            padding: 6px 5px;
+            padding-bottom: max(6px,env(safe-area-inset-bottom));
         }
 
         .mobile-bottom-nav a {
-            color: #b9c9d9;
-            text-decoration: none;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             gap: 4px;
-            font-size: 11px;
-            font-weight: 600;
-            text-align: center;
             min-width: 0;
+            color: #b9c9d9;
+            text-decoration: none;
+            font-size: 10px;
+            font-weight: 600;
         }
 
         .mobile-bottom-nav a span:first-child {
-            font-size: 19px;
+            font-size: 18px;
             line-height: 1;
         }
 
@@ -380,64 +557,24 @@
         }
 
         .dashboard-footer {
-            text-align: center;
+            padding: 17px 10px;
             color: var(--win-muted);
-            padding: 20px 10px;
-            font-size: 13px;
+            text-align: center;
+            font-size: 11px;
         }
 
-        @media (max-width: 700px) {
-            .workspace-topbar {
-                padding: 13px 15px;
-            }
-
-            .workspace-brand {
-                font-size: 16px;
-            }
-
-            .workspace-actions {
-                width: auto;
-                justify-content: flex-end;
-            }
-
-            .workspace-actions button {
-                padding: 8px 10px;
-                font-size: 12px;
-            }
-
-            .inventory-container {
-                padding: 12px;
-                margin: 18px auto;
-            }
-
-            .inventory-form {
-                grid-template-columns: 1fr;
-            }
-
-            .form-full {
-                grid-column: auto;
-            }
-
-            .inventory-stat strong {
-                font-size: 21px;
-            }
-
-            .win-ai-placeholder {
-                right: 12px;
-                bottom: 82px;
-            }
-
-            .mobile-bottom-nav {
-                min-height: 64px;
-            }
-
-            .mobile-bottom-nav a {
-                font-size: 10px;
-            }
-
-            .mobile-bottom-nav a span:first-child {
-                font-size: 17px;
-            }
+        @media (max-width: 520px) {
+            .workspace-topbar { padding: 10px 13px; }
+            .workspace-brand { font-size: 14px; }
+            .inventory-container { padding: 17px 12px; }
+            .inventory-header h1 { font-size: 21px; }
+            .inventory-stat { padding: 11px 8px; }
+            .inventory-stat h3 { font-size: 9px; }
+            .inventory-stat strong { font-size: 16px; }
+            .inventory-table td { padding: 10px 7px; font-size: 10px; }
+            .inventory-form { grid-template-columns: 1fr; }
+            .form-full { grid-column: auto; }
+            .win-ai-placeholder { right: 10px; bottom: 78px; }
         }
     </style>
 </head>
@@ -445,9 +582,7 @@
 <body>
 
 <header class="workspace-topbar">
-    <a href="/dashboard.html" class="workspace-brand">
-        WIN Business Suite
-    </a>
+    <a href="/dashboard.html" class="workspace-brand">WIN Business Suite</a>
 
     <div class="workspace-actions">
         <span id="userName">Loading...</span>
@@ -457,194 +592,173 @@
 
 <main class="inventory-container">
 
-    <div class="inventory-header">
-        <div>
-            <p class="eyebrow">BUSINESS MANAGEMENT</p>
-            <h1>Inventory Management</h1>
-            <p>Manage products, prices and stock levels.</p>
+    <section id="inventoryHomeView">
+
+        <div class="inventory-header">
+            <p class="eyebrow">INVENTORY</p>
+            <h1>Inventory</h1>
+            <p>Manage your products and stock levels.</p>
             <h3 id="businessName">Loading business...</h3>
         </div>
-    </div>
 
-    <section class="inventory-stats">
-        <div class="inventory-stat">
-            <h3>Total Products</h3>
-            <strong id="totalProducts">0</strong>
+        <div class="inventory-search-wrap">
+            <span>⌕</span>
+            <input
+                type="search"
+                id="productSearch"
+                class="inventory-search"
+                placeholder="Search products..."
+            >
         </div>
 
-        <div class="inventory-stat">
-            <h3>Total Stock Units</h3>
-            <strong id="totalStock">0</strong>
+        <section class="inventory-stats">
+            <div class="inventory-stat">
+                <h3>TOTAL PRODUCTS</h3>
+                <strong id="totalProducts">0</strong>
+            </div>
+
+            <div class="inventory-stat">
+                <h3>LOW STOCK</h3>
+                <strong id="lowStockProducts">0</strong>
+            </div>
+
+            <div class="inventory-stat stock-value">
+                <h3>STOCK VALUE</h3>
+                <strong id="stockCostValue">KSh 0.00</strong>
+            </div>
+        </section>
+
+        <div id="categoryFilters" class="category-filters">
+            <button type="button" class="category-filter active" data-category-filter="all">
+                All
+            </button>
         </div>
 
-        <div class="inventory-stat">
-            <h3>Low Stock Products</h3>
-            <strong id="lowStockProducts">0</strong>
-        </div>
+        <section class="inventory-panel">
+            <div class="stock-heading">
+                <h2>Stock List</h2>
+                <span id="stockListCount">Products</span>
+            </div>
 
-        <div class="inventory-stat">
-            <h3>Stock Cost Value</h3>
-            <strong id="stockCostValue">KSh 0.00</strong>
-            <p class="inventory-small-text">Based on buying prices</p>
-        </div>
+            <div class="inventory-table-wrap">
+                <table class="inventory-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Buying Price</th>
+                            <th>Selling Price</th>
+                            <th>Stock</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
 
-        <div class="inventory-stat">
-            <h3>Potential Sales Value</h3>
-            <strong id="potentialSalesValue">KSh 0.00</strong>
-            <p class="inventory-small-text">Based on selling prices</p>
-        </div>
+                    <tbody id="productsTableBody">
+                        <tr>
+                            <td colspan="6" class="inventory-empty">Loading products...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p id="tableMessage" class="inventory-message"></p>
+
+            <button type="button" id="openAddProductButton" class="add-product-button">
+                + Add Product
+            </button>
+        </section>
+
     </section>
 
-    <section class="inventory-panel">
-        <h2 id="formTitle">Add New Product</h2>
-        <p>Enter your product information below.</p>
+    <section id="addProductView" hidden>
 
-        <form id="productForm" class="inventory-form">
-
-            <div class="form-full">
-                <label for="product_name">Product Name *</label>
-                <input
-                    type="text"
-                    id="product_name"
-                    maxlength="150"
-                    placeholder="Enter product name"
-                    required
-                >
-            </div>
-
-            <div class="form-full">
-                <label for="category_id">Product Category</label>
-                <select id="category_id">
-                    <option value="">Loading categories...</option>
-                </select>
-            </div>
-
-            <div class="form-full">
-                <label for="description">Description</label>
-                <textarea
-                    id="description"
-                    placeholder="Optional product description"
-                ></textarea>
-            </div>
+        <div class="product-screen-header">
+            <button type="button" id="backToInventoryButton" class="back-button" aria-label="Back to inventory">
+                ←
+            </button>
 
             <div>
-                <label for="selling_price">Selling Price (KES) *</label>
-                <input
-                    type="number"
-                    id="selling_price"
-                    min="0"
-                    step="0.01"
-                    required
-                >
+                <h1 id="formTitle">Add New Product</h1>
+                <p>Add product information to your inventory.</p>
             </div>
-
-            <div>
-                <label for="buying_price">Buying Price (KES)</label>
-                <input
-                    type="number"
-                    id="buying_price"
-                    min="0"
-                    step="0.01"
-                    value="0"
-                >
-            </div>
-
-            <div>
-                <label for="stock_quantity" id="stockQuantityLabel">
-                    Opening Stock Quantity *
-                </label>
-
-                <input
-                    type="number"
-                    id="stock_quantity"
-                    min="0"
-                    step="0.01"
-                    value="0"
-                    required
-                >
-
-                <p class="inventory-small-text" id="stockQuantityHelp">
-                    Enter the starting quantity available for this product.
-                </p>
-            </div>
-
-            <div>
-                <label for="low_stock_level">Low Stock Alert Level</label>
-                <input
-                    type="number"
-                    id="low_stock_level"
-                    min="0"
-                    step="0.01"
-                    value="5"
-                >
-            </div>
-
-            <div class="form-full">
-                <button
-                    type="submit"
-                    id="saveProductButton"
-                    class="btn-primary"
-                >
-                    Add Product
-                </button>
-
-                <button
-                    type="button"
-                    id="cancelEditButton"
-                    class="btn-secondary"
-                    hidden
-                >
-                    Cancel Edit
-                </button>
-
-                <p id="formMessage" class="inventory-message"></p>
-            </div>
-
-        </form>
-
-        <div class="inventory-note">
-            Use Edit Product to update the current quantity directly.
-            Stock is automatically reduced when sales and debtor credit
-            transactions are recorded.
-        </div>
-    </section>
-
-    <section class="inventory-panel">
-        <h2>Product Inventory</h2>
-        <p>View and manage your products, organised by category.</p>
-
-        <input
-            type="search"
-            id="productSearch"
-            class="inventory-search"
-            placeholder="Search products..."
-            style="margin: 15px 0;"
-        >
-
-        <div class="inventory-table-wrap">
-            <table class="inventory-table">
-                <thead>
-                    <tr>
-                        <th>Product</th>
-                        <th>Buying Price</th>
-                        <th>Selling Price</th>
-                        <th>Stock</th>
-                        <th>Status</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-
-                <tbody id="productsTableBody">
-                    <tr>
-                        <td colspan="6" class="inventory-empty">
-                            Loading products...
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
         </div>
 
-        <p id="tableMessage" class="inventory-message"></p>
+        <section class="product-form-panel">
+            <h2>Product Information</h2>
+            <p>Enter the details of your product below.</p>
+
+            <form id="productForm" class="inventory-form">
+
+                <div class="form-full">
+                    <label for="product_name">Product Name *</label>
+                    <input
+                        type="text"
+                        id="product_name"
+                        maxlength="150"
+                        placeholder="Enter product name"
+                        required
+                    >
+                </div>
+
+                <div class="form-full">
+                    <label for="category_id">Product Category</label>
+                    <select id="category_id">
+                        <option value="">Loading categories...</option>
+                    </select>
+                </div>
+
+                <div class="form-full">
+                    <label for="description">Description</label>
+                    <textarea
+                        id="description"
+                        placeholder="Optional product description"
+                    ></textarea>
+                </div>
+
+                <div>
+                    <label for="selling_price">Selling Price (KES) *</label>
+                    <input type="number" id="selling_price" min="0" step="0.01" required>
+                </div>
+
+                <div>
+                    <label for="buying_price">Buying Price (KES)</label>
+                    <input type="number" id="buying_price" min="0" step="0.01" value="0">
+                </div>
+
+                <div>
+                    <label for="stock_quantity" id="stockQuantityLabel">Opening Stock Quantity *</label>
+                    <input type="number" id="stock_quantity" min="0" step="0.01" value="0" required>
+                    <p class="inventory-small-text" id="stockQuantityHelp">
+                        Enter the starting quantity available for this product.
+                    </p>
+                </div>
+
+                <div>
+                    <label for="low_stock_level">Low Stock Alert Level</label>
+                    <input type="number" id="low_stock_level" min="0" step="0.01" value="5">
+                </div>
+
+                <div class="form-full">
+                    <div class="form-buttons">
+                        <button type="submit" id="saveProductButton" class="btn-primary">
+                            Add Product
+                        </button>
+
+                        <button type="button" id="cancelEditButton" class="btn-secondary" hidden>
+                            Cancel Edit
+                        </button>
+                    </div>
+
+                    <p id="formMessage" class="inventory-message"></p>
+                </div>
+
+            </form>
+
+            <div class="inventory-note">
+                Stock is automatically reduced when sales and debtor credit transactions are recorded.
+            </div>
+        </section>
+
     </section>
 
     <footer class="dashboard-footer">
