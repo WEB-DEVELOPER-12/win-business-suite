@@ -42,11 +42,16 @@ button {
     cursor: pointer;
 }
 
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
 .notifications-page {
     min-height: 100vh;
 }
 
-/* Top navigation */
+/* Header */
 
 .notifications-topbar {
     min-height: 76px;
@@ -77,7 +82,6 @@ button {
     color: var(--win-white);
     font-size: 22px;
     font-weight: 900;
-    box-shadow: 0 5px 16px rgba(8, 124, 240, 0.25);
 }
 
 .win-brand-name {
@@ -105,24 +109,24 @@ button {
     border-color: var(--win-cyan);
 }
 
-/* Main content */
+/* Main layout */
 
 .notifications-main {
     width: min(1120px, 90%);
     margin: 0 auto;
-    padding: 48px 0 28px;
+    padding: 42px 0 28px;
 }
 
 .notifications-heading {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 28px;
-    margin-bottom: 32px;
+    gap: 24px;
+    margin-bottom: 27px;
 }
 
 .page-eyebrow {
-    margin: 0 0 10px;
+    margin: 0 0 9px;
     color: var(--win-blue);
     font-size: 11px;
     font-weight: 800;
@@ -132,38 +136,38 @@ button {
 .notifications-heading h1 {
     margin: 0;
     color: var(--win-navy);
-    font-size: clamp(30px, 4vw, 39px);
+    font-size: clamp(29px, 4vw, 38px);
     line-height: 1.2;
-    letter-spacing: -1.2px;
+    letter-spacing: -1px;
 }
 
 .page-description {
     max-width: 590px;
-    margin: 12px 0 0;
+    margin: 11px 0 0;
     color: var(--win-muted);
     font-size: 14px;
-    line-height: 1.7;
+    line-height: 1.65;
 }
 
-/* Unread counter */
+/* Unread summary */
 
 .unread-summary {
-    min-width: 116px;
-    min-height: 105px;
-    padding: 17px;
+    min-width: 112px;
+    min-height: 98px;
+    padding: 15px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 5px;
     border: 1px solid #cceafa;
-    border-radius: 15px;
+    border-radius: 14px;
     background: linear-gradient(145deg, #eaf7ff, #e9fcff);
 }
 
 .unread-summary-number {
     color: var(--win-blue);
-    font-size: 32px;
+    font-size: 31px;
     line-height: 1;
     font-weight: 850;
 }
@@ -174,14 +178,14 @@ button {
     font-weight: 700;
 }
 
-/* Toolbar */
+/* Filters and actions */
 
 .notification-toolbar {
-    padding: 19px 21px;
+    padding: 18px 20px;
     display: flex;
     align-items: end;
     justify-content: space-between;
-    gap: 18px;
+    gap: 16px;
     border: 1px solid var(--win-border);
     border-radius: 13px;
     background: var(--win-white);
@@ -240,8 +244,6 @@ button {
     box-shadow: 0 6px 15px rgba(8, 124, 240, 0.2);
 }
 
-/* Custom date range */
-
 .custom-date-range {
     margin-top: 15px;
     padding: 18px 20px;
@@ -273,11 +275,11 @@ button {
     font-weight: 700;
 }
 
-/* Notification list */
+/* Activity section */
 
 .notification-list-section {
-    margin-top: 30px;
-    padding: 25px;
+    margin-top: 27px;
+    padding: 24px;
     border: 1px solid var(--win-border);
     border-radius: 15px;
     background: var(--win-white);
@@ -285,8 +287,8 @@ button {
 }
 
 .notification-list-heading {
-    margin-bottom: 21px;
-    padding-bottom: 17px;
+    margin-bottom: 19px;
+    padding-bottom: 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -306,7 +308,7 @@ button {
     font-size: 12px;
 }
 
-/* Loading, empty and error messages */
+/* Loading, empty and error states */
 
 .notifications-loading,
 .notifications-empty,
@@ -364,14 +366,15 @@ button {
 .notifications-list {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 11px;
 }
 
 .notification-item {
-    padding: 17px 18px;
+    min-width: 0;
+    padding: 15px 17px;
     display: flex;
     align-items: flex-start;
-    gap: 14px;
+    gap: 13px;
     border: 1px solid var(--win-border);
     border-left: 4px solid #b8c8d9;
     border-radius: 11px;
@@ -388,13 +391,20 @@ button {
 .notification-item.unread,
 .notification-item.is-unread {
     border-left-color: var(--win-blue);
-    background: #f3f9ff;
+    background: #f7fbff;
 }
 
 .notification-item.read,
 .notification-item.is-read {
     border-left-color: #cbd5e1;
     background: #ffffff;
+}
+
+.notification-item.is-expanded {
+    border-color: #a9d8f5;
+    border-left-color: var(--win-cyan);
+    background: #ffffff;
+    box-shadow: 0 7px 20px rgba(8, 124, 240, 0.07);
 }
 
 .notification-icon {
@@ -414,49 +424,143 @@ button {
     flex: 1;
 }
 
-.notification-title {
-    margin: 0 0 6px;
+.notification-top-row {
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 12px;
+}
+
+.notification-title-toggle {
+    min-width: 0;
+    padding: 2px 0;
+    border: 0;
+    background: transparent;
     color: var(--win-navy);
+    text-align: left;
     font-size: 14px;
     font-weight: 750;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.notification-title-toggle:hover {
+    color: var(--win-blue);
+}
+
+.notification-date {
+    display: block;
+    margin: 0;
+    color: #8795a6;
+    text-align: right;
+    white-space: nowrap;
+    font-size: 11px;
+}
+
+.notification-read-indicator,
+.notification-unread-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    font-size: 10px;
+    font-weight: 750;
+}
+
+.notification-read-indicator {
+    color: #7a899b;
+}
+
+.notification-unread-indicator {
+    color: var(--win-blue);
+}
+
+.notification-unread-indicator::before,
+.notification-read-indicator::before {
+    width: 7px;
+    height: 7px;
+    display: inline-block;
+    border-radius: 50%;
+    content: "";
+}
+
+.notification-unread-indicator::before {
+    background: var(--win-cyan);
+}
+
+.notification-read-indicator::before {
+    background: #aebdca;
+}
+
+/* Expanded notification details */
+
+.notification-details {
+    margin-top: 13px;
+    padding-top: 13px;
+    border-top: 1px solid #eaf0f6;
+    animation: notificationReveal 0.2s ease;
 }
 
 .notification-message {
     margin: 0;
     color: #5f7085;
     font-size: 13px;
-    line-height: 1.65;
+    line-height: 1.7;
     overflow-wrap: anywhere;
-}
-
-.notification-date,
-.notification-time {
-    display: block;
-    margin-top: 9px;
-    color: #8795a6;
-    font-size: 11px;
+    white-space: pre-line;
 }
 
 .notification-actions {
+    margin-top: 13px;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 9px;
 }
 
-.notification-actions button {
-    padding: 7px 10px;
+.notification-action-button {
+    min-height: 36px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 7px;
+    background: linear-gradient(110deg, var(--win-blue), #0869d1);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.notification-action-button:hover {
+    background: var(--win-navy-light);
+}
+
+.notification-close-button {
+    min-height: 34px;
+    margin-top: 12px;
+    padding: 0 12px;
     border: 1px solid var(--win-border);
     border-radius: 7px;
     background: #ffffff;
-    color: #49627c;
+    color: #52657a;
     font-size: 11px;
     font-weight: 700;
 }
 
-.notification-actions button:hover {
+.notification-close-button:hover {
     border-color: var(--win-blue);
     color: var(--win-blue);
+}
+
+@keyframes notificationReveal {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 /* Pagination */
@@ -487,11 +591,6 @@ button {
     color: var(--win-blue);
 }
 
-.notifications-pagination button:disabled {
-    cursor: not-allowed;
-    opacity: 0.45;
-}
-
 #notificationPageInformation {
     color: var(--win-muted);
     font-size: 12px;
@@ -501,7 +600,7 @@ button {
 /* Footer */
 
 .notifications-footer {
-    padding: 30px 10px 10px;
+    padding: 28px 10px 10px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -514,10 +613,6 @@ button {
     margin: 0;
     color: var(--win-navy);
     font-weight: 750;
-}
-
-.notifications-footer span {
-    color: var(--win-muted);
 }
 
 /* Accessibility */
@@ -539,7 +634,7 @@ input:focus-visible {
 
     .notifications-main {
         width: 92%;
-        padding-top: 34px;
+        padding-top: 32px;
     }
 
     .notification-toolbar {
@@ -585,16 +680,17 @@ input:focus-visible {
 
     .notifications-main {
         width: 92%;
-        padding-top: 27px;
+        padding-top: 25px;
     }
 
     .notifications-heading {
         align-items: flex-start;
-        gap: 14px;
+        gap: 12px;
+        margin-bottom: 22px;
     }
 
     .notifications-heading h1 {
-        font-size: 29px;
+        font-size: 28px;
     }
 
     .page-description {
@@ -602,14 +698,14 @@ input:focus-visible {
     }
 
     .unread-summary {
-        min-width: 78px;
-        min-height: 78px;
-        padding: 10px;
+        min-width: 72px;
+        min-height: 73px;
+        padding: 9px;
         border-radius: 11px;
     }
 
     .unread-summary-number {
-        font-size: 25px;
+        font-size: 24px;
     }
 
     .unread-summary-label {
@@ -618,7 +714,7 @@ input:focus-visible {
 
     .notification-toolbar,
     .notification-list-section {
-        padding: 16px;
+        padding: 15px;
     }
 
     .custom-date-range {
@@ -637,18 +733,40 @@ input:focus-visible {
     }
 
     .notification-item {
-        padding: 13px;
-        gap: 10px;
+        padding: 12px;
+        gap: 9px;
     }
 
     .notification-icon {
-        width: 34px;
-        height: 34px;
-        flex-basis: 34px;
+        width: 33px;
+        height: 33px;
+        flex-basis: 33px;
+        font-size: 15px;
     }
 
-    .notification-title {
-        font-size: 13px;
+    .notification-top-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 5px 8px;
+    }
+
+    .notification-title-toggle {
+        grid-column: 1;
+        grid-row: 1;
+        font-size: 12px;
+    }
+
+    .notification-date {
+        grid-column: 2;
+        grid-row: 1;
+        font-size: 10px;
+    }
+
+    .notification-read-indicator,
+    .notification-unread-indicator {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-self: start;
+        font-size: 9px;
     }
 
     .notification-message {
@@ -658,6 +776,32 @@ input:focus-visible {
     .notifications-footer {
         align-items: flex-start;
         flex-direction: column;
-        padding-top: 24px;
+        padding-top: 23px;
+    }
+}
+
+@media (max-width: 360px) {
+    .win-brand-name {
+        font-size: 11px;
+    }
+
+    .back-dashboard {
+        padding: 7px 8px;
+        font-size: 10px;
+    }
+
+    .notification-top-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .notification-date {
+        grid-column: 1;
+        grid-row: 2;
+        text-align: left;
+    }
+
+    .notification-read-indicator,
+    .notification-unread-indicator {
+        grid-row: 3;
     }
 }

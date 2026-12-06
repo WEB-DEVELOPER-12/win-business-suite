@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#071629">
     <title>Debtor Management | WIN Business Suite</title>
 
     <link rel="stylesheet" href="/css/style.css">
@@ -15,10 +16,11 @@
             --win-navy-light: #10243e;
             --win-blue: #08a9e8;
             --win-cyan: #19c5ed;
-            --win-bg: #f3f7fc;
             --win-text: #172b45;
             --win-muted: #64748b;
             --win-border: #e1e8f0;
+            --win-green: #15966d;
+            --win-red: #d95760;
         }
 
         * {
@@ -27,497 +29,644 @@
 
         body {
             margin: 0;
-            padding-bottom: 95px;
-            background: var(--win-bg);
-            color: var(--win-text);
+            min-height: 100vh;
+            padding-bottom: 100px;
+            background: var(--win-navy);
+            color: white;
             font-family: Arial, sans-serif;
         }
 
+        /* HEADER */
         .workspace-topbar {
-            min-height: 72px;
-            padding: 12px 24px;
+            min-height: 78px;
+            padding: 12px 22px;
             background: var(--win-navy);
-            color: white;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 16px;
-            flex-wrap: wrap;
-        }
-
-        .workspace-brand {
-            color: white;
-            text-decoration: none;
-            font-size: 18px;
-            font-weight: 800;
-            letter-spacing: .5px;
-        }
-
-        .workspace-actions {
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .workspace-actions button {
-            border: 1px solid rgba(255,255,255,.2);
-            border-radius: 8px;
-            padding: 9px 13px;
-            background: var(--win-navy-light);
-            color: white;
-            text-decoration: none;
-            font: inherit;
-            font-size: 13px;
-            cursor: pointer;
-        }
-
-        .workspace-actions button:hover {
-            background: #173b60;
-        }
-
-        .workspace-actions #userName {
-            color: #dbeafe;
-            font-size: 13px;
-        }
-
-        .debtors-container {
-            width: 92%;
-            max-width: 1250px;
-            margin: 30px auto;
-        }
-
-        .page-heading {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 18px;
-            margin-bottom: 25px;
-        }
-
-        .eyebrow {
-            color: var(--win-blue);
-            font-size: 11px;
-            font-weight: 800;
-            letter-spacing: 2px;
-        }
-
-        .page-heading h1 {
-            margin: 8px 0;
-            color: var(--win-navy);
-            font-size: 30px;
-        }
-
-        .page-heading p {
-            color: var(--win-muted);
-            line-height: 1.6;
-        }
-
-        .debtor-stats,
-        .report-stats {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 18px;
-            margin-bottom: 28px;
-        }
-
-        .stat-card {
-            padding: 22px;
-            background: white;
-            border: 1px solid var(--win-border);
-            border-radius: 14px;
-            box-shadow: 0 4px 16px rgba(7, 22, 41, .04);
-        }
-
-        .stat-card p {
-            margin: 0;
-            color: var(--win-muted);
-            font-size: 13px;
-        }
-
-        .stat-card h2 {
-            margin: 12px 0 0;
-            color: var(--win-navy);
-            font-size: 25px;
-            overflow-wrap: anywhere;
-        }
-
-        .stat-card .stat-icon {
-            font-size: 22px;
-        }
-
-        .debtor-panel {
-            margin-top: 25px;
-            padding: 25px;
-            background: white;
-            border: 1px solid var(--win-border);
-            border-radius: 15px;
-            box-shadow: 0 4px 16px rgba(7, 22, 41, .04);
-        }
-
-        .panel-heading {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-
-        .panel-heading h2 {
-            margin: 0;
-            color: var(--win-navy);
-            font-size: 21px;
-        }
-
-        .panel-heading p {
-            margin: 7px 0 0;
-            color: var(--win-muted);
-            font-size: 13px;
-        }
-
-        .debtor-form-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 17px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            color: var(--win-text);
-            font-size: 13px;
-            font-weight: 700;
-        }
-
-        .form-group input,
-        .form-group textarea,
-        .form-group select,
-        .search-input {
-            width: 100%;
-            min-height: 45px;
-            padding: 11px 13px;
-            border: 1px solid var(--win-border);
-            border-radius: 8px;
-            background: white;
-            color: var(--win-text);
-            font-size: 14px;
-            outline: none;
-        }
-
-        .form-group textarea {
-            min-height: 85px;
-            resize: vertical;
-        }
-
-        .form-group input:focus,
-        .form-group textarea:focus,
-        .form-group select:focus,
-        .search-input:focus {
-            border-color: var(--win-blue);
-            box-shadow: 0 0 0 3px rgba(8, 124, 240, 0.1);
-        }
-
-        .form-group.full-width {
-            grid-column: 1 / -1;
-        }
-
-        .form-actions {
-            display: flex;
             gap: 12px;
-            flex-wrap: wrap;
-            margin-top: 20px;
         }
 
-        .form-actions button {
-            width: auto;
-            margin: 0;
-        }
-
-        .btn-outline {
-            padding: 13px 20px;
-            border: 1px solid var(--win-border);
-            border-radius: 9px;
-            background: white;
-            color: var(--win-text);
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .debtor-toolbar {
+        .topbar-left {
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            flex-wrap: wrap;
-            gap: 14px;
-            margin-bottom: 18px;
-        }
-
-        .debtor-toolbar .search-input {
-            max-width: 380px;
-        }
-
-        .table-wrapper {
-            width: 100%;
-            overflow-x: auto;
-        }
-
-        .debtor-table {
-            width: 100%;
-            min-width: 750px;
-            border-collapse: collapse;
-        }
-
-        .debtor-table th,
-        .debtor-table td {
-            padding: 14px 12px;
-            border-bottom: 1px solid var(--win-border);
-            text-align: left;
-            font-size: 13px;
-        }
-
-        .debtor-table th {
-            color: var(--win-muted);
-            background: #f7faff;
-            font-size: 11px;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-        }
-
-        .debtor-table td {
-            color: var(--win-text);
-        }
-
-        .status-badge {
-            display: inline-block;
-            padding: 6px 10px;
-            border-radius: 20px;
-            background: #eef4fb;
-            color: #34516f;
-            font-size: 11px;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        .status-unpaid {
-            color: #b45309;
-            background: #fff7e6;
-        }
-
-        .status-partial {
-            color: #0759a5;
-            background: #eaf4ff;
-        }
-
-        .status-paid {
-            color: #15803d;
-            background: #eaf8ef;
-        }
-
-        .status-credit {
-            color: #6d28d9;
-            background: #f3eefe;
-        }
-
-        .table-empty {
-            padding: 35px 15px !important;
-            color: var(--win-muted) !important;
-            text-align: center !important;
-        }
-
-        .message-box {
-            min-height: 20px;
-            margin-top: 14px;
-            font-size: 13px;
-        }
-
-        .message-error {
-            color: #b42318;
-        }
-
-        .message-success {
-            color: #15803d;
-        }
-
-        .report-filters {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 15px;
-            align-items: end;
-            margin-bottom: 22px;
-        }
-
-        .report-filters .form-group {
+            gap: 11px;
             min-width: 0;
         }
 
-        .report-actions {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-bottom: 22px;
-        }
-
-        .report-actions button {
-            width: auto;
-            margin: 0;
-        }
-
-        .report-summary {
-            padding: 17px;
-            margin-bottom: 20px;
-            background: #f7faff;
-            border: 1px solid var(--win-border);
-            border-radius: 10px;
-        }
-
-        .report-summary h3 {
-            margin: 0 0 7px;
-            color: var(--win-navy);
-            font-size: 17px;
-        }
-
-        .report-summary p {
-            margin: 0;
-            color: var(--win-muted);
-            font-size: 13px;
-        }
-
-        .report-stats {
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            margin-bottom: 22px;
-        }
-
-        .report-stats .stat-card {
-            padding: 17px;
-        }
-
-        .report-stats .stat-card h2 {
-            font-size: 21px;
-        }
-
-        .report-subheading {
-            margin: 25px 0 12px;
-            color: var(--win-navy);
-            font-size: 17px;
-        }
-
-        .report-status-list {
+        .back-button {
+            width: 39px;
+            height: 39px;
+            flex-shrink: 0;
             display: grid;
-            grid-template-columns: repeat(5, minmax(0, 1fr));
-            gap: 12px;
+            place-items: center;
+            border: 1px solid rgba(255,255,255,.2);
+            border-radius: 50%;
+            color: white;
+            text-decoration: none;
+            font-size: 25px;
         }
 
-        .report-status-item {
-            padding: 15px;
-            background: #f7faff;
-            border: 1px solid var(--win-border);
+        .workspace-brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: white;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 15px;
+            line-height: 1.15;
+        }
+
+        .brand-mark {
+            width: 39px;
+            height: 39px;
+            display: grid;
+            place-items: center;
+            border: 2px solid var(--win-cyan);
             border-radius: 10px;
+            color: var(--win-cyan);
+            font-size: 22px;
         }
 
-        .report-status-item span {
+        .brand-name small {
             display: block;
+            margin-top: 3px;
+            color: #b9c9d9;
+            font-size: 10px;
+            font-weight: 500;
+        }
+
+        .page-title {
+            margin: 0;
+            color: white;
+            font-size: clamp(21px, 4vw, 30px);
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #userName {
+            display: none;
+        }
+
+        #logoutButton {
+            width: 39px;
+            height: 39px;
+            border: 1px solid var(--win-cyan);
+            border-radius: 50%;
+            background: transparent;
+            color: var(--win-cyan);
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .title-underline {
+            width: 45px;
+            height: 4px;
+            margin: 0 auto 18px;
+            border-radius: 5px;
+            background: var(--win-cyan);
+        }
+
+        .debtors-container {
+            width: min(94%, 850px);
+            margin: 0 auto;
+        }
+
+        /* SUMMARY */
+        .debtor-stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            margin-bottom: 17px;
+            padding: 13px 5px;
+            border: 1px solid rgba(25,197,237,.35);
+            border-radius: 15px;
+            background: linear-gradient(145deg, #10243e, #091b32);
+            box-shadow: 0 5px 18px rgba(0,0,0,.15);
+        }
+
+        .stat-card {
+            min-width: 0;
+            padding: 5px 4px;
+            text-align: center;
+        }
+
+        .stat-card + .stat-card {
+            border-left: 1px solid rgba(255,255,255,.18);
+        }
+
+        .stat-icon {
+            margin-bottom: 5px;
+            color: var(--win-cyan);
+            font-size: 17px;
+        }
+
+        .stat-card p {
+            margin: 0 0 8px;
+            color: #c4d2df;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+
+        .stat-card h2 {
+            margin: 0;
+            color: white;
+            font-size: clamp(12px, 3.7vw, 21px);
+            line-height: 1.2;
+            overflow-wrap: anywhere;
+        }
+
+        #totalOutstanding {
+            color: #ff8585;
+        }
+
+        #totalPayments {
+            color: #42d6a4;
+        }
+
+        /* SEARCH AND FILTER */
+        .debtor-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-bottom: 17px;
+            padding: 8px 12px;
+            border: 1px solid rgba(255,255,255,.13);
+            border-radius: 12px;
+            background: var(--win-navy-light);
+        }
+
+        .search-symbol {
+            color: var(--win-cyan);
+            font-size: 22px;
+        }
+
+        .search-input {
+            width: 100%;
+            min-width: 0;
+            min-height: 38px;
+            padding: 7px;
+            border: 0;
+            outline: none;
+            background: transparent;
+            color: white;
+            font-size: 14px;
+        }
+
+        .search-input::placeholder {
+            color: #b5c4d5;
+        }
+
+        #statusFilter {
+            width: 58px;
+            min-width: 58px;
+            height: 40px;
+            padding: 0 4px;
+            border: 1px solid var(--win-cyan);
+            border-radius: 8px;
+            background: var(--win-navy-light);
+            color: white;
+            font-size: 11px;
+        }
+
+        /* DEBTOR CARDS */
+        .debtor-cards {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .debtor-card {
+            min-width: 0;
+            padding: 18px 16px 15px;
+            border: 1px solid var(--win-border);
+            border-radius: 14px;
+            background: white;
+            color: var(--win-text);
+            box-shadow: 0 4px 15px rgba(0,0,0,.12);
+        }
+
+        .debtor-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 9px;
+        }
+
+        .debtor-card-identity {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .debtor-avatar {
+            width: 52px;
+            height: 52px;
+            flex: 0 0 52px;
+            display: grid;
+            place-items: center;
+            border: 2px solid #b9eafa;
+            border-radius: 50%;
+            background: #e6f8ff;
+            color: #087fb1;
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        .debtor-card-identity h3 {
+            min-width: 0;
+            margin: 0;
+            color: var(--win-navy);
+            font-size: 18px;
+            overflow-wrap: anywhere;
+        }
+
+        .debtor-card-identity p {
+            margin: 6px 0 0;
+            color: var(--win-muted);
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        /* THREE-DOT MENU */
+        .debtor-card-menu {
+            position: relative;
+            flex-shrink: 0;
+            align-self: flex-start;
+        }
+
+        .more-actions-button {
+            width: 35px;
+            height: 36px;
+            border: 0;
+            border-radius: 7px;
+            background: #f3f7fb;
+            color: var(--win-muted);
+            font-size: 23px;
+            cursor: pointer;
+        }
+
+        .more-actions-button:hover {
+            background: #e8f5fb;
+            color: var(--win-blue);
+        }
+
+        .debtor-actions-menu {
+            position: absolute;
+            z-index: 10;
+            top: 39px;
+            right: 0;
+            min-width: 140px;
+            padding: 5px;
+            border: 1px solid var(--win-border);
+            border-radius: 9px;
+            background: white;
+            box-shadow: 0 5px 18px rgba(0,0,0,.15);
+        }
+
+        .debtor-actions-menu[hidden] {
+            display: none !important;
+        }
+
+        .view-debtor-button {
+            width: 100%;
+            padding: 10px;
+            border: 0;
+            border-radius: 6px;
+            background: white;
+            color: var(--win-text);
+            text-align: left;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .view-debtor-button:hover {
+            background: #eef8fd;
+        }
+
+        /* OUTSTANDING BALANCE */
+        .debtor-card-balance {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin: 17px 0 12px;
+            padding: 11px 12px;
+            border-radius: 9px;
+            background: #fff3f2;
+        }
+
+        .debtor-card-balance span {
+            color: #8f4146;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .debtor-card-balance strong {
+            color: #b83d45;
+            font-size: clamp(15px, 3.5vw, 19px);
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        /* DEBT AND PAYMENT DETAILS */
+        .debtor-card-financials {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--win-border);
+        }
+
+        .debtor-card-financials > div {
+            min-width: 0;
+        }
+
+        .debtor-card-financials span {
+            display: block;
+            color: var(--win-muted);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .2px;
+        }
+
+        .debtor-card-financials strong {
+            display: block;
+            margin-top: 6px;
+            color: var(--win-navy);
+            font-size: 16px;
+            overflow-wrap: anywhere;
+        }
+
+        /* CREDIT INFORMATION */
+        .debtor-credit-section {
+            padding-top: 14px;
+        }
+
+        .debtor-credit-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 9px;
+        }
+
+        .debtor-credit-details span {
             color: var(--win-muted);
             font-size: 12px;
         }
 
-        .report-status-item strong {
-            display: block;
-            margin-top: 8px;
+        .debtor-credit-details strong {
             color: var(--win-navy);
-            font-size: 21px;
+            font-size: 13px;
+            text-align: right;
+            overflow-wrap: anywhere;
         }
 
-        .report-message {
-            min-height: 20px;
-            margin: 12px 0;
+        .debtor-credit-progress {
+            width: 100%;
+            height: 8px;
+            overflow: hidden;
+            border-radius: 10px;
+            background: #e8eef4;
+        }
+
+        .debtor-credit-progress span {
+            display: block;
+            height: 100%;
+            border-radius: 10px;
+            background: linear-gradient(90deg, var(--win-blue), var(--win-cyan));
+            transition: width .25s ease;
+        }
+
+        /* STATUS */
+        .debtor-card-status {
+            display: block;
+            margin-top: 12px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 9px;
+            border-radius: 20px;
+            background: #eef2f7;
+            color: #526174;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .status-unpaid {
+            background: #fff0ef;
+            color: #b83d45;
+        }
+
+        .status-partial {
+            background: #fff7e6;
+            color: #996515;
+        }
+
+        .status-paid {
+            background: #eaf8f0;
+            color: #16834a;
+        }
+
+        .status-credit {
+            background: #eaf7ff;
+            color: #087fb1;
+        }
+
+        /* CARD ACTIONS */
+        .debtor-card-actions {
+            display: flex;
+            align-items: stretch;
+            justify-content: space-between;
+            gap: 9px;
+            margin-top: 15px;
+            padding-top: 13px;
+            border-top: 1px solid var(--win-border);
+        }
+
+        .debtor-card-actions a {
+            min-width: 0;
+            min-height: 43px;
+            display: inline-flex;
+            flex: 1;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .whatsapp-button {
+            border: 1px solid #b9e9d0;
+            background: #effbf4;
+            color: #16834a;
+        }
+
+        .whatsapp-button:hover {
+            background: #ddf7e8;
+        }
+
+        .record-payment-button {
+            border: 1px solid #b9e5f6;
+            background: #eef9fe;
+            color: #087fb1;
+        }
+
+        .record-payment-button:hover {
+            background: #dff4fd;
+        }
+
+        .action-disabled {
+            opacity: .5;
+            pointer-events: none;
+        }
+
+        /* EMPTY AND LOADING STATES */
+        .table-empty {
+            padding: 28px 15px;
+            border: 1px dashed rgba(255,255,255,.3);
+            border-radius: 12px;
+            color: #d4deea;
+            text-align: center;
             font-size: 13px;
         }
 
-        .report-hidden {
-            display: none !important;
+        /* ADD DEBTOR */
+        .add-debtor-button {
+            width: 100%;
+            min-height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0 10px;
+            border: 0;
+            border-radius: 11px;
+            background: linear-gradient(100deg, var(--win-blue), var(--win-cyan));
+            color: var(--win-navy);
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 800;
+            box-shadow: 0 4px 12px rgba(8,169,232,.2);
+        }
+
+        .add-debtor-button:hover {
+            filter: brightness(1.06);
+        }
+
+        .add-debtor-button span {
+            font-size: 25px;
+            font-weight: 400;
+        }
+
+        /* MESSAGES */
+        .message-box {
+            margin-top: 12px;
+            color: white;
+            font-size: 13px;
+        }
+
+        .message-error {
+            color: #ff9999;
+        }
+
+        .message-success {
+            color: #73e0b6;
         }
 
         .debtor-footer {
-            margin-top: 40px;
             padding: 20px 0;
-            border-top: 1px solid var(--win-border);
-            color: var(--win-muted);
-            font-size: 13px;
-            display: flex;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 12px;
+            color: #b9c7d8;
+            font-size: 11px;
+            text-align: center;
         }
 
+        /* WIN AI V2 PLACEHOLDER */
         .win-ai-placeholder {
             position: fixed;
-            right: 22px;
-            bottom: 100px;
+            right: 13px;
+            bottom: 82px;
             z-index: 20;
             display: flex;
             align-items: center;
-            gap: 10px;
-            padding: 11px 15px;
-            background: var(--win-navy);
-            color: white;
-            border: 1px solid rgba(25, 197, 237, .5);
+            gap: 8px;
+            padding: 8px 12px;
+            border: 1px solid rgba(25,197,237,.5);
             border-radius: 30px;
-            box-shadow: 0 6px 22px rgba(7, 22, 41, .2);
-            font-size: 13px;
+            background: var(--win-navy-light);
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,.2);
         }
 
         .win-ai-icon {
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
+            width: 30px;
+            height: 30px;
             display: grid;
             place-items: center;
+            border-radius: 50%;
             background: linear-gradient(135deg, var(--win-blue), var(--win-cyan));
             color: var(--win-navy);
             font-weight: 900;
-            font-size: 15px;
+        }
+
+        .win-ai-placeholder strong,
+        .win-ai-placeholder small {
+            display: block;
         }
 
         .win-ai-placeholder strong {
-            display: block;
-            font-size: 13px;
+            font-size: 12px;
         }
 
         .win-ai-placeholder small {
-            color: #b8d8e9;
-            font-size: 11px;
+            color: #c5d2e1;
+            font-size: 10px;
         }
 
+        /* FIVE-MODULE NAVIGATION */
         .mobile-bottom-nav {
             position: fixed;
             z-index: 30;
+            right: 0;
             bottom: 0;
             left: 0;
-            right: 0;
-            min-height: 68px;
             display: grid;
             grid-template-columns: repeat(5, minmax(0, 1fr));
+            min-height: 68px;
+            padding: 7px 5px max(7px, env(safe-area-inset-bottom));
+            border-top: 1px solid #29405f;
             background: var(--win-navy);
-            border-top: 1px solid #1c3856;
-            padding: 7px 5px;
-            padding-bottom: max(7px, env(safe-area-inset-bottom));
         }
 
         .mobile-bottom-nav a {
-            color: #b9c9d9;
-            text-decoration: none;
             display: flex;
+            min-width: 0;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             gap: 4px;
-            font-size: 11px;
-            font-weight: 600;
+            color: #b9c9d9;
             text-align: center;
-            min-width: 0;
+            text-decoration: none;
+            font-size: 10px;
         }
 
         .mobile-bottom-nav a span:first-child {
@@ -529,82 +678,73 @@
             color: var(--win-cyan);
         }
 
-        @media (max-width: 900px) {
-            .debtor-stats,
-            .report-stats {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-
-            .report-status-list {
-                grid-template-columns: repeat(3, minmax(0, 1fr));
-            }
-        }
-
+        /* MOBILE */
         @media (max-width: 600px) {
             .workspace-topbar {
-                padding: 13px 15px;
+                padding: 12px;
             }
 
-            .workspace-brand {
-                font-size: 16px;
+            .brand-name {
+                font-size: 13px;
             }
 
-            .workspace-actions {
-                width: auto;
-                justify-content: flex-start;
+            .brand-mark {
+                width: 34px;
+                height: 34px;
             }
 
-            .workspace-actions button {
-                padding: 8px 10px;
-                font-size: 12px;
+            .page-title {
+                font-size: 21px;
             }
 
             .debtors-container {
                 width: 94%;
-                margin: 22px auto;
             }
 
-            .debtor-panel {
-                padding: 18px 14px;
-            }
-
-            .debtor-form-grid,
-            .report-filters {
-                grid-template-columns: 1fr;
-            }
-
-            .form-group.full-width {
-                grid-column: auto;
-            }
-
-            .page-heading h1 {
-                font-size: 25px;
+            .debtor-stats {
+                gap: 3px;
+                padding: 11px 3px;
             }
 
             .stat-card {
-                padding: 16px;
+                padding: 4px 2px;
+            }
+
+            .stat-card p {
+                font-size: 9px;
+                letter-spacing: 0;
             }
 
             .stat-card h2 {
-                font-size: 21px;
+                font-size: clamp(11px, 3.5vw, 16px);
             }
 
-            .debtor-toolbar .search-input {
-                max-width: none;
+            .stat-icon {
+                font-size: 15px;
             }
 
-            .form-actions button,
-            .report-actions button {
-                width: 100%;
+            .debtor-card {
+                padding: 15px 12px;
             }
 
-            .report-status-list {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
+            .debtor-card-identity h3 {
+                font-size: 16px;
             }
 
-            .win-ai-placeholder {
-                right: 12px;
-                bottom: 82px;
+            .debtor-avatar {
+                width: 45px;
+                height: 45px;
+                flex-basis: 45px;
+                font-size: 20px;
+            }
+
+            .debtor-card-financials strong {
+                font-size: 14px;
+            }
+
+            .debtor-card-actions a {
+                padding: 8px 6px;
+                font-size: 11px;
             }
 
             .mobile-bottom-nav {
@@ -612,11 +752,38 @@
             }
 
             .mobile-bottom-nav a {
-                font-size: 10px;
+                font-size: 9px;
             }
 
             .mobile-bottom-nav a span:first-child {
                 font-size: 17px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .brand-name {
+                display: none;
+            }
+
+            .page-title {
+                font-size: 19px;
+            }
+
+            .stat-card p {
+                font-size: 8px;
+            }
+
+            .stat-card h2 {
+                font-size: 11px;
+            }
+
+            .debtor-card-actions {
+                gap: 6px;
+            }
+
+            .debtor-card-actions a {
+                font-size: 10px;
+                padding: 7px 4px;
             }
         }
     </style>
@@ -625,173 +792,105 @@
 <body>
 
     <header class="workspace-topbar">
-        <a href="/dashboard.html" class="workspace-brand">
-            WIN Business Suite
-        </a>
+        <div class="topbar-left">
+            <a href="/dashboard.html" class="back-button"
+               aria-label="Back to Overview">‹</a>
 
-        <div class="workspace-actions">
+            <a href="/dashboard.html" class="workspace-brand">
+                <span class="brand-mark">W</span>
+                <span class="brand-name">
+                    WIN
+                    <small>Business Suite</small>
+                </span>
+            </a>
+        </div>
+
+        <h1 class="page-title">Debtors</h1>
+
+        <div class="topbar-actions">
             <span id="userName">Loading...</span>
-            <button id="logoutButton" type="button">Log Out</button>
+            <button id="logoutButton" type="button"
+                    title="Log Out" aria-label="Log Out">W</button>
         </div>
     </header>
 
+    <div class="title-underline"></div>
+
     <main class="debtors-container">
 
-        <div class="page-heading">
-            <div>
-                <div class="eyebrow">BUSINESS MANAGEMENT</div>
-                <h1>Debtor Management</h1>
-                <p>Manage credit customers, goods taken, payments and outstanding balances.</p>
-            </div>
-        </div>
-
+        <!-- SUMMARY -->
         <section class="debtor-stats">
+
             <div class="stat-card">
-                <div class="stat-icon">♙</div>
-                <p>Total Debtors</p>
+                <div class="stat-icon">♟</div>
+                <p>Debtors</p>
                 <h2 id="totalDebtors">--</h2>
             </div>
 
             <div class="stat-card">
-                <div class="stat-icon">📒</div>
-                <p>Total Outstanding Debt</p>
+                <div class="stat-icon">●</div>
+                <p>Owes</p>
                 <h2 id="totalOutstanding">--</h2>
             </div>
 
             <div class="stat-card">
                 <div class="stat-icon">✓</div>
-                <p>Total Payments Received</p>
+                <p>Paid</p>
                 <h2 id="totalPayments">--</h2>
             </div>
 
-            <div class="stat-card">
-                <div class="stat-icon">💳</div>
-                <p>Customer Credit</p>
-                <h2 id="totalCustomerCredit">--</h2>
-            </div>
         </section>
 
-        <section class="debtor-panel" id="registerDebtorPanel">
-            <div class="panel-heading">
-                <div>
-                    <h2>Register New Debtor</h2>
-                    <p>Create an account for a customer who may take goods on credit.</p>
-                </div>
-            </div>
+        <!-- SEARCH AND FILTER -->
+        <div class="debtor-toolbar">
+            <span class="search-symbol" aria-hidden="true">⌕</span>
 
-            <form id="debtorForm">
-                <div class="debtor-form-grid">
+            <input
+                type="search"
+                id="debtorSearch"
+                class="search-input"
+                placeholder="Search by name or phone"
+                aria-label="Search debtors"
+            >
 
-                    <div class="form-group">
-                        <label for="fullName">Customer / Institution Name *</label>
-                        <input type="text" id="fullName" name="full_name"
-                               placeholder="Enter full name" required>
-                    </div>
+            <select
+                id="statusFilter"
+                aria-label="Filter debtors"
+                title="Filter debtors"
+            >
+                <option value="">All</option>
+                <option value="unpaid">Unpaid</option>
+                <option value="partially_paid">Partially Paid</option>
+                <option value="paid">Fully Paid</option>
+                <option value="customer_credit">Customer Credit</option>
+                <option value="no_activity">No Activity</option>
+            </select>
+        </div>
 
-                    <div class="form-group">
-                        <label for="phone">Phone Number</label>
-                        <input type="tel" id="phone" name="phone"
-                               placeholder="e.g. 07XXXXXXXX">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="email">Email Address</label>
-                        <input type="email" id="email" name="email"
-                               placeholder="Optional email address">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="address">Address / Location</label>
-                        <input type="text" id="address" name="address"
-                               placeholder="Enter location">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="creditLimit">Credit Limit (KSh)</label>
-                        <input type="number" id="creditLimit" name="credit_limit"
-                               min="0" step="0.01" value="0">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="notes">Private Notes</label>
-                        <textarea id="notes" name="notes"
-                                  placeholder="Optional notes about this customer"></textarea>
-                    </div>
-
-                </div>
-
-                <div class="form-actions">
-                    <button type="submit" class="btn-primary" id="saveDebtorButton">
-                        Register Debtor
-                    </button>
-
-                    <button type="reset" class="btn-outline">
-                        Clear Form
-                    </button>
-                </div>
-
-                <div id="debtorFormMessage" class="message-box" aria-live="polite"></div>
-            </form>
+        <!-- DEBTOR ACCOUNTS -->
+        <section id="debtorsTableBody" class="debtor-cards"
+                 aria-live="polite">
+            <div class="table-empty">Loading debtor accounts...</div>
         </section>
 
-        <section class="debtor-panel">
-            <div class="panel-heading">
-                <div>
-                    <h2>Debtor Accounts</h2>
-                    <p>View and manage your registered credit customers.</p>
-                </div>
-            </div>
+        <!-- ADD DEBTOR BELOW THE ACCOUNT LIST -->
+        <a href="/register-debtor.html" class="add-debtor-button">
+            <span aria-hidden="true">+</span>
+            Add Debtor
+        </a>
 
-            <div class="debtor-toolbar">
-                <input type="search" id="debtorSearch" class="search-input"
-                       placeholder="Search by customer name or phone..."
-                       aria-label="Search debtors">
-
-                <select id="statusFilter" class="search-input" style="max-width: 190px;">
-                    <option value="">All Statuses</option>
-                    <option value="unpaid">Unpaid</option>
-                    <option value="partially_paid">Partially Paid</option>
-                    <option value="paid">Fully Paid</option>
-                    <option value="customer_credit">Customer Credit</option>
-                    <option value="no_activity">No Activity</option>
-                </select>
-            </div>
-
-            <div class="table-wrapper">
-                <table class="debtor-table">
-                    <thead>
-                        <tr>
-                            <th>Customer</th>
-                            <th>Phone</th>
-                            <th>Total Debt</th>
-                            <th>Paid</th>
-                            <th>Balance</th>
-                            <th>Status</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="debtorsTableBody">
-                        <tr>
-                            <td colspan="7" class="table-empty">
-                                Debtor accounts will appear here.
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <div id="debtorListMessage" class="message-box" aria-live="polite"></div>
-        </section>
+        <div id="debtorListMessage" class="message-box"
+             aria-live="polite"></div>
 
         <footer class="debtor-footer">
-            <span>WIN Business Suite © 2026</span>
-            <span>Manage Everything. Grow Smarter.</span>
+            WIN Business Suite © 2026 · Manage Everything. Grow Smarter.
         </footer>
 
     </main>
 
-    <div class="win-ai-placeholder" aria-label="WIN AI coming in version 2">
+    <!-- WIN AI V2 PLACEHOLDER -->
+    <div class="win-ai-placeholder"
+         aria-label="WIN AI coming in version 2">
         <div class="win-ai-icon">W</div>
         <div>
             <strong>WIN AI</strong>
@@ -799,7 +898,9 @@
         </div>
     </div>
 
+    <!-- FIVE-MODULE NAVIGATION -->
     <nav class="mobile-bottom-nav" aria-label="Main navigation">
+
         <a href="/dashboard.html">
             <span>⌂</span>
             <span>Overview</span>
@@ -807,7 +908,7 @@
 
         <a href="/sales.html">
             <span>▣</span>
-            <span>Sales & POS</span>
+            <span>Sales &amp; POS</span>
         </a>
 
         <a href="/inventory.html">
@@ -824,6 +925,7 @@
             <span>▥</span>
             <span>Finance</span>
         </a>
+
     </nav>
 
     <script src="/js/debtors.js"></script>

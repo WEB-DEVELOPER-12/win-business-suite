@@ -12,8 +12,8 @@ document.addEventListener("DOMContentLoaded", () => {
         customRange: document.getElementById("customDateRange"),
         dateFrom: document.getElementById("notificationDateFrom"),
         dateTo: document.getElementById("notificationDateTo"),
-        applyDates: document.getElementById("applyCustomDateRange"),
-        clearDates: document.getElementById("clearCustomDateRange"),
+        applyDates: document.getElementById("applyNotificationDates"),
+        clearDates: document.getElementById("clearNotificationDates"),
         summary: document.getElementById("notificationListSummary"),
         loading: document.getElementById("notificationsLoading"),
         list: document.getElementById("notificationsList"),
@@ -32,12 +32,12 @@ document.addEventListener("DOMContentLoaded", () => {
     let totalPages = 1;
     let dateFrom = "";
     let dateTo = "";
+    let expandedNotificationId = null;
 
     function localDate(date = new Date()) {
         const year = date.getFullYear();
         const month = String(date.getMonth() + 1).padStart(2, "0");
         const day = String(date.getDate()).padStart(2, "0");
-
         return `${year}-${month}-${day}`;
     }
 
@@ -45,9 +45,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const today = new Date();
         const end = localDate(today);
 
-        if (value === "today") {
-            return { from: end, to: end };
-        }
+        if (value === "today") return { from: end, to: end };
 
         if (value === "yesterday") {
             const yesterday = new Date(today);
@@ -83,7 +81,6 @@ document.addEventListener("DOMContentLoaded", () => {
     function showLoading() {
         elements.loading.hidden = false;
         elements.list.replaceChildren();
-
         if (elements.empty) elements.empty.hidden = true;
         if (elements.error) elements.error.hidden = true;
         if (elements.pagination) elements.pagination.hidden = true;
@@ -91,13 +88,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function showError(message) {
         elements.loading.hidden = true;
-
         if (elements.empty) elements.empty.hidden = true;
 
         if (elements.error) {
             elements.error.textContent = message;
             elements.error.hidden = false;
-        } else {
+        } else if (elements.summary) {
             elements.summary.textContent = message;
         }
     }
@@ -120,10 +116,13 @@ document.addEventListener("DOMContentLoaded", () => {
             throw new Error("The server returned an invalid response.");
         }
 
+        if (response.status === 401) {
+            window.location.assign("/login.html");
+            throw new Error("Please log in again.");
+        }
+
         if (!response.ok || data.success === false) {
-            throw new Error(
-                data.message || "The notification request failed."
-            );
+            throw new Error(data.message || "The notification request failed.");
         }
 
         return data;
@@ -133,7 +132,6 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!value) return "";
 
         const date = new Date(value);
-
         if (Number.isNaN(date.getTime())) return "";
 
         return new Intl.DateTimeFormat(undefined, {
@@ -168,13 +166,24 @@ document.addEventListener("DOMContentLoaded", () => {
         return button;
     }
 
+    async function markNotificationRead(notification) {
+        if (notification.read_at) return;
+
+        await request(
+            `${API}/${encodeURIComponent(notification.id)}/read`,
+            { method: "PATCH" }
+        );
+    }
+
     function renderNotification(notification) {
         const isRead = Boolean(notification.read_at);
+        const isExpanded =
+            String(expandedNotificationId) === String(notification.id);
 
         const card = document.createElement("article");
         card.className = `notification-item ${
             isRead ? "read is-read" : "unread is-unread"
-        }`;
+        }${isExpanded ? " is-expanded" : ""}`;
 
         const icon = document.createElement("div");
         icon.className = "notification-icon";
@@ -184,76 +193,99 @@ document.addEventListener("DOMContentLoaded", () => {
         const content = document.createElement("div");
         content.className = "notification-content";
 
-        const title = document.createElement("h3");
-        title.className = "notification-title";
-        title.textContent = notification.title || "Notification";
+        const topRow = document.createElement("div");
+        topRow.className = "notification-top-row";
 
-        const message = document.createElement("p");
-        message.className = "notification-message";
-        message.textContent = notification.message || "";
+        const titleButton = createButton(
+            notification.title || "Notification",
+            "notification-title-toggle",
+            async () => {
+                if (isExpanded) {
+                    expandedNotificationId = null;
+                    await loadNotifications();
+                    return;
+                }
+
+                expandedNotificationId = notification.id;
+
+                try {
+                    await markNotificationRead(notification);
+                } catch (error) {
+                    console.error("Could not mark notification as read:", error);
+                }
+
+                await loadNotifications();
+            }
+        );
+
+        titleButton.setAttribute("aria-expanded", String(isExpanded));
 
         const date = document.createElement("span");
         date.className = "notification-date";
         date.textContent = formatDate(notification.created_at);
 
-        content.append(title, message, date);
+        const indicator = document.createElement("span");
+        indicator.className = isRead
+            ? "notification-read-indicator"
+            : "notification-unread-indicator";
+        indicator.textContent = isRead ? "Read" : "Unread";
 
-        const actions = document.createElement("div");
-        actions.className = "notification-actions";
+        topRow.append(titleButton, indicator, date);
+        content.appendChild(topRow);
 
-        if (
-            notification.action_url &&
-            typeof notification.action_url === "string" &&
-            notification.action_url.startsWith("/") &&
-            !notification.action_url.startsWith("//")
-        ) {
-            const action = createButton(
-                notification.action_label || "View",
-                "",
-                () => {
-                    window.location.assign(notification.action_url);
-                }
-            );
+        if (isExpanded) {
+            const details = document.createElement("div");
+            details.className = "notification-details";
 
-            actions.appendChild(action);
-        }
+            const message = document.createElement("p");
+            message.className = "notification-message";
+            message.textContent = notification.message || "";
 
-        if (!isRead) {
-            const readButton = createButton(
-                "Mark as read",
-                "",
+            const actions = document.createElement("div");
+            actions.className = "notification-actions";
+
+            if (
+                notification.action_url &&
+                typeof notification.action_url === "string" &&
+                notification.action_url.startsWith("/") &&
+                !notification.action_url.startsWith("//")
+            ) {
+                actions.appendChild(createButton(
+                    notification.action_label || "View",
+                    "notification-action-button",
+                    () => window.location.assign(notification.action_url)
+                ));
+            }
+
+            const closeButton = createButton(
+                "Close",
+                "notification-close-button",
                 async () => {
-                    readButton.disabled = true;
-
-                    try {
-                        await request(
-                            `${API}/${encodeURIComponent(notification.id)}/read`,
-                            { method: "PATCH" }
-                        );
-
-                        await loadNotifications();
-                    } catch (error) {
-                        readButton.disabled = false;
-                        showError(error.message);
-                    }
+                    expandedNotificationId = null;
+                    await loadNotifications();
                 }
             );
 
-            actions.appendChild(readButton);
+            closeButton.setAttribute("aria-label", "Close notification");
+
+            details.appendChild(message);
+
+            if (actions.childElementCount) {
+                details.appendChild(actions);
+            }
+
+            details.appendChild(closeButton);
+            content.appendChild(details);
         }
 
         card.append(icon, content);
-
-        if (actions.childElementCount) {
-            card.appendChild(actions);
-        }
-
         return card;
     }
 
     function updatePagination(data) {
-        currentPage = data.pagination.page;
-        totalPages = Math.max(1, data.pagination.totalPages);
+        const pagination = data.pagination || {};
+        currentPage = Number(pagination.page) || 1;
+        totalPages = Math.max(1, Number(pagination.totalPages) || 1);
 
         if (!elements.pagination) return;
 
@@ -268,6 +300,7 @@ document.addEventListener("DOMContentLoaded", () => {
             buttons[0].onclick = () => {
                 if (currentPage > 1) {
                     currentPage--;
+                    expandedNotificationId = null;
                     loadNotifications();
                 }
             };
@@ -275,6 +308,7 @@ document.addEventListener("DOMContentLoaded", () => {
             buttons[1].onclick = () => {
                 if (currentPage < totalPages) {
                     currentPage++;
+                    expandedNotificationId = null;
                     loadNotifications();
                 }
             };
@@ -299,7 +333,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         try {
             const data = await request(`${API}?${params.toString()}`);
-
             elements.loading.hidden = true;
 
             if (elements.error) elements.error.hidden = true;
@@ -334,7 +367,6 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             updatePagination(data);
-
         } catch (error) {
             console.error("Notifications loading failed:", error);
             showError(error.message || "Could not load notifications.");
@@ -347,13 +379,10 @@ document.addEventListener("DOMContentLoaded", () => {
         elements.markAll.disabled = true;
 
         try {
-            await request(`${API}/read-all`, {
-                method: "POST"
-            });
-
+            await request(`${API}/read-all`, { method: "POST" });
+            expandedNotificationId = null;
             currentPage = 1;
             await loadNotifications();
-
         } catch (error) {
             elements.markAll.disabled = false;
             showError(error.message);
@@ -378,7 +407,7 @@ document.addEventListener("DOMContentLoaded", () => {
             dateFrom = range.from;
             dateTo = range.to;
             currentPage = 1;
-
+            expandedNotificationId = null;
             loadNotifications();
         });
     }
@@ -396,7 +425,7 @@ document.addEventListener("DOMContentLoaded", () => {
             dateFrom = from;
             dateTo = to;
             currentPage = 1;
-
+            expandedNotificationId = null;
             loadNotifications();
         });
     }
@@ -409,7 +438,7 @@ document.addEventListener("DOMContentLoaded", () => {
             dateFrom = "";
             dateTo = "";
             currentPage = 1;
-
+            expandedNotificationId = null;
             loadNotifications();
         });
     }

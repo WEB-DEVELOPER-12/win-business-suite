@@ -1,24 +1,23 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finance Centre | WIN Business Suite</title>
+    <title>Finance | WIN Business Suite</title>
 
     <style>
         :root {
             --navy: #071b35;
-            --navy-light: #102d50;
+            --navy-light: #102c4d;
+            --blue: #087cf0;
             --cyan: #12bde0;
-            --background: #f3f7fb;
-            --text: #172b45;
-            --muted: #718096;
             --white: #ffffff;
-            --border: #e5edf5;
-            --green: #159b69;
-            --red: #dc5555;
-            --shadow: 0 5px 20px rgba(7, 27, 53, 0.06);
+            --background: #f2f6fb;
+            --text: #172b43;
+            --muted: #718096;
+            --border: #dce5ef;
+            --green: #12a66a;
+            --red: #dc4545;
         }
 
         * {
@@ -31,413 +30,428 @@
             font-family: Arial, Helvetica, sans-serif;
             background: var(--background);
             color: var(--text);
-            min-height: 100vh;
-            padding-bottom: 95px;
+            padding-bottom: 85px;
         }
 
-        .topbar {
+        .top-header {
             background: var(--navy);
             color: var(--white);
-            padding: 15px 5%;
+            padding: 17px 20px;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 15px;
-            flex-wrap: wrap;
+            gap: 12px;
         }
 
-        .brand {
-            color: white;
-            text-decoration: none;
-            font-size: 19px;
-            font-weight: 800;
-            letter-spacing: 0.2px;
-        }
-
-        .topbar-actions {
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            flex-wrap: wrap;
-            gap: 9px;
-        }
-
-        .topbar-actions button {
-            color: var(--white);
-            text-decoration: none;
-            background: var(--navy-light);
-            border: 1px solid rgba(255,255,255,0.15);
-            padding: 9px 12px;
-            border-radius: 8px;
-            font-size: 12px;
-            font-weight: 600;
-            font-family: inherit;
-            cursor: pointer;
-        }
-
-        .topbar-actions button:hover {
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
             background: var(--cyan);
             color: var(--navy);
+            display: grid;
+            place-items: center;
+            font-size: 22px;
+            font-weight: 900;
         }
 
-        #userName {
-            font-size: 13px;
-            color: #dceaf6;
+        .brand-name {
+            font-size: 17px;
+            font-weight: 800;
         }
 
-        .container {
-            max-width: 1120px;
-            width: 90%;
-            margin: 35px auto;
+        .brand-subtitle {
+            font-size: 11px;
+            color: #c4d8ed;
+            margin-top: 3px;
+        }
+
+        .page-container {
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 22px 18px;
         }
 
         .page-heading {
-            margin-bottom: 30px;
+            margin-bottom: 20px;
         }
 
         .page-heading h1 {
-            font-size: 29px;
             color: var(--navy);
-            margin-bottom: 8px;
+            font-size: 25px;
+            margin-bottom: 6px;
         }
 
         .page-heading p {
             color: var(--muted);
-            font-size: 14px;
-            line-height: 1.6;
+            font-size: 13px;
         }
 
-        .section-heading {
-            font-size: 19px;
+        /* GENERATE REPORT */
+
+        .report-panel {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px rgba(7, 27, 53, 0.04);
+        }
+
+        .report-panel h2 {
             color: var(--navy);
-            margin-bottom: 17px;
-            font-weight: 750;
+            font-size: 17px;
+            margin-bottom: 15px;
+        }
+
+        .report-controls {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+            align-items: end;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .date-field {
+            min-width: 0;
+        }
+
+        .date-field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 7px;
+        }
+
+        .date-field input {
+            width: 100%;
+            min-width: 0;
+            height: 44px;
+            padding: 0 9px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #fff;
+            color: var(--text);
+            font-size: 13px;
+        }
+
+        .primary-button {
+            height: 44px;
+            padding: 0 17px;
+            border: none;
+            border-radius: 8px;
+            background: var(--blue);
+            color: var(--white);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .primary-button:hover {
+            background: var(--navy-light);
+        }
+
+        .report-message {
+            margin-top: 12px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        /* SUMMARY CARDS */
+
+        .section-title {
+            color: var(--navy);
+            font-size: 18px;
+            margin-bottom: 13px;
         }
 
         .summary-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 17px;
-            margin-bottom: 38px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 13px;
+            margin-bottom: 23px;
         }
 
         .summary-card {
             background: var(--white);
             border: 1px solid var(--border);
             border-radius: 13px;
-            padding: 21px;
-            box-shadow: var(--shadow);
-            min-height: 125px;
+            padding: 17px;
+            min-width: 0;
+            box-shadow: 0 3px 12px rgba(7, 27, 53, 0.04);
         }
 
-        .summary-label {
+        .summary-card .card-label {
             color: var(--muted);
-            font-size: 13px;
-            margin-bottom: 13px;
-            font-weight: 600;
+            font-size: 12px;
+            margin-bottom: 10px;
         }
 
-        .summary-value {
+        .summary-card .card-value {
             color: var(--navy);
-            font-size: 25px;
+            font-size: 20px;
             font-weight: 800;
             overflow-wrap: anywhere;
         }
 
-        .summary-value.positive {
-            color: var(--green);
+        .card-accent {
+            width: 35px;
+            height: 4px;
+            border-radius: 5px;
+            background: var(--cyan);
+            margin-bottom: 12px;
         }
 
-        .summary-value.negative {
-            color: var(--red);
-        }
+        /* QUICK ACTIONS */
 
-        .summary-note {
-            color: var(--muted);
-            font-size: 11px;
-            margin-top: 9px;
-        }
-
-        .section-header-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            margin-bottom: 17px;
-        }
-
-        .section-header-row .section-heading {
-            margin-bottom: 0;
-        }
-
-        .refresh-button {
-            border: 1px solid var(--border);
-            background: var(--white);
-            color: var(--navy);
-            border-radius: 8px;
-            padding: 9px 13px;
-            cursor: pointer;
-            font-size: 12px;
-            font-weight: 700;
-        }
-
-        .refresh-button:hover {
-            border-color: var(--cyan);
-            color: #087e9a;
-        }
-
-        .refresh-button:disabled,
-        .topbar-actions button:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-
-        .action-grid {
+        .quick-actions {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 19px;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 11px;
+            margin-bottom: 23px;
         }
 
-        .action-card {
-            display: block;
-            background: var(--white);
-            border: 1px solid var(--border);
-            border-radius: 13px;
-            padding: 25px;
-            text-decoration: none;
-            color: inherit;
-            box-shadow: var(--shadow);
-            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
-            min-height: 195px;
-        }
-
-        .action-card:hover {
-            transform: translateY(-4px);
-            border-color: var(--cyan);
-            box-shadow: 0 9px 25px rgba(7, 27, 53, 0.10);
-        }
-
-        .action-icon {
-            width: 46px;
-            height: 46px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: #e8faff;
-            color: #0788a5;
-            border-radius: 11px;
-            font-size: 22px;
-            margin-bottom: 17px;
-        }
-
-        .action-card h3 {
-            color: var(--navy);
-            font-size: 17px;
-            margin-bottom: 9px;
-        }
-
-        .action-card p {
-            color: var(--muted);
-            font-size: 13px;
-            line-height: 1.7;
-        }
-
-        .includes {
-            color: #087e9a;
-            font-size: 12px;
-            font-weight: 700;
-            margin-top: 13px;
-        }
-
-        .card-arrow {
-            display: block;
-            color: #0788a5;
-            font-size: 12px;
-            font-weight: 700;
-            margin-top: 14px;
-        }
-
-        .status-message {
-            display: none;
-            margin-top: 15px;
-            padding: 11px 14px;
-            border-radius: 8px;
-            font-size: 13px;
-            line-height: 1.5;
-        }
-
-        .status-message.error {
-            display: block;
-            color: #9d3030;
-            background: #fff0f0;
-            border: 1px solid #f3d1d1;
-        }
-
-        .status-message.loading {
-            display: block;
-            color: var(--muted);
-            background: var(--white);
-            border: 1px solid var(--border);
-        }
-
-        .footer {
-            text-align: center;
-            color: var(--muted);
-            font-size: 12px;
-            padding: 35px 15px 25px;
-        }
-
-        .win-ai-placeholder {
-            position: fixed;
-            right: 22px;
-            bottom: 100px;
-            z-index: 20;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 11px 15px;
-            background: var(--navy);
-            color: white;
-            border: 1px solid rgba(18, 189, 224, .5);
-            border-radius: 30px;
-            box-shadow: 0 6px 22px rgba(7, 27, 53, .2);
-            font-size: 13px;
-        }
-
-        .win-ai-icon {
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            display: grid;
-            place-items: center;
-            background: linear-gradient(135deg, #08a9e8, var(--cyan));
-            color: var(--navy);
-            font-weight: 900;
-        }
-
-        .win-ai-placeholder strong {
-            display: block;
-        }
-
-        .win-ai-placeholder small {
-            color: #b8d8e9;
-            font-size: 11px;
-        }
-
-        .mobile-bottom-nav {
-            position: fixed;
-            z-index: 30;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            min-height: 68px;
-            display: grid;
-            grid-template-columns: repeat(5, minmax(0, 1fr));
-            background: var(--navy);
-            border-top: 1px solid #1c3856;
-            padding: 7px 5px;
-            padding-bottom: max(7px, env(safe-area-inset-bottom));
-        }
-
-        .mobile-bottom-nav a {
-            color: #b9c9d9;
-            text-decoration: none;
+        .action-link {
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 4px;
-            font-size: 11px;
-            font-weight: 600;
+            gap: 9px;
+            min-height: 90px;
+            padding: 12px 7px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--navy);
+            text-decoration: none;
             text-align: center;
-            min-width: 0;
+            font-size: 11px;
+            font-weight: 700;
         }
 
-        .mobile-bottom-nav a span:first-child {
+        .action-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: #e6f8fc;
+            color: var(--blue);
+            display: grid;
+            place-items: center;
             font-size: 19px;
-            line-height: 1;
         }
 
-        .mobile-bottom-nav a.active {
+        .action-link:hover {
+            border-color: var(--cyan);
+        }
+
+        /* NET PROFIT */
+
+        .profit-banner {
+            background: linear-gradient(115deg, var(--navy), #104b79);
+            color: var(--white);
+            border-radius: 15px;
+            padding: 21px;
+            margin-bottom: 23px;
+        }
+
+        .profit-banner p {
+            font-size: 13px;
+            color: #c8e6f4;
+            margin-bottom: 9px;
+        }
+
+        .profit-banner h2 {
+            font-size: 28px;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        /* PROFIT AND LOSS */
+
+        .breakdown-panel {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 23px;
+        }
+
+        .breakdown-panel h2 {
+            color: var(--navy);
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        .breakdown-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 0;
+            border-bottom: 1px solid #edf1f6;
+            font-size: 13px;
+        }
+
+        .breakdown-row span:first-child {
+            color: var(--muted);
+        }
+
+        .breakdown-row strong {
+            color: var(--navy);
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .breakdown-row.total {
+            border-bottom: none;
+            border-top: 2px solid var(--navy);
+            margin-top: 5px;
+            padding-top: 16px;
+            font-size: 15px;
+        }
+
+        .breakdown-row.total span,
+        .breakdown-row.total strong {
+            color: var(--navy);
+            font-weight: 800;
+        }
+
+        /* WIN AI PLACEHOLDER */
+
+        .win-ai-placeholder {
+            background: var(--navy);
+            color: var(--white);
+            border: 1px solid #16466e;
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 20px;
+        }
+
+        .win-ai-placeholder h2 {
+            font-size: 17px;
+            margin-bottom: 7px;
+        }
+
+        .win-ai-placeholder p {
+            color: #c4d8ed;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .coming-soon {
+            display: inline-block;
+            margin-top: 11px;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: var(--cyan);
+            color: var(--navy);
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        /* BOTTOM NAVIGATION */
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            background: var(--navy);
+            border-top: 2px solid var(--cyan);
+            padding: 9px 4px calc(9px + env(safe-area-inset-bottom));
+        }
+
+        .bottom-nav a {
+            color: #c4d8ed;
+            text-decoration: none;
+            text-align: center;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 5px 1px;
+        }
+
+        .bottom-nav a span {
+            display: block;
+            font-size: 19px;
+            margin-bottom: 4px;
+        }
+
+        .bottom-nav a.active {
             color: var(--cyan);
         }
 
-        @media (max-width: 900px) {
-            .summary-grid {
-                grid-template-columns: repeat(2, 1fr);
+        .loading {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        @media (min-width: 700px) {
+            .page-container {
+                padding: 30px 25px;
             }
 
-            .action-grid {
-                grid-template-columns: repeat(2, 1fr);
+            .summary-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+
+            .quick-actions {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+
+            .summary-card .card-value {
+                font-size: 23px;
             }
         }
 
-        @media (max-width: 600px) {
-            .topbar {
-                padding: 15px 5%;
+        @media (max-width: 380px) {
+            .page-container {
+                padding: 16px 10px;
             }
 
-            .brand {
-                font-size: 16px;
+            .report-panel {
+                padding: 12px 9px;
             }
 
-            .topbar-actions {
-                width: auto;
-                justify-content: flex-end;
+            .report-controls {
+                gap: 6px;
             }
 
-            .topbar-actions button {
-                padding: 8px 10px;
+            .date-field label {
                 font-size: 11px;
             }
 
-            .container {
-                width: 92%;
-                margin: 26px auto;
+            .date-field input {
+                height: 40px;
+                padding: 0 4px;
+                font-size: 11px;
             }
 
-            .page-heading h1 {
-                font-size: 25px;
-            }
-
-            .summary-grid {
-                gap: 11px;
-            }
-
-            .summary-card {
-                padding: 15px;
-                min-height: 110px;
-            }
-
-            .summary-value {
-                font-size: 20px;
-            }
-
-            .action-grid {
-                grid-template-columns: 1fr;
-                gap: 13px;
-            }
-
-            .action-card {
-                min-height: auto;
-                padding: 21px;
-            }
-
-            .win-ai-placeholder {
-                right: 12px;
-                bottom: 82px;
-            }
-
-            .mobile-bottom-nav {
-                min-height: 64px;
-            }
-
-            .mobile-bottom-nav a {
+            .primary-button {
+                height: 40px;
+                padding: 0 7px;
                 font-size: 10px;
             }
 
-            .mobile-bottom-nav a span:first-child {
+            .summary-card {
+                padding: 13px 10px;
+            }
+
+            .summary-card .card-value {
                 font-size: 17px;
+            }
+
+            .quick-actions {
+                gap: 7px;
+            }
+
+            .action-link {
+                font-size: 10px;
+                padding: 10px 3px;
             }
         }
     </style>
@@ -445,314 +459,330 @@
 
 <body>
 
-    <header class="topbar">
-        <a href="/dashboard.html" class="brand">
-            WIN Business Suite
-        </a>
-
-        <div class="topbar-actions">
-            <span id="userName">Loading...</span>
-            <button id="logoutButton" type="button">Log Out</button>
+    <header class="top-header">
+        <div class="brand-mark">W</div>
+        <div>
+            <div class="brand-name">WIN Business Suite</div>
+            <div class="brand-subtitle">Manage Everything. Grow Smarter.</div>
         </div>
     </header>
 
-    <main class="container">
+    <main class="page-container">
 
         <section class="page-heading">
-            <h1>Finance Centre</h1>
-            <p>
-                Manage your business income, expenses, financial records
-                and profitability in one place.
-            </p>
+            <h1>Finance</h1>
+            <p>Monitor your business income, expenses and profitability.</p>
         </section>
 
-        <section>
-            <div class="section-header-row">
-                <h2 class="section-heading">Today's Overview</h2>
+        <!-- GENERATE REPORT -->
+        <section class="report-panel">
+            <h2>Generate Report</h2>
 
-                <button class="refresh-button" id="refreshButton"
-                    type="button" onclick="loadFinanceSummary()">
-                    ↻ Refresh
+            <div class="report-controls">
+
+                <div class="date-field">
+                    <label for="startDate">From</label>
+                    <input type="date" id="startDate">
+                </div>
+
+                <div class="date-field">
+                    <label for="endDate">To</label>
+                    <input type="date" id="endDate">
+                </div>
+
+                <button
+                    class="primary-button"
+                    id="generateReportButton"
+                    type="button">
+                    Generate Report
                 </button>
-            </div>
-
-            <div class="summary-grid">
-
-                <div class="summary-card">
-                    <div class="summary-label">Sales Revenue</div>
-                    <div class="summary-value" id="salesRevenue">KSh 0</div>
-                    <div class="summary-note">Today's recorded sales</div>
-                </div>
-
-                <div class="summary-card">
-                    <div class="summary-label">Other Income</div>
-                    <div class="summary-value positive" id="otherIncome">KSh 0</div>
-                    <div class="summary-note">Income outside Sales & POS</div>
-                </div>
-
-                <div class="summary-card">
-                    <div class="summary-label">Expenses</div>
-                    <div class="summary-value" id="totalExpenses">KSh 0</div>
-                    <div class="summary-note">Active recorded expenses</div>
-                </div>
-
-                <div class="summary-card">
-                    <div class="summary-label">Net Profit / Loss</div>
-                    <div class="summary-value" id="netProfit">KSh 0</div>
-                    <div class="summary-note">Today's calculated result</div>
-                </div>
 
             </div>
 
-            <div id="summaryStatus" class="status-message"></div>
+            <p class="report-message" id="reportMessage"></p>
         </section>
 
-        <section>
-            <h2 class="section-heading">Manage Finance</h2>
+        <!-- SUMMARY CARDS -->
+        <h2 class="section-title">Financial Summary</h2>
 
-            <div class="action-grid">
+        <section class="summary-grid">
 
-                <a href="/finance-overview.html" class="action-card">
-                    <div class="action-icon">📊</div>
-                    <h3>Finance Overview</h3>
-                    <p>
-                        View your complete financial position, including
-                        sales revenue, cost of goods, gross profit,
-                        other income, expenses and net profit or loss.
-                    </p>
-                    <div class="includes">
-                        Includes: Finance Overview + Profit & Loss
-                    </div>
-                    <span class="card-arrow">Open Financial Overview →</span>
-                </a>
+            <article class="summary-card">
+                <div class="card-accent"></div>
+                <p class="card-label">Sales Revenue</p>
+                <h3 class="card-value" id="salesRevenue">KSh 0.00</h3>
+            </article>
 
-                <a href="/other-income.html" class="action-card">
-                    <div class="action-icon">💰</div>
-                    <h3>Income Management</h3>
-                    <p>
-                        Record, manage and review income received
-                        outside your normal Sales & POS transactions.
-                    </p>
-                    <div class="includes">
-                        Includes: Other Income
-                    </div>
-                    <span class="card-arrow">Manage Income →</span>
-                </a>
+            <article class="summary-card">
+                <div class="card-accent"></div>
+                <p class="card-label">Gross Profit</p>
+                <h3 class="card-value" id="grossProfit">KSh 0.00</h3>
+            </article>
 
-                <a href="/expenses.html" class="action-card">
-                    <div class="action-icon">💳</div>
-                    <h3>Expense Management</h3>
-                    <p>
-                        Record business expenses, manage expense
-                        categories and review expense history.
-                    </p>
-                    <div class="includes">
-                        Includes: Expenses + Expense History
-                    </div>
-                    <span class="card-arrow">Manage Expenses →</span>
-                </a>
+            <article class="summary-card">
+                <div class="card-accent"></div>
+                <p class="card-label">Expenses</p>
+                <h3 class="card-value" id="totalExpenses">KSh 0.00</h3>
+            </article>
 
-                <a href="/finance-transactions.html" class="action-card">
-                    <div class="action-icon">🧾</div>
-                    <h3>Financial Records & Reports</h3>
-                    <p>
-                        Review financial reports and transaction history.
-                        Search records, filter dates and check transaction
-                        statuses in one place.
-                    </p>
-                    <div class="includes">
-                        Includes: Financial Reports + Transactions
-                    </div>
-                    <span class="card-arrow">View Financial Records →</span>
-                </a>
+            <article class="summary-card">
+                <div class="card-accent"></div>
+                <p class="card-label">Other Income</p>
+                <h3 class="card-value" id="otherIncome">KSh 0.00</h3>
+            </article>
 
+        </section>
+
+        <!-- QUICK ACTIONS -->
+        <h2 class="section-title">Quick Actions</h2>
+
+        <section class="quick-actions">
+
+            <a href="/expenses.html" class="action-link">
+                <span class="action-icon">＋</span>
+                <span>Add Expense</span>
+            </a>
+
+            <a href="/other-income.html" class="action-link">
+                <span class="action-icon">＋</span>
+                <span>Add Income</span>
+            </a>
+
+            <a href="/finance-overview.html" class="action-link">
+                <span class="action-icon">▤</span>
+                <span>View Report</span>
+            </a>
+
+            <a href="/finance-transactions.html" class="action-link">
+                <span class="action-icon">↔</span>
+                <span>Transactions</span>
+            </a>
+
+        </section>
+
+        <!-- NET PROFIT -->
+        <section class="profit-banner">
+            <p>Net Profit</p>
+            <h2 id="netProfit">KSh 0.00</h2>
+        </section>
+
+        <!-- PROFIT AND LOSS -->
+        <section class="breakdown-panel">
+
+            <h2>Profit &amp; Loss Breakdown</h2>
+
+            <div class="breakdown-row">
+                <span>Sales Revenue</span>
+                <strong id="reportSalesRevenue">KSh 0.00</strong>
             </div>
+
+            <div class="breakdown-row">
+                <span>Cost of Sales</span>
+                <strong id="costOfSales">KSh 0.00</strong>
+            </div>
+
+            <div class="breakdown-row">
+                <span>Gross Profit</span>
+                <strong id="reportGrossProfit">KSh 0.00</strong>
+            </div>
+
+            <div class="breakdown-row">
+                <span>Operating Expenses</span>
+                <strong id="reportExpenses">KSh 0.00</strong>
+            </div>
+
+            <div class="breakdown-row">
+                <span>Other Income</span>
+                <strong id="reportOtherIncome">KSh 0.00</strong>
+            </div>
+
+            <div class="breakdown-row total">
+                <span>Net Profit</span>
+                <strong id="reportNetProfit">KSh 0.00</strong>
+            </div>
+
+        </section>
+
+        <!-- WIN AI V2 PLACEHOLDER -->
+        <section class="win-ai-placeholder">
+            <h2>WIN AI</h2>
+            <p>
+                Your intelligent business assistant.
+                Financial insights and AI-powered tools are planned for a future version.
+            </p>
+            <span class="coming-soon">COMING IN V2</span>
         </section>
 
     </main>
 
-    <footer class="footer">
-        © 2026 WIN Business Suite. All rights reserved.
-    </footer>
+    <!-- EXISTING FIVE-MODULE NAVIGATION -->
+    <nav class="bottom-nav">
 
-    <div class="win-ai-placeholder" aria-label="WIN AI coming in version 2">
-        <div class="win-ai-icon">W</div>
-        <div>
-            <strong>WIN AI</strong>
-            <small>Coming in V2</small>
-        </div>
-    </div>
-
-    <nav class="mobile-bottom-nav" aria-label="Main navigation">
         <a href="/dashboard.html">
             <span>⌂</span>
-            <span>Overview</span>
+            Overview
         </a>
 
         <a href="/sales.html">
             <span>▣</span>
-            <span>Sales & POS</span>
+            Sales
         </a>
 
         <a href="/inventory.html">
             <span>▤</span>
-            <span>Inventory</span>
+            Inventory
         </a>
 
         <a href="/debtors.html">
-            <span>♧</span>
-            <span>Debtors</span>
+            <span>♙</span>
+            Debtors
         </a>
 
-        <a href="/finance.html" class="active" aria-current="page">
+        <a href="/finance.html" class="active">
             <span>▥</span>
-            <span>Finance</span>
+            Finance
         </a>
+
     </nav>
 
     <script>
-        function formatMoney(amount) {
+        const API_BASE = "/api";
+
+        const money = value => {
+            const amount = Number(value || 0);
+
             return new Intl.NumberFormat("en-KE", {
                 style: "currency",
                 currency: "KES",
-                minimumFractionDigits: 0,
-                maximumFractionDigits: 2
-            }).format(Number(amount) || 0);
+                minimumFractionDigits: 2
+            }).format(amount);
+        };
+
+        function getKenyaDate() {
+            return new Intl.DateTimeFormat("en-CA", {
+                timeZone: "Africa/Nairobi",
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit"
+            }).format(new Date());
         }
 
-        function setSummaryValue(id, value) {
-            document.getElementById(id).textContent = formatMoney(value);
+        async function requestJson(url) {
+            const response = await fetch(url, {
+                method: "GET",
+                credentials: "include",
+                headers: {
+                    "Accept": "application/json"
+                }
+            });
+
+            if (response.status === 401) {
+                window.location.href = "/login.html";
+                throw new Error("Your session has expired. Please log in again.");
+            }
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Unable to load finance information.");
+            }
+
+            return data;
+        }
+
+        function setText(id, value) {
+            const element = document.getElementById(id);
+
+            if (element) {
+                element.textContent = money(value);
+            }
         }
 
         async function loadFinanceSummary() {
-            const status = document.getElementById("summaryStatus");
-            const refreshButton = document.getElementById("refreshButton");
+            const data = await requestJson(`${API_BASE}/finance/summary`);
+            const summary = data.summary || data;
 
-            status.className = "status-message loading";
-            status.textContent = "Loading today's financial summary...";
-            refreshButton.disabled = true;
-
-            try {
-                const response = await fetch("/api/finance/summary", {
-                    method: "GET",
-                    credentials: "same-origin",
-                    headers: {
-                        "Accept": "application/json"
-                    }
-                });
-
-                if (response.status === 401) {
-                    window.location.href = "/login.html";
-                    return;
-                }
-
-                const data = await response.json();
-
-                if (!response.ok || !data.success) {
-                    throw new Error(
-                        data.message || "Unable to load Finance Summary."
-                    );
-                }
-
-                const summary = data.summary;
-
-                setSummaryValue("salesRevenue", summary.sales_revenue);
-                setSummaryValue("otherIncome", summary.other_income);
-                setSummaryValue("totalExpenses", summary.expenses);
-                setSummaryValue("netProfit", summary.net_profit);
-
-                const profitElement = document.getElementById("netProfit");
-                profitElement.classList.remove("positive", "negative");
-                profitElement.classList.add(
-                    Number(summary.net_profit) < 0 ? "negative" : "positive"
-                );
-
-                status.className = "status-message";
-                status.textContent = "";
-
-            } catch (error) {
-                status.className = "status-message error";
-                status.textContent =
-                    error.message || "Could not load financial information.";
-            } finally {
-                refreshButton.disabled = false;
-            }
+            setText("salesRevenue", summary.sales_revenue ?? summary.total_sales);
+            setText("grossProfit", summary.gross_profit);
+            setText("totalExpenses", summary.expenses);
+            setText("otherIncome", summary.other_income);
+            setText("netProfit", summary.net_profit);
         }
 
-        async function loadAccount() {
-            try {
-                const response = await fetch("/api/auth/me", {
-                    method: "GET",
-                    credentials: "same-origin",
-                    headers: {
-                        "Accept": "application/json"
-                    }
-                });
+        async function generateProfitLossReport() {
+            const from = document.getElementById("startDate").value;
+            const to = document.getElementById("endDate").value;
+            const message = document.getElementById("reportMessage");
+            const button = document.getElementById("generateReportButton");
 
-                if (response.status === 401) {
-                    window.location.href = "/login.html";
-                    return;
-                }
-
-                const data = await response.json();
-
-                if (!response.ok || !data.success || !data.user) {
-                    throw new Error("Unable to load account information.");
-                }
-
-                const userName = data.user.full_name || data.user.name;
-
-                if (userName) {
-                    document.getElementById("userName").textContent = userName;
-                }
-
-            } catch (error) {
-                console.error("Account loading error:", error);
-            }
-        }
-
-        async function logout() {
-            const confirmed = window.confirm(
-                "Are you sure you want to log out?"
-            );
-
-            if (!confirmed) {
+            if (!from || !to) {
+                message.textContent = "Please select both dates.";
                 return;
             }
 
-            const logoutButton = document.getElementById("logoutButton");
-            logoutButton.disabled = true;
-            logoutButton.textContent = "Logging out...";
+            if (from > to) {
+                message.textContent = "The From date cannot be after the To date.";
+                return;
+            }
+
+            button.disabled = true;
+            button.textContent = "Loading...";
+            message.textContent = "Generating your report...";
 
             try {
-                const response = await fetch("/api/auth/logout", {
-                    method: "POST",
-                    credentials: "same-origin",
-                    headers: {
-                        "Accept": "application/json"
-                    }
+                const params = new URLSearchParams({
+                    start_date: from,
+                    end_date: to
                 });
 
-                if (!response.ok) {
-                    throw new Error("Logout failed. Please try again.");
-                }
+                const data = await requestJson(
+                    `${API_BASE}/finance/profit-loss?${params.toString()}`
+                );
 
-                window.location.href = "/login.html";
+                const report = data.report || data;
 
+                setText("reportSalesRevenue", report.sales_revenue);
+                setText("costOfSales", report.cost_of_goods);
+                setText("reportGrossProfit", report.gross_profit);
+                setText("reportExpenses", report.expenses);
+                setText("reportOtherIncome", report.other_income);
+                setText("reportNetProfit", report.net_profit);
+
+                setText("salesRevenue", report.sales_revenue);
+                setText("grossProfit", report.gross_profit);
+                setText("totalExpenses", report.expenses);
+                setText("otherIncome", report.other_income);
+                setText("netProfit", report.net_profit);
+
+                message.textContent = "Report generated successfully.";
             } catch (error) {
-                alert(error.message || "Unable to log out.");
-                logoutButton.disabled = false;
-                logoutButton.textContent = "Log Out";
+                message.textContent = error.message || "Unable to generate report.";
+            } finally {
+                button.disabled = false;
+                button.textContent = "Generate Report";
             }
         }
 
-        document.addEventListener("DOMContentLoaded", () => {
-            document.getElementById("logoutButton")
-                .addEventListener("click", logout);
+        document
+            .getElementById("generateReportButton")
+            .addEventListener("click", generateProfitLossReport);
 
-            loadAccount();
-            loadFinanceSummary();
-        });
+        async function initializeFinance() {
+            const today = getKenyaDate();
+
+            document.getElementById("startDate").value = today;
+            document.getElementById("endDate").value = today;
+
+            try {
+                await loadFinanceSummary();
+                await generateProfitLossReport();
+            } catch (error) {
+                document.getElementById("reportMessage").textContent =
+                    error.message || "Unable to load finance information.";
+            }
+        }
+
+        initializeFinance();
     </script>
 
 </body>

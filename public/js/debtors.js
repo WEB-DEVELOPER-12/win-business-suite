@@ -178,6 +178,17 @@ document.addEventListener("DOMContentLoaded", () => {
         return Math.max(0, limit - balance);
     }
 
+    function getCreditUsagePercent(debtor) {
+        const limit = getCreditLimit(debtor);
+
+        if (limit <= 0) return 0;
+
+        const balance = Math.max(0, Number(debtor.balance) || 0);
+        const percentage = (balance / limit) * 100;
+
+        return Math.min(100, Math.max(0, percentage));
+    }
+
     function getStatusLabel(status) {
         const labels = {
             unpaid: "Unpaid",
@@ -199,6 +210,36 @@ document.addEventListener("DOMContentLoaded", () => {
         };
 
         return classes[status] || "";
+    }
+
+    function getInitials(name) {
+        const words = String(name || "").trim().split(/\s+/).filter(Boolean);
+
+        if (words.length === 0) return "?";
+
+        return words.length === 1
+            ? words[0].slice(0, 2).toUpperCase()
+            : `${words[0][0]}${words[words.length - 1][0]}`.toUpperCase();
+    }
+
+    function normaliseKenyanPhone(phone) {
+        let digits = String(phone || "").replace(/\D/g, "");
+
+        if (digits.startsWith("0")) {
+            digits = `254${digits.slice(1)}`;
+        } else if (/^[17]\d{8}$/.test(digits)) {
+            digits = `254${digits}`;
+        }
+
+        return digits;
+    }
+
+    function getWhatsAppUrl(phone) {
+        const normalisedPhone = normaliseKenyanPhone(phone);
+
+        if (!normalisedPhone) return "";
+
+        return `https://wa.me/${normalisedPhone}`;
     }
 
     function updateDashboardTotals() {
@@ -231,6 +272,18 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    function closeAllDebtorMenus() {
+        if (!debtorsTableBody) return;
+
+        debtorsTableBody.querySelectorAll(".debtor-actions-menu").forEach(menu => {
+            menu.hidden = true;
+        });
+
+        debtorsTableBody.querySelectorAll(".more-actions-button").forEach(button => {
+            button.setAttribute("aria-expanded", "false");
+        });
+    }
+
     function renderDebtors() {
         if (!debtorsTableBody) return;
 
@@ -255,78 +308,152 @@ document.addEventListener("DOMContentLoaded", () => {
             return matchesSearch && matchesStatus;
         });
 
+        closeAllDebtorMenus();
+
         if (filteredDebtors.length === 0) {
             debtorsTableBody.innerHTML = `
-                <tr>
-                    <td colspan="7" class="table-empty">
-                        No debtor accounts found.
-                    </td>
-                </tr>
+                <div class="table-empty">
+                    No debtor accounts found.
+                </div>
             `;
             return;
         }
 
         debtorsTableBody.innerHTML = filteredDebtors.map(debtor => {
             const id = Number(debtor.id);
+            const name = String(debtor.full_name || "Unnamed Debtor");
+            const phone = String(debtor.phone || "");
             const limit = getCreditLimit(debtor);
             const available = getAvailableCredit(debtor);
+            const balance = Number(debtor.balance) || 0;
+            const totalDebt = Number(debtor.total_debt) || 0;
+            const totalPaid = Number(debtor.total_paid) || 0;
+            const usage = getCreditUsagePercent(debtor);
+            const statusClass = getStatusClass(debtor.status);
+            const statusLabel = getStatusLabel(debtor.status);
+            const whatsappUrl = getWhatsAppUrl(phone);
+
+            const whatsappButton = whatsappUrl
+                ? `
+                    <a
+                        class="whatsapp-button"
+                        href="${escapeHTML(whatsappUrl)}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Contact ${escapeHTML(name)} on WhatsApp"
+                    >
+                        <span aria-hidden="true">●</span>
+                        WhatsApp
+                    </a>
+                `
+                : `
+                    <span class="whatsapp-button action-disabled">
+                        WhatsApp unavailable
+                    </span>
+                `;
 
             return `
-                <tr>
-                    <td>
-                        <strong>${escapeHTML(debtor.full_name)}</strong>
-                        <br>
-                        <small style="color:#718096;">
-                            Credit limit:
-                            ${limit === 0 ? "No fixed limit" : escapeHTML(formatMoney(limit))}
-                        </small>
-                        ${
-                            available === null
-                                ? ""
-                                : `<br><small style="color:#087cf0;">Available: ${escapeHTML(formatMoney(available))}</small>`
-                        }
-                    </td>
+                <article class="debtor-card" data-debtor-id="${id}">
+                    <div class="debtor-card-header">
+                        <div class="debtor-avatar" aria-hidden="true">
+                            ${escapeHTML(getInitials(name))}
+                        </div>
 
-                    <td>${escapeHTML(debtor.phone || "Not provided")}</td>
-                    <td>${formatMoney(debtor.total_debt)}</td>
-                    <td>${formatMoney(debtor.total_paid)}</td>
+                        <div class="debtor-card-identity">
+                            <h3>${escapeHTML(name)}</h3>
+                            <p>${escapeHTML(phone || "Phone not provided")}</p>
+                        </div>
 
-                    <td>
-                        <strong>${formatMoney(debtor.balance)}</strong>
-                    </td>
-
-                    <td>
-                        <span class="status-badge ${getStatusClass(debtor.status)}">
-                            ${escapeHTML(getStatusLabel(debtor.status))}
-                        </span>
-                    </td>
-
-                    <td>
-                        <div class="debtor-actions" style="position:relative;display:inline-block;">
+                        <div class="debtor-card-menu">
                             <button
                                 type="button"
                                 class="more-actions-button"
                                 data-debtor-id="${id}"
-                                aria-label="More actions"
+                                aria-label="More actions for ${escapeHTML(name)}"
                                 aria-expanded="false"
-                                style="width:34px;height:34px;border:1px solid #dce3ed;border-radius:8px;background:#fff;color:#34445c;font-size:20px;cursor:pointer;"
-                            >&#8942;</button>
-
-                            <div
-                                class="debtor-actions-menu"
-                                hidden
-                                style="position:absolute;right:0;top:38px;z-index:20;min-width:135px;padding:5px;background:#fff;border:1px solid #e2e8f0;border-radius:9px;box-shadow:0 5px 18px rgba(16,33,59,.12);"
                             >
+                                &#8942;
+                            </button>
+
+                            <div class="debtor-actions-menu" hidden>
                                 <button
                                     type="button"
                                     class="view-debtor-button"
                                     data-debtor-id="${id}"
-                                    style="width:100%;padding:9px 10px;border:0;border-radius:6px;background:#fff;color:#24364f;text-align:left;font-size:13px;cursor:pointer;"
-                                >View Details</button>
+                                >
+                                    View Details
+                                </button>
                             </div>
                         </div>
-                    </td>
-                </tr>
+                    </div>
+
+                    <div class="debtor-card-balance">
+                        <span>Outstanding Balance</span>
+                        <strong>${escapeHTML(formatMoney(balance))}</strong>
+                    </div>
+
+                    <div class="debtor-card-financials">
+                        <div>
+                            <span>Total Debt</span>
+                            <strong>${escapeHTML(formatMoney(totalDebt))}</strong>
+                        </div>
+
+                        <div>
+                            <span>Total Paid</span>
+                            <strong>${escapeHTML(formatMoney(totalPaid))}</strong>
+                        </div>
+                    </div>
+
+                    <div class="debtor-credit-section">
+                        <div class="debtor-credit-details">
+                            <span>Credit Limit</span>
+                            <strong>
+                                ${limit === 0
+                                    ? "No fixed limit"
+                                    : escapeHTML(formatMoney(limit))}
+                            </strong>
+                        </div>
+
+                        ${
+                            available === null
+                                ? ""
+                                : `
+                                    <div class="debtor-credit-details">
+                                        <span>Available Credit</span>
+                                        <strong>${escapeHTML(formatMoney(available))}</strong>
+                                    </div>
+
+                                    <div
+                                        class="debtor-credit-progress"
+                                        role="progressbar"
+                                        aria-label="Credit usage"
+                                        aria-valuemin="0"
+                                        aria-valuemax="100"
+                                        aria-valuenow="${Math.round(usage)}"
+                                    >
+                                        <span style="width:${usage}%"></span>
+                                    </div>
+                                `
+                        }
+                    </div>
+
+                    <div class="debtor-card-status">
+                        <span class="status-badge ${escapeHTML(statusClass)}">
+                            ${escapeHTML(statusLabel)}
+                        </span>
+                    </div>
+
+                    <div class="debtor-card-actions">
+                        ${whatsappButton}
+
+                        <a
+                            class="record-payment-button"
+                            href="/debtor-profile.html?id=${encodeURIComponent(id)}#paymentForm"
+                        >
+                            Record Payment
+                        </a>
+                    </div>
+                </article>
             `;
         }).join("");
     }
@@ -335,11 +462,9 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!debtorsTableBody) return;
 
         debtorsTableBody.innerHTML = `
-            <tr>
-                <td colspan="7" class="table-empty">
-                    Loading debtor accounts...
-                </td>
-            </tr>
+            <div class="table-empty">
+                Loading debtor accounts...
+            </div>
         `;
 
         showMessage(debtorListMessage, "");
@@ -358,11 +483,9 @@ document.addEventListener("DOMContentLoaded", () => {
             console.error("Debtor loading error:", error);
 
             debtorsTableBody.innerHTML = `
-                <tr>
-                    <td colspan="7" class="table-empty">
-                        Unable to load debtor accounts.
-                    </td>
-                </tr>
+                <div class="table-empty">
+                    Unable to load debtor accounts.
+                </div>
             `;
 
             showMessage(debtorListMessage, error.message, "error");
@@ -379,8 +502,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const formData = new FormData(debtorForm);
 
-        // Form field names are camelCase in register-debtor.html.
-        // The API continues receiving the existing snake_case fields.
         const creditLimitValue = String(
             formData.get("creditLimit") || ""
         ).trim();
@@ -442,8 +563,6 @@ document.addEventListener("DOMContentLoaded", () => {
             );
 
             debtorForm.reset();
-
-            // Return to the debtor list after successful registration.
             window.location.href = "/debtors.html?registered=1";
 
         } catch (error) {
@@ -731,18 +850,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 const wasOpen = currentMenu && !currentMenu.hidden;
 
-                // Close all other open menus.
-                debtorsTableBody
-                    .querySelectorAll(".debtor-actions-menu")
-                    .forEach(menu => {
-                        menu.hidden = true;
-                    });
-
-                debtorsTableBody
-                    .querySelectorAll(".more-actions-button")
-                    .forEach(button => {
-                        button.setAttribute("aria-expanded", "false");
-                    });
+                closeAllDebtorMenus();
 
                 if (currentMenu && !wasOpen) {
                     currentMenu.hidden = false;
@@ -752,37 +860,15 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            // Close menus when another part of the table is clicked.
-            debtorsTableBody
-                .querySelectorAll(".debtor-actions-menu")
-                .forEach(menu => {
-                    menu.hidden = true;
-                });
-
-            debtorsTableBody
-                .querySelectorAll(".more-actions-button")
-                .forEach(button => {
-                    button.setAttribute("aria-expanded", "false");
-                });
+            if (!event.target.closest(".debtor-card-menu")) {
+                closeAllDebtorMenus();
+            }
         });
     }
 
     document.addEventListener("click", event => {
-        if (event.target.closest(".debtor-actions")) return;
-
-        if (debtorsTableBody) {
-            debtorsTableBody
-                .querySelectorAll(".debtor-actions-menu")
-                .forEach(menu => {
-                    menu.hidden = true;
-                });
-
-            debtorsTableBody
-                .querySelectorAll(".more-actions-button")
-                .forEach(button => {
-                    button.setAttribute("aria-expanded", "false");
-                });
-        }
+        if (event.target.closest(".debtor-card-menu")) return;
+        closeAllDebtorMenus();
     });
 
     if (logoutButton) {
@@ -801,7 +887,6 @@ document.addEventListener("DOMContentLoaded", () => {
     async function initialisePage() {
         initialiseReportFilters();
 
-        // Only load the account and debtor list on the dashboard.
         if (debtorsTableBody) {
             await loadAccount();
             await loadDebtors();
@@ -822,8 +907,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 );
             }
         }
-
-        // The registration page does not need to load the debtor table.
     }
 
     initialisePage();
