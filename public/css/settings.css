@@ -623,6 +623,15 @@
     border-radius: 12px;
 
     background: #F0F7FF;
+
+    display: block;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    line-height: 1.8;
+}
+
+#subscriptionInformation:empty {
+    display: none;
 }
 
 #subscriptionInformation p {
@@ -634,9 +643,11 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 17px;
     margin-top: 20px;
+    align-items: stretch;
 }
 
 .settings-plan-card {
+    min-width: 0;
     padding: 22px;
 
     border: 1px solid var(--settings-border);
@@ -645,6 +656,9 @@
 
     background: #FFFFFF;
     box-shadow: var(--settings-shadow);
+
+    display: flex;
+    flex-direction: column;
 
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
@@ -664,6 +678,7 @@
     color: var(--settings-blue);
     font-size: 26px;
     font-weight: 850;
+    overflow-wrap: anywhere;
 }
 
 .settings-plan-card p {
@@ -676,6 +691,7 @@
 ===================================================== */
 
 .settings-information {
+    min-width: 0;
     margin-top: 17px;
     padding: 21px;
 
@@ -685,6 +701,8 @@
 
     background: #FFFFFF;
     box-shadow: 0 3px 12px rgba(16, 43, 80, 0.04);
+
+    overflow-wrap: anywhere;
 }
 
 .settings-information h3 {
@@ -702,11 +720,21 @@
     overflow-wrap: anywhere;
 }
 
+.settings-information a {
+    overflow-wrap: anywhere;
+}
+
+.settings-information a.settings-primary-button,
+.settings-information a.settings-secondary-button {
+    margin-top: 12px;
+}
+
 /* =====================================================
    15. COMING SOON PANELS
 ===================================================== */
 
 .settings-coming-soon {
+    min-width: 0;
     margin-top: 17px;
     padding: 20px;
 
@@ -715,6 +743,8 @@
     border-radius: 12px;
 
     background: var(--settings-blue-light);
+
+    overflow-wrap: anywhere;
 }
 
 .settings-coming-soon strong {
@@ -736,6 +766,7 @@
 ===================================================== */
 
 .settings-help-item {
+    min-width: 0;
     min-height: 82px;
     margin-bottom: 12px;
     padding: 18px;
@@ -764,6 +795,11 @@
     box-shadow: var(--settings-shadow);
 }
 
+.settings-help-item > div {
+    min-width: 0;
+    flex: 1;
+}
+
 .settings-help-item h3 {
     margin: 0 0 5px;
     color: var(--settings-navy);
@@ -778,6 +814,10 @@
 
 .settings-help-item > a {
     flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
     font-size: 12px;
 }
 
@@ -850,6 +890,19 @@
     color: var(--settings-muted);
     font-size: 11px;
     text-align: center;
+}
+
+#settings-about .settings-information {
+    margin-bottom: 15px;
+}
+
+#settings-about .settings-information:last-child {
+    margin-bottom: 0;
+}
+
+#settings-about a:not(.settings-primary-button):not(.settings-secondary-button) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
 /* =====================================================
@@ -1021,6 +1074,9 @@
 ===================================================== */
 
 .settings-section-back {
+    position: relative;
+    z-index: 1;
+
     min-height: 41px;
     margin-bottom: 20px;
     padding: 0 15px;
@@ -1045,6 +1101,7 @@
 .settings-section-back:hover {
     border-color: var(--settings-blue);
     background: var(--settings-blue-light);
+    color: var(--settings-blue-dark);
     transform: translateX(-2px);
 }
 
@@ -1210,6 +1267,10 @@
         padding: 16px;
     }
 
+    .settings-help-item > a {
+        width: 100%;
+    }
+
     .settings-data-item {
         align-items: flex-start;
         flex-direction: column;
@@ -1274,6 +1335,18 @@
         font-size: 20px;
     }
 
+    .settings-workspace details {
+        padding: 14px;
+    }
+
+    #subscriptionInformation {
+        padding: 16px;
+    }
+
+    .settings-plan-card {
+        padding: 19px;
+    }
+
     .settings-footer {
         margin-top: 25px;
     }
@@ -1317,6 +1390,14 @@
         padding: 5px 8px;
     }
 
+    .settings-workspace details summary {
+        font-size: 12px;
+    }
+
+    .settings-workspace details p {
+        font-size: 11px;
+    }
+
 }
 
 /* =====================================================
@@ -1332,6 +1413,166 @@
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
+    }
+
+}
+
+/* =====================================================
+   28. SETTINGS LINKS AND INTERACTIONS
+===================================================== */
+
+.settings-workspace a {
+    cursor: pointer;
+}
+
+.settings-workspace a:focus-visible {
+    outline: 3px solid rgba(8, 124, 240, 0.35);
+    outline-offset: 3px;
+}
+
+.settings-workspace a.settings-primary-button,
+.settings-workspace a.settings-secondary-button {
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.settings-workspace a.settings-primary-button {
+    color: #FFFFFF;
+}
+
+.settings-workspace a.settings-primary-button:hover {
+    color: #FFFFFF;
+}
+
+.settings-workspace a.settings-secondary-button {
+    color: var(--settings-blue);
+}
+
+.settings-workspace a.settings-secondary-button:hover {
+    color: var(--settings-blue-dark);
+}
+
+/* =====================================================
+   29. WHATSAPP SUPPORT
+===================================================== */
+
+.settings-workspace a[href*="wa.me"] {
+    overflow-wrap: anywhere;
+}
+
+.settings-workspace a[href*="wa.me"].settings-primary-button {
+    background: var(--settings-blue);
+    border-color: var(--settings-blue);
+}
+
+.settings-workspace a[href*="wa.me"].settings-primary-button:hover {
+    background: var(--settings-blue-dark);
+    border-color: var(--settings-blue-dark);
+}
+
+/* =====================================================
+   30. FAQ AND TROUBLESHOOTING
+===================================================== */
+
+.settings-workspace details {
+    margin-bottom: 12px;
+    padding: 16px 18px;
+
+    border: 1px solid var(--settings-border);
+    border-radius: 11px;
+
+    background: #FFFFFF;
+}
+
+.settings-workspace details:last-child {
+    margin-bottom: 0;
+}
+
+.settings-workspace details summary {
+    color: var(--settings-navy);
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.6;
+    cursor: pointer;
+}
+
+.settings-workspace details summary:hover {
+    color: var(--settings-blue);
+}
+
+.settings-workspace details[open] {
+    border-color: #B9D9F8;
+    background: #F8FBFF;
+}
+
+.settings-workspace details p {
+    margin: 12px 0 0;
+    color: var(--settings-muted);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* =====================================================
+   31. SUPPORT AND INFORMATION LINKS
+===================================================== */
+
+.settings-information a.settings-primary-button,
+.settings-information a.settings-secondary-button {
+    margin-top: 12px;
+}
+
+.settings-coming-soon {
+    overflow-wrap: anywhere;
+}
+
+/* =====================================================
+   32. BUTTON AND CONTROL STATES
+===================================================== */
+
+.settings-section-back {
+    position: relative;
+    z-index: 1;
+    cursor: pointer;
+}
+
+.settings-workspace button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* =====================================================
+   33. FINAL MOBILE SUPPORT ADJUSTMENTS
+===================================================== */
+
+@media (max-width: 600px) {
+
+    .settings-workspace details {
+        padding: 14px;
+    }
+
+    .settings-help-item > a {
+        width: 100%;
+    }
+
+    .settings-plan-card {
+        padding: 19px;
+    }
+
+    #subscriptionInformation {
+        padding: 16px;
+    }
+
+}
+
+@media (max-width: 380px) {
+
+    .settings-workspace details summary {
+        font-size: 12px;
+    }
+
+    .settings-workspace details p {
+        font-size: 11px;
     }
 
 }
