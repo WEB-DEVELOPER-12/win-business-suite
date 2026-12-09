@@ -1,3 +1,4 @@
+
 const express = require("express");
 const bcrypt = require("bcryptjs");
 
@@ -199,10 +200,10 @@ router.post("/password", async (req, res) => {
             });
         }
 
-        if (new_password.length < 12 || new_password.length > 128) {
+        if (new_password.length < 6 || new_password.length > 128) {
             return res.status(400).json({
                 success: false,
-                message: "Your new password must contain 12 to 128 characters."
+                message: "Your new password must contain 6 to 128 characters."
             });
         }
 

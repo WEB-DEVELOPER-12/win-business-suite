@@ -184,13 +184,38 @@ async function returnUpgradeRequest(res, requestId, businessId, alreadyExists) {
             });
         }
 
+        // Prepare the WhatsApp upgrade message.
+        // The phone number is kept inside the URL and is never displayed.
+        const billingLabel = request.billing_cycle === "annual"
+            ? "Yearly"
+            : "Monthly";
+
+        const whatsappMessage = [
+            "Hello WIN Business Suite team.",
+            "",
+            "I would like to upgrade my business subscription to WIN Pro.",
+            "",
+            `Business: ${request.business_name}`,
+            `Customer: ${request.customer_name}`,
+            `Plan: ${request.plan_name}`,
+            `Billing: ${billingLabel}`,
+            `Amount: ${request.currency} ${Number(request.amount).toLocaleString("en-KE")}`,
+            `Request Reference: ${request.request_id}`,
+            "",
+            "Please guide me through the upgrade process."
+        ].join("\n");
+
+        const whatsappUrl =
+            `https://wa.me/254788819909?text=${encodeURIComponent(whatsappMessage)}`;
+
         return res.status(alreadyExists ? 200 : 201).json({
             success: true,
             already_exists: alreadyExists,
             message: alreadyExists
                 ? "Your existing upgrade request is ready to continue on WhatsApp."
                 : "Your upgrade request has been saved. Continue on WhatsApp.",
-            request
+            request,
+            whatsapp_url: whatsappUrl
         });
     } catch (error) {
         console.error("Upgrade request details error:", error.message);

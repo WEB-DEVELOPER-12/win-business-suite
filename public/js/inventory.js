@@ -19,11 +19,22 @@ const backToInventoryButton = document.getElementById("backToInventoryButton");
 const categoryFilters = document.getElementById("categoryFilters");
 const stockListCount = document.getElementById("stockListCount");
 
+const pullRefreshIndicator = document.getElementById("pullRefreshIndicator");
+const pullRefreshText = document.getElementById("pullRefreshText");
+
 let products = [];
 let categories = [];
 let editingProductId = null;
 let selectedCategory = "all";
 
+let inventoryRefreshing = false;
+let touchStartY = 0;
+let pullDistance = 0;
+let pullRefreshTriggered = false;
+
+const PULL_REFRESH_THRESHOLD = 75;
+
+// ESCAPE HTML
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, character => ({
         "&": "&amp;",
@@ -34,6 +45,7 @@ function escapeHTML(value) {
     })[character]);
 }
 
+// FORMAT MONEY
 function formatMoney(value) {
     return Number(value || 0).toLocaleString("en-KE", {
         minimumFractionDigits: 2,
@@ -85,10 +97,6 @@ async function loadAccount() {
 
 // LOAD CATEGORIES
 async function loadCategories() {
-    categorySelect.innerHTML = `
-        <option value="">Loading categories...</option>
-    `;
-
     const response = await fetch("/api/categories");
     const result = await response.json();
 
@@ -106,6 +114,14 @@ async function loadCategories() {
             </option>
         `).join("")}
     `;
+
+    // Keep the selected category if it still exists.
+    if (
+        selectedCategory !== "all" &&
+        !categories.some(category => String(category.id) === selectedCategory)
+    ) {
+        selectedCategory = "all";
+    }
 
     renderCategoryFilters();
 }
@@ -160,7 +176,9 @@ function renderProducts() {
 
     const filteredProducts = products.filter(product => {
         const productName = String(product.product_name || "").toLowerCase();
-        const categoryName = String(product.category_name || "Uncategorised").toLowerCase();
+        const categoryName = String(
+            product.category_name || "Uncategorised"
+        ).toLowerCase();
 
         const matchesSearch =
             productName.includes(search) || categoryName.includes(search);
@@ -291,6 +309,8 @@ function resetForm() {
 productForm.addEventListener("submit", async event => {
     event.preventDefault();
 
+    const wasEditing = Boolean(editingProductId);
+
     const productData = {
         product_name: document.getElementById("product_name").value.trim(),
         category_id: categorySelect.value,
@@ -341,8 +361,7 @@ productForm.addEventListener("submit", async event => {
 
     } finally {
         saveProductButton.disabled = false;
-
-        saveProductButton.textContent = editingProductId
+        saveProductButton.textContent = wasEditing
             ? "Update Product"
             : "Add Product";
     }
@@ -488,6 +507,130 @@ logoutButton.addEventListener("click", async () => {
         logoutButton.disabled = false;
     }
 });
+
+// SHOW PULL-TO-REFRESH INDICATOR
+function showPullRefreshIndicator(message, refreshing = false) {
+    if (!pullRefreshIndicator) return;
+
+    pullRefreshText.textContent = message;
+    pullRefreshIndicator.classList.add("visible");
+
+    if (refreshing) {
+        pullRefreshIndicator.classList.add("refreshing");
+    } else {
+        pullRefreshIndicator.classList.remove("refreshing");
+    }
+}
+
+// HIDE PULL-TO-REFRESH INDICATOR
+function hidePullRefreshIndicator() {
+    if (!pullRefreshIndicator) return;
+
+    pullRefreshIndicator.classList.remove("visible", "refreshing");
+}
+
+// REFRESH INVENTORY DATA
+async function refreshInventoryDashboard() {
+    if (inventoryRefreshing) return;
+
+    inventoryRefreshing = true;
+
+    showPullRefreshIndicator("Refreshing inventory...", true);
+
+    try {
+        await loadCategories();
+        await loadProducts();
+
+        tableMessage.style.color = "green";
+        tableMessage.textContent = "Inventory updated successfully.";
+
+        showPullRefreshIndicator("Inventory updated successfully.");
+
+    } catch (error) {
+        console.error("Inventory refresh error:", error);
+
+        showPullRefreshIndicator("Refresh failed. Please try again.");
+
+        tableMessage.style.color = "red";
+        tableMessage.textContent = error.message;
+
+    } finally {
+        inventoryRefreshing = false;
+
+        setTimeout(() => {
+            hidePullRefreshIndicator();
+        }, 1200);
+    }
+}
+
+// PULL-DOWN-TO-REFRESH: TOUCH START
+document.addEventListener("touchstart", event => {
+    if (inventoryRefreshing) return;
+    if (!inventoryHomeView || inventoryHomeView.hidden) return;
+    if (window.scrollY > 0) return;
+
+    const target = event.target;
+
+    if (
+        target.closest("input") ||
+        target.closest("textarea") ||
+        target.closest("select") ||
+        target.closest("button") ||
+        target.closest(".mobile-bottom-nav")
+    ) {
+        return;
+    }
+
+    touchStartY = event.touches[0].clientY;
+    pullDistance = 0;
+    pullRefreshTriggered = false;
+
+}, { passive: true });
+
+// PULL-DOWN-TO-REFRESH: TOUCH MOVE
+document.addEventListener("touchmove", event => {
+    if (!touchStartY || inventoryRefreshing) return;
+    if (window.scrollY > 0) return;
+
+    const currentY = event.touches[0].clientY;
+    pullDistance = Math.max(0, currentY - touchStartY);
+
+    if (pullDistance > 20 && pullRefreshIndicator) {
+        showPullRefreshIndicator(
+            pullDistance >= PULL_REFRESH_THRESHOLD
+                ? "Release to refresh inventory"
+                : "Pull down to refresh inventory"
+        );
+    }
+
+}, { passive: true });
+
+// PULL-DOWN-TO-REFRESH: TOUCH END
+document.addEventListener("touchend", () => {
+    if (!touchStartY || inventoryRefreshing) {
+        touchStartY = 0;
+        return;
+    }
+
+    if (pullDistance >= PULL_REFRESH_THRESHOLD && !pullRefreshTriggered) {
+        pullRefreshTriggered = true;
+        refreshInventoryDashboard();
+    } else {
+        hidePullRefreshIndicator();
+    }
+
+    touchStartY = 0;
+    pullDistance = 0;
+
+}, { passive: true });
+
+// RESET GESTURE IF TOUCH IS CANCELLED
+document.addEventListener("touchcancel", () => {
+    touchStartY = 0;
+    pullDistance = 0;
+    pullRefreshTriggered = false;
+    hidePullRefreshIndicator();
+}, { passive: true });
 
 // INITIALIZE INVENTORY
 async function initializeInventory() {

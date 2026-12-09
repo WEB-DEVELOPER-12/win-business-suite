@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#07182e">
-    <title>Dashboard | WIN Business Suite</title>
+    <meta name="theme-color" content="#071629">
+    <title>Overview | WIN Business Suite</title>
 
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/app-pages.css">
@@ -24,18 +24,8 @@
             <header class="dashboard-topbar">
 
                 <div class="topbar-heading">
-                    <a href="/dashboard.html" class="sidebar-brand" aria-label="WIN Business Suite dashboard">
-                        <img
-                            src="/images/WIN%20Business%20Suite%20Growth%20Logo.png"
-                            alt="WIN Business Suite — Manage Everything. Grow Smarter."
-                            class="brand-logo-image"
-                            style="display:block;width:64px;height:64px;object-fit:contain;"
-                        >
-                    </a>
-
                     <div>
-                        <p class="topbar-label">BUSINESS MANAGEMENT</p>
-                        <h2>Dashboard</h2>
+                        <h2>Overview</h2>
                     </div>
                 </div>
 
@@ -661,11 +651,33 @@
                                     </p>
                                 </div>
 
+                                <!-- APPLICATION INFORMATION -->
                                 <div class="settings-information">
                                     <h3>Application Information</h3>
-                                    <p>Version: Information coming soon</p>
-                                    <p>Terms and Conditions: Planned</p>
-                                    <p>Privacy Policy: Planned</p>
+
+                                    <p>
+                                        <strong>Application:</strong>
+                                        WIN Business Suite
+                                    </p>
+
+                                    <p>
+                                        <strong>Version:</strong>
+                                        1.0.0
+                                    </p>
+
+                                    <p>
+                                        <strong>Terms and Conditions:</strong>
+                                        <a href="/terms-and-conditions.html">
+                                            Read Terms and Conditions
+                                        </a>
+                                    </p>
+
+                                    <p>
+                                        <strong>Privacy Policy:</strong>
+                                        <a href="/privacy-policy.html">
+                                            Read Privacy Policy
+                                        </a>
+                                    </p>
                                 </div>
 
                                 <p class="settings-copyright">
@@ -901,35 +913,6 @@
                 <p id="subscriptionNotice" class="subscription-notice"></p>
             </section>
 
-            <!-- QUICK ACTIONS -->
-            <section class="command-section">
-                <div class="section-heading">
-                    <div>
-                        <p class="eyebrow">GET THINGS DONE</p>
-                        <h2>Quick Actions</h2>
-                    </div>
-                </div>
-
-                <div class="quick-actions-grid">
-
-                    <a href="/sales.html" class="quick-action">
-                        <span>＋</span>
-                        <strong>Record Sale</strong>
-                    </a>
-
-                    <a href="/inventory.html" class="quick-action">
-                        <span>▦</span>
-                        <strong>Add Product</strong>
-                    </a>
-
-                    <a href="/expenses.html" class="quick-action">
-                        <span>↗</span>
-                        <strong>Record Expense</strong>
-                    </a>
-
-                </div>
-            </section>
-
             <!-- BUSINESS OVERVIEW -->
             <section class="command-section">
 
@@ -990,10 +973,41 @@
 
             </section>
 
-            <!-- LOW STOCK PRODUCTS -->
+            <!-- QUICK ACTIONS -->
+            <section class="command-section">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">GET THINGS DONE</p>
+                        <h2>Quick Actions</h2>
+                    </div>
+                </div>
+
+                <div class="quick-actions-grid">
+
+                    <a href="/sales.html" class="quick-action">
+                        <span>＋</span>
+                        <strong>Record Sale</strong>
+                    </a>
+
+                    <a href="/inventory.html" class="quick-action">
+                        <span>▦</span>
+                        <strong>Add Product</strong>
+                    </a>
+
+                    <a href="/expenses.html" class="quick-action">
+                        <span>↗</span>
+                        <strong>Record Expense</strong>
+                    </a>
+
+                </div>
+            </section>
+
+            <!-- LOW STOCK PRODUCTS - HIDDEN FOR NOW -->
             <section
                 class="command-section"
                 aria-labelledby="lowStockHeading"
+                hidden
+                style="display: none;"
             >
 
                 <div class="section-heading">
@@ -1019,22 +1033,18 @@
 
             </section>
 
-            <!-- WIN AI V2 PLACEHOLDER -->
+            <!-- WIN AI - DISABLED UNTIL V2 -->
             <div
                 class="win-ai-placeholder"
-                aria-label="WIN AI coming in V2"
+                aria-label="WIN AI disabled until Version 2"
+                aria-disabled="true"
             >
-                <div class="win-ai-placeholder-icon">✦</div>
-                <div>
-                    <strong>WIN AI</strong>
-                    <small>Coming in V2</small>
-                </div>
+                <span class="win-ai-placeholder-icon" aria-hidden="true">✦</span>
             </div>
 
             <!-- FOOTER -->
             <footer class="dashboard-footer">
-                <p>WIN Business Suite © 2026</p>
-                <p>Manage Everything. Grow Smarter.</p>
+                <p>WIN Business Suite 2026 — Manage Everything. Grow Smarter.</p>
             </footer>
 
         </main>

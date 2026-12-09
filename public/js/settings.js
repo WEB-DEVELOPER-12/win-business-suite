@@ -600,9 +600,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            if (newPassword.length < 12 || newPassword.length > 128) {
+            if (newPassword.length < 6 || newPassword.length > 128) {
                 showMessage(
-                    "Your new password must contain between 12 and 128 characters.",
+                    "Your new password must contain between 6 and 128 characters.",
                     "error"
                 );
                 return;
@@ -672,6 +672,111 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch (error) {
             container.textContent =
                 `Subscription information is unavailable: ${error.message}`;
+        }
+    }
+
+    // WIN PRO UPGRADE VIA WHATSAPP
+
+    function setupSubscriptionUpgrade() {
+        const planCards = document.querySelectorAll(".settings-plan-card");
+
+        const billingCycles = ["monthly", "annual"];
+
+        const whatsappIcon = `
+            <svg viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                fill="currentColor"
+                aria-hidden="true">
+                <path d="M12 2a9.9 9.9 0 0 0-8.5 15l-1.1 4 4.1-1.1A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.4.6.6-2.3-.2-.4A8 8 0 1 1 12 20zm4.4-6c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.8 1-.1.2-.3.2-.5.1-.3-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.4.1-.5l.4-.5c.1-.1.2-.3.2-.4.1-.2 0-.3 0-.4l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2.9 2.3c.1.2 1.6 2.5 3.9 3.4.5.2.9.3 1.2.4.5.2 1 .1 1.4.1.4-.1 1.4-.6 1.6-1.1.2-.5.2-1 .2-1.1-.1-.1-.3-.2-.5-.3z"/>
+            </svg>
+        `;
+
+        planCards.forEach((card, index) => {
+            const billingCycle = billingCycles[index];
+
+            if (
+                !billingCycle ||
+                card.querySelector(".settings-upgrade-icon-button")
+            ) {
+                return;
+            }
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "settings-upgrade-icon-button";
+            button.innerHTML = whatsappIcon;
+            button.title = `Upgrade to WIN Pro ${billingCycle}`;
+            button.setAttribute(
+                "aria-label",
+                `Request WIN Pro ${billingCycle} upgrade through WhatsApp`
+            );
+
+            button.addEventListener("click", async () => {
+                let whatsappWindow = null;
+
+                try {
+                    // Open a blank tab immediately to avoid popup blocking.
+                    whatsappWindow = window.open("about:blank", "_blank");
+
+                    button.disabled = true;
+                    button.setAttribute("aria-busy", "true");
+
+                    const { data } = await apiRequest(
+                        `${API.subscription}/request`,
+                        {
+                            method: "POST",
+                            body: JSON.stringify({
+                                billing_cycle: billingCycle
+                            })
+                        }
+                    );
+
+                    const whatsappUrl = data.whatsapp_url;
+
+                    if (!whatsappUrl) {
+                        throw new Error(
+                            "The WhatsApp upgrade link was not returned."
+                        );
+                    }
+
+                    const validatedUrl = new URL(whatsappUrl);
+
+                    if (
+                        validatedUrl.protocol !== "https:" ||
+                        validatedUrl.hostname !== "wa.me"
+                    ) {
+                        throw new Error("The WhatsApp link is invalid.");
+                    }
+
+                    if (whatsappWindow) {
+                        whatsappWindow.location.href = validatedUrl.href;
+                    } else {
+                        window.location.href = validatedUrl.href;
+                    }
+                } catch (error) {
+                    if (whatsappWindow) {
+                        whatsappWindow.close();
+                    }
+
+                    showMessage(error.message, "error");
+                } finally {
+                    button.disabled = false;
+                    button.removeAttribute("aria-busy");
+                }
+            });
+
+            card.appendChild(button);
+        });
+
+        // Hide the old text-based upgrade link.
+        const oldUpgradeLink = document.querySelector(
+            '.settings-information a.settings-primary-button[href*="wa.me"]'
+        );
+
+        if (oldUpgradeLink) {
+            oldUpgradeLink.hidden = true;
         }
     }
 
@@ -1010,6 +1115,7 @@ document.addEventListener("DOMContentLoaded", () => {
     loadProfile();
     loadBusinessInformation();
     loadSubscription();
+    setupSubscriptionUpgrade();
     loadDataServerStatus();
     loadStorageInformation();
     loadBackupList();

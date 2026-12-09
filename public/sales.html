@@ -356,46 +356,85 @@
             color: var(--red);
         }
 
-        /* WIN AI V2 */
+        /* WIN AI — RESERVED FOR V2, ICON ONLY */
 
         .win-ai-placeholder {
-            width: fit-content;
-            min-width: 155px;
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            margin: 19px 0 14px auto;
-            padding: 9px 11px;
-            border: 1px solid #c9edf5;
-            border-radius: 9px;
-            background: #effbfe;
+            position: fixed;
+            z-index: 900;
+            right: 16px;
+            bottom: calc(76px + env(safe-area-inset-bottom));
+            width: 42px;
+            height: 42px;
+            min-width: 0;
+            display: grid;
+            place-items: center;
+            margin: 0;
+            padding: 0;
+            border: 1px solid rgba(19, 191, 227, .35);
+            border-radius: 13px;
+            background: var(--navy);
+            box-shadow: 0 5px 18px rgba(11, 31, 58, .2);
+            pointer-events: none;
         }
 
         .win-ai-icon {
-            width: 31px;
-            height: 31px;
+            width: 100%;
+            height: 100%;
             display: grid;
             place-items: center;
-            border-radius: 8px;
-            background: var(--navy);
             color: #67e8f9;
-            font-size: 17px;
+            font-size: 22px;
+            line-height: 1;
         }
 
-        .win-ai-placeholder strong,
-        .win-ai-placeholder small {
-            display: block;
+        .win-ai-placeholder > div:not(.win-ai-icon) {
+            display: none !important;
         }
 
-        .win-ai-placeholder strong {
-            color: var(--navy);
-            font-size: 10px;
+        /* PULL-TO-REFRESH */
+
+        .pull-refresh-indicator {
+            position: fixed;
+            z-index: 2000;
+            top: 10px;
+            left: 50%;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 9px 14px;
+            border: 1px solid rgba(19, 191, 227, .25);
+            border-radius: 999px;
+            background: var(--navy);
+            color: #ffffff;
+            box-shadow: 0 5px 18px rgba(11, 31, 58, .18);
+            font-size: 11px;
+            font-weight: 700;
+            opacity: 0;
+            pointer-events: none;
+            transform: translate(-50%, -150%);
+            transition: transform .22s ease, opacity .22s ease;
+            white-space: nowrap;
         }
 
-        .win-ai-placeholder small {
-            margin-top: 3px;
-            color: #078eae;
-            font-size: 9px;
+        .pull-refresh-indicator.visible {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        .pull-refresh-spinner {
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255, 255, 255, .35);
+            border-top-color: var(--cyan);
+            border-radius: 50%;
+        }
+
+        .pull-refresh-indicator.refreshing .pull-refresh-spinner {
+            animation: sales-refresh-spin .7s linear infinite;
+        }
+
+        @keyframes sales-refresh-spin {
+            to { transform: rotate(360deg); }
         }
 
         /* FOOTER */
@@ -407,9 +446,10 @@
             font-size: 9px;
         }
 
-        /* BOTTOM NAVIGATION */
+        /* UNIFIED FIVE-MODULE NAVIGATION WITH SLIDING ACTIVE INDICATOR */
 
         .mobile-bottom-nav {
+            --active-index: 1;
             position: fixed;
             z-index: 1000;
             left: 0;
@@ -418,14 +458,33 @@
             display: grid;
             grid-template-columns: repeat(5, minmax(0, 1fr));
             gap: 3px;
-            min-height: 61px;
-            padding: 5px 7px calc(5px + env(safe-area-inset-bottom));
-            border-top: 1px solid var(--border);
-            background: var(--white);
-            box-shadow: 0 -3px 14px rgba(11, 31, 58, .06);
+            min-height: 64px;
+            padding: 6px 7px calc(6px + env(safe-area-inset-bottom));
+            border-top: 1px solid rgba(255, 255, 255, .08);
+            background: #0b1f3a;
+            box-shadow: 0 -4px 18px rgba(11, 31, 58, .18);
+            isolation: isolate;
+        }
+
+        .mobile-bottom-nav::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            top: 6px;
+            bottom: calc(6px + env(safe-area-inset-bottom));
+            left: 7px;
+            width: calc((100% - 26px) / 5);
+            border: 1px solid rgba(19, 191, 227, .22);
+            border-radius: 10px;
+            background: rgba(19, 191, 227, .15);
+            transform: translateX(calc(var(--active-index) * (100% + 3px)));
+            transition: transform .38s cubic-bezier(.22, .8, .25, 1);
+            will-change: transform;
         }
 
         .mobile-nav-link {
+            position: relative;
+            z-index: 1;
             min-width: 0;
             display: flex;
             flex-direction: column;
@@ -434,22 +493,44 @@
             gap: 4px;
             padding: 4px 2px;
             border-radius: 8px;
-            color: #7b899b;
+            color: #b9c9dc;
             text-decoration: none;
             font-size: 9px;
             font-weight: 650;
             text-align: center;
+            transition: color .25s ease, transform .25s ease;
         }
 
-        .mobile-nav-link.active,
+        .mobile-nav-link.active {
+            color: #67e8f9;
+            transform: translateY(-1px);
+        }
+
         .mobile-nav-link:hover {
-            background: var(--cyan-light);
-            color: #078eae;
+            color: #67e8f9;
         }
 
         .mobile-nav-icon {
-            font-size: 17px;
+            font-size: 18px;
             line-height: 1;
+            transition: transform .3s ease;
+        }
+
+        .mobile-nav-link.active .mobile-nav-icon {
+            transform: scale(1.08);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .mobile-bottom-nav::before,
+            .mobile-nav-link,
+            .mobile-nav-icon,
+            .pull-refresh-indicator {
+                transition: none !important;
+            }
+
+            .pull-refresh-indicator.refreshing .pull-refresh-spinner {
+                animation-duration: 1.5s;
+            }
         }
 
         /* SMALL PHONE */
@@ -554,12 +635,18 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="/css/dashboard-command.css">
 </head>
 
-<body>
+<body class="win-dashboard">
+
+    <div class="pull-refresh-indicator" id="pullRefreshIndicator" role="status" aria-live="polite">
+        <span class="pull-refresh-spinner" aria-hidden="true"></span>
+        <span id="pullRefreshText">Pull to refresh</span>
+    </div>
 
     <header class="topbar">
-        <div class="brand">WIN Business Suite</div>
+        <div class="brand">Sales</div>
 
         <div class="topbar-actions">
             <button
@@ -652,27 +739,19 @@
 
         <!-- WIN AI V2 PLACEHOLDER -->
 
-        <div class="win-ai-placeholder"
-             aria-label="WIN AI coming in version 2">
-
-            <div class="win-ai-icon">✦</div>
-
-            <div>
-                <strong>WIN AI</strong>
-                <small>Coming in V2</small>
-            </div>
-
+        <div class="win-ai-placeholder" role="img" aria-label="WIN AI reserved for Version 2">
+            <span class="win-ai-icon" aria-hidden="true">✦</span>
         </div>
 
         <footer class="footer">
-            WIN Business Suite · Manage Everything. Grow Smarter.
+            WIN Business Suite 2026 — Manage Everything. Grow Smarter.
         </footer>
 
     </main>
 
     <!-- MAIN NAVIGATION -->
 
-    <nav class="mobile-bottom-nav" aria-label="Main navigation">
+    <nav class="mobile-bottom-nav" aria-label="Main navigation" style="--active-index: 1;">
 
         <a href="/dashboard.html" class="mobile-nav-link">
             <span class="mobile-nav-icon">⌂</span>
@@ -682,22 +761,22 @@
         <a href="/sales.html"
            class="mobile-nav-link active"
            aria-current="page">
-            <span class="mobile-nav-icon">▣</span>
-            <span>Sales & POS</span>
+            <span class="mobile-nav-icon">◤</span>
+            <span>Sales</span>
         </a>
 
         <a href="/inventory.html" class="mobile-nav-link">
-            <span class="mobile-nav-icon">▤</span>
+            <span class="mobile-nav-icon">▦</span>
             <span>Inventory</span>
         </a>
 
         <a href="/debtors.html" class="mobile-nav-link">
-            <span class="mobile-nav-icon">♧</span>
+            <span class="mobile-nav-icon">📒</span>
             <span>Debtors</span>
         </a>
 
         <a href="/finance.html" class="mobile-nav-link">
-            <span class="mobile-nav-icon">▥</span>
+            <span class="mobile-nav-icon">◥</span>
             <span>Finance</span>
         </a>
 
@@ -858,10 +937,12 @@
             }
         }
 
-        async function loadRecentSales() {
-            recentSalesList.innerHTML = `
-                <div class="recent-message">Loading recent sales...</div>
-            `;
+        async function loadRecentSales(showLoading = true) {
+            if (showLoading) {
+                recentSalesList.innerHTML = `
+                    <div class="recent-message">Loading recent sales...</div>
+                `;
+            }
 
             try {
                 const result = await apiGet(
@@ -981,6 +1062,87 @@
             logout
         );
 
+        let refreshInProgress = false;
+
+        async function refreshSalesDashboard() {
+            if (refreshInProgress) return;
+
+            refreshInProgress = true;
+            const indicator = document.getElementById("pullRefreshIndicator");
+            const refreshText = document.getElementById("pullRefreshText");
+
+            indicator.classList.add("visible", "refreshing");
+            refreshText.textContent = "Refreshing sales...";
+
+            try {
+                await loadBusinessCurrency();
+                await Promise.all([
+                    loadTodaySummary(),
+                    loadRecentSales(false)
+                ]);
+                refreshText.textContent = "Sales updated";
+            } finally {
+                window.setTimeout(() => {
+                    indicator.classList.remove("visible", "refreshing");
+                    refreshText.textContent = "Pull to refresh";
+                    refreshInProgress = false;
+                }, 650);
+            }
+        }
+
+        function enablePullToRefresh() {
+            let startY = 0;
+            let pullDistance = 0;
+            let tracking = false;
+            const threshold = 76;
+            const indicator = document.getElementById("pullRefreshIndicator");
+            const refreshText = document.getElementById("pullRefreshText");
+
+            window.addEventListener("touchstart", event => {
+                if (window.scrollY > 0 || refreshInProgress) return;
+                startY = event.touches[0].clientY;
+                pullDistance = 0;
+                tracking = true;
+            }, { passive: true });
+
+            window.addEventListener("touchmove", event => {
+                if (!tracking || refreshInProgress) return;
+
+                const currentY = event.touches[0].clientY;
+                pullDistance = Math.max(0, currentY - startY);
+
+                if (pullDistance <= 0 || window.scrollY > 0) return;
+
+                const progress = Math.min(pullDistance / threshold, 1);
+                indicator.style.opacity = String(Math.min(.25 + progress * .75, 1));
+                indicator.style.transform = `translate(-50%, ${Math.min(-150 + progress * 150, 0)}%)`;
+                refreshText.textContent = pullDistance >= threshold
+                    ? "Release to refresh"
+                    : "Pull to refresh";
+            }, { passive: true });
+
+            window.addEventListener("touchend", () => {
+                if (!tracking) return;
+                tracking = false;
+
+                indicator.style.opacity = "";
+                indicator.style.transform = "";
+
+                if (pullDistance >= threshold && window.scrollY <= 0) {
+                    refreshSalesDashboard();
+                }
+
+                pullDistance = 0;
+            }, { passive: true });
+
+            window.addEventListener("touchcancel", () => {
+                tracking = false;
+                pullDistance = 0;
+                indicator.style.opacity = "";
+                indicator.style.transform = "";
+            }, { passive: true });
+        }
+
         async function initializeSalesDashboard() {
             await loadBusinessCurrency();
 
@@ -990,6 +1152,7 @@
             ]);
         }
 
+        enablePullToRefresh();
         initializeSalesDashboard();
     </script>
 

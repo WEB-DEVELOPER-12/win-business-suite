@@ -1,4 +1,3 @@
-
 /* =====================================================
    WIN BUSINESS SUITE — COMPLETE SETTINGS STYLESHEET
    Design: Professional Navy + Cyan Blue
@@ -1573,6 +1572,73 @@
 
     .settings-workspace details p {
         font-size: 11px;
+    }
+
+}
+
+/* =====================================================
+   34. WIN PRO WHATSAPP UPGRADE ICON
+===================================================== */
+
+.settings-upgrade-icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 44px;
+    height: 44px;
+    margin-top: 16px;
+    padding: 0;
+
+    border: 1px solid rgba(34, 211, 238, 0.35);
+    border-radius: 12px;
+
+    background: rgba(34, 211, 238, 0.10);
+    color: #22d3ee;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.settings-upgrade-icon-button:hover {
+    background: rgba(34, 211, 238, 0.2);
+    border-color: rgba(34, 211, 238, 0.65);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 14px rgba(34, 211, 238, 0.12);
+}
+
+.settings-upgrade-icon-button:focus-visible {
+    outline: 2px solid #22d3ee;
+    outline-offset: 3px;
+}
+
+.settings-upgrade-icon-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.settings-upgrade-icon-button svg {
+    width: 22px;
+    height: 22px;
+}
+
+/* =====================================================
+   35. WIN PRO UPGRADE ICON — MOBILE
+===================================================== */
+
+@media (max-width: 600px) {
+
+    .settings-upgrade-icon-button {
+        width: 46px;
+        height: 46px;
+        margin-top: 15px;
     }
 
 }

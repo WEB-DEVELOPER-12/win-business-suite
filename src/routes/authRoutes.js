@@ -237,10 +237,11 @@ router.post("/register", async (req, res) => {
             });
         }
 
-        if (password.length < 12 || password.length > 128) {
+        // Password must contain 6 to 128 characters.
+        if (password.length < 6 || password.length > 128) {
             return res.status(400).json({
                 success: false,
-                message: "Password must contain 12 to 128 characters."
+                message: "Password must contain 6 to 128 characters."
             });
         }
 

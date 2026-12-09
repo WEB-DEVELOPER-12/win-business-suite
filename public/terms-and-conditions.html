@@ -1,297 +1,580 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#071a33">
-    <title>Terms and Conditions | WIN Business Suite</title>
-    <style>
-        :root {
-            --navy: #071a33;
-            --navy-light: #102b4d;
-            --cyan: #00b8e6;
-            --white: #ffffff;
-            --text: #26364a;
-            --muted: #64748b;
-            --background: #f3f7fb;
-            --border: #dce6f0;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071426">
+  <meta name="description" content="Terms and Conditions for WIN Business Suite.">
+  <title>Terms and Conditions | WIN Business Suite</title>
 
-        * { box-sizing: border-box; }
+  <style>
+    :root {
+      --background: #071426;
+      --surface: #0d2038;
+      --surface-light: #122944;
+      --primary: #12b8f5;
+      --text: #f4f8fc;
+      --muted: #a8b8ca;
+      --border: rgba(255,255,255,0.09);
+    }
 
-        body {
-            margin: 0;
-            background: var(--background);
-            color: var(--text);
-            font-family: Arial, Helvetica, sans-serif;
-            line-height: 1.7;
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-        .page-header {
-            background: var(--navy);
-            color: var(--white);
-            padding: 28px 20px 36px;
-            border-bottom: 4px solid var(--cyan);
-        }
+    body {
+      background: var(--background);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.75;
+    }
 
-        .header-content, .page-container {
-            max-width: 900px;
-            margin: 0 auto;
-        }
+    a {
+      color: var(--primary);
+      text-decoration: none;
+    }
 
-        .header-content h1 {
-            margin: 0 0 8px;
-            font-size: 30px;
-        }
+    a:hover {
+      text-decoration: underline;
+    }
 
-        .header-content p {
-            margin: 0;
-            color: #c7d8e9;
-        }
+    .topbar {
+      padding: 20px 7%;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
 
-        .page-container {
-            margin: 28px auto;
-            padding: 0 18px;
-        }
+    .brand {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
 
-        .legal-card {
-            background: var(--white);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 30px;
-            box-shadow: 0 5px 20px rgba(7, 26, 51, 0.05);
-        }
+    .brand span {
+      color: var(--primary);
+    }
 
-        .notice {
-            background: #eaf8fc;
-            border-left: 4px solid var(--cyan);
-            padding: 13px 16px;
-            border-radius: 6px;
-            margin-bottom: 25px;
-            color: var(--navy-light);
-            font-size: 14px;
-        }
+    .back-link {
+      color: var(--muted);
+      font-size: 14px;
+    }
 
-        h2 {
-            color: var(--navy);
-            font-size: 19px;
-            margin: 28px 0 8px;
-        }
+    .hero {
+      padding: 65px 20px 45px;
+      text-align: center;
+      background:
+        radial-gradient(ellipse at top, rgba(18,184,245,0.14), transparent 65%);
+    }
 
-        p { margin: 8px 0 14px; }
-        ul { padding-left: 23px; }
-        li { margin-bottom: 7px; }
+    .hero-label {
+      display: inline-block;
+      padding: 6px 14px;
+      margin-bottom: 17px;
+      border: 1px solid rgba(18,184,245,0.35);
+      border-radius: 30px;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
 
-        .updated {
-            color: var(--muted);
-            font-size: 13px;
-            margin-top: 25px;
-        }
+    .hero h1 {
+      font-size: clamp(30px, 5vw, 46px);
+      margin-bottom: 12px;
+    }
 
-        .page-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin: 22px 0 35px;
-        }
+    .hero p {
+      color: var(--muted);
+      font-size: 15px;
+    }
 
-        .page-actions a {
-            display: inline-block;
-            text-decoration: none;
-            font-weight: 700;
-            padding: 11px 18px;
-            border-radius: 8px;
-        }
+    .container {
+      width: min(900px, 90%);
+      margin: 0 auto 65px;
+    }
 
-        .back-settings {
-            background: var(--cyan);
-            color: var(--navy);
-        }
+    .notice {
+      padding: 17px 20px;
+      margin-bottom: 30px;
+      background: rgba(18,184,245,0.07);
+      border: 1px solid rgba(18,184,245,0.2);
+      border-radius: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
 
-        .back-dashboard {
-            background: var(--navy);
-            color: var(--white);
-        }
+    .notice strong {
+      color: var(--primary);
+    }
 
-        .page-actions a:hover { opacity: 0.88; }
+    .policy-card {
+      padding: 35px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+    }
 
-        .page-footer {
-            text-align: center;
-            color: var(--muted);
-            font-size: 13px;
-            padding: 10px 20px 25px;
-        }
+    section {
+      margin-bottom: 32px;
+    }
 
-        @media (max-width: 600px) {
-            .header-content h1 { font-size: 25px; }
-            .legal-card { padding: 21px 18px; }
-            .page-actions { flex-direction: column; }
-            .page-actions a {
-                text-align: center;
-                width: 100%;
-            }
-        }
-    </style>
+    section:last-child {
+      margin-bottom: 0;
+    }
+
+    h2 {
+      color: var(--text);
+      font-size: 19px;
+      margin-bottom: 12px;
+    }
+
+    h2 span {
+      color: var(--primary);
+      margin-right: 8px;
+    }
+
+    p {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    ul {
+      padding-left: 23px;
+      margin: 10px 0 15px;
+    }
+
+    li {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .contact-box {
+      padding: 22px;
+      margin-top: 15px;
+      background: var(--surface-light);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .contact-box p {
+      margin-bottom: 5px;
+    }
+
+    footer {
+      padding: 25px 15px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+
+    footer p {
+      font-size: 12px;
+      margin-bottom: 5px;
+    }
+
+    .footer-brand {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    @media (max-width: 600px) {
+      .topbar {
+        padding: 17px 5%;
+      }
+
+      .brand {
+        font-size: 17px;
+      }
+
+      .hero {
+        padding: 48px 18px 35px;
+      }
+
+      .container {
+        width: 92%;
+      }
+
+      .policy-card {
+        padding: 23px 18px;
+      }
+    }
+  </style>
 </head>
+
 <body>
 
-    <header class="page-header">
-        <div class="header-content">
-            <h1>Terms and Conditions</h1>
-            <p>WIN Business Suite — Manage Everything. Grow Smarter.</p>
+  <header class="topbar">
+    <div class="brand">WIN <span>BUSINESS SUITE</span></div>
+    <a class="back-link" href="/settings.html">← Back to Settings</a>
+  </header>
+
+  <div class="hero">
+    <div class="hero-label">Legal Information</div>
+    <h1>Terms and Conditions</h1>
+    <p>Please read these terms before using WIN Business Suite.</p>
+  </div>
+
+  <main class="container">
+
+    <div class="notice">
+      <strong>Important:</strong>
+      These Terms explain the general conditions for using WIN Business Suite.
+      By creating an account or using the service, you agree to follow the
+      applicable terms below.
+    </div>
+
+    <article class="policy-card">
+
+      <section>
+        <h2><span>01.</span> Introduction</h2>
+        <p>
+          Welcome to WIN Business Suite, a business management platform
+          operated by Bori Technologies Group.
+        </p>
+        <p>
+          WIN Business Suite is designed to help businesses manage important
+          operations through digital tools. Its tagline is
+          <strong>“Manage Everything. Grow Smarter.”</strong>
+        </p>
+        <p>
+          These Terms and Conditions govern your access to and use of
+          WIN Business Suite, including its website, application and available
+          features.
+        </p>
+      </section>
+
+      <section>
+        <h2><span>02.</span> Acceptance of Terms</h2>
+        <p>
+          By registering, accessing or using WIN Business Suite, you agree
+          to these Terms and Conditions and the accompanying
+          <a href="/privacy-policy.html">Privacy Policy</a>.
+        </p>
+        <p>
+          If you do not agree with these terms, you should stop using
+          the service.
+        </p>
+      </section>
+
+      <section>
+        <h2><span>03.</span> Account Registration</h2>
+        <p>
+          To use account-protected features, you may need to create an account
+          and provide accurate information.
+        </p>
+        <ul>
+          <li>Provide information that is accurate and up to date.</li>
+          <li>Keep your login credentials confidential.</li>
+          <li>Do not knowingly allow unauthorized people to use your account.</li>
+          <li>Notify the service operator if you become aware of suspected
+              unauthorized account access.</li>
+          <li>Use your account only for lawful purposes.</li>
+        </ul>
+        <p>
+          You are responsible for activity carried out through your account,
+          subject to applicable law.
+        </p>
+      </section>
+
+      <section>
+        <h2><span>04.</span> WIN Business Suite Features</h2>
+        <p>
+          Available Version 1 features are intended to support business
+          management and may include:
+        </p>
+        <ul>
+          <li>Overview and business dashboard.</li>
+          <li>Sales and Point of Sale (POS).</li>
+          <li>Inventory management.</li>
+          <li>Debtor Management.</li>
+          <li>Finance management.</li>
+        </ul>
+        <p>
+          Features may be improved, changed or updated as the platform
+          develops. Availability may depend on your account and subscription.
+        </p>
+        <p>
+          <strong>WIN AI is not an active Version 1 feature.</strong>
+          It is reserved for possible future development in Version 2.
+          No WIN AI functionality is promised under these Version 1 terms.
+        </p>
+      </section>
+
+      <section>
+        <h2><span>05.</span> Free Trial</h2>
+        <p>
+          Where a free trial is offered, the standard trial period is
+          seven (7) days.
+        </p>
+        <ul>
+          <li>The trial begins only after you explicitly select
+              <strong>Start Free Trial</strong>.</li>
+          <li>Simply registering or opening an account does not start the trial.</li>
+          <li>The trial period is measured from its activation time.</li>
+          <li>Trial availability may be limited or changed for future users,
+              subject to applicable law.</li>
+        </ul>
+        <p>
+          When the trial expires, access to certain features may be restricted.
+          Subscription status and available access will be displayed within
+          the application where supported.
+        </p>
+      </section>
+
+      <section>
+        <h2><span>06.</span> Subscriptions and Pricing</h2>
+        <p>
+          WIN Pro is offered at the following stated prices:
+        </p>
+        <ul>
+          <li><strong>Monthly:</strong> KSh 1,000.</li>
+          <li><strong>Yearly:</strong> KSh 10,000.</li>
+        </ul>
+        <p>
+          The yearly price is KSh 2,000 less than paying the monthly price
+          for twelve months.
+        </p>
+        <p>
+          Payment and subscription options may be updated. M-Pesa and card
+          payment availability must be confirmed in the application before
+          making a payment.
+        </p>
+        <p>
+          Where an upgrade is requested through WhatsApp or another support
+          channel, sending a request does not itself activate a subscription.
+          Activation takes effect only after the payment and subscription
+          have been confirmed by the service operator.
+        </p>
+        <p>
+          Any applicable price or payment changes should be communicated
+          before they take effect for a new purchase or renewal.
+        </p>
+      </section>
+
+      <section>
+        <h2><span>07.</span> Expired Subscriptions and Access</h2>
+        <p>
+          When a free trial or paid subscription expires, access to features
+          that require an active subscription may be restricted.
+        </p>
+        <p>
+          The application may allow access to historical business records
+          in a view-only mode. This means you may be able to view existing
+          information without creating or changing records.
+        </p>
+        <p>
+          The handling and retention of stored information remain subject
+          to the <a href="/privacy-policy.html">Privacy Policy</a> and
+          applicable legal requirements. Continued or indefinite storage
+          should not be assumed.
+        </p>
+      </section>
+
+      <section>
+        <h2><span>08.</span> Your Business Data</h2>
+        <p>
+          You remain responsible for the business information and records
+          you enter or manage through WIN Business Suite.
+        </p>
+        <ul>
+          <li>Ensure that information entered into the platform is accurate.</li>
+          <li>Check important sales, inventory, debtor and financial records.</li>
+          <li>Ensure you have the authority to enter and process information
+              relating to customers, suppliers, employees or other people.</li>
+          <li>Use personal information only in ways permitted by applicable law.</li>
+          <li>Maintain separate copies of important business information where
+              appropriate.</li>
+        </ul>
+        <p>
+          WIN Business Suite is a management tool. You are responsible for
+          reviewing records and confirming important business decisions.
+        </p>
+      </section>
+
+      <section>
+        <h2><span>09.</span> Accuracy and Business Decisions</h2>
+        <p>
+          Reports, totals, calculations and summaries depend on the information
+          entered into the application and the correct operation of its features.
+        </p>
+        <p>
+          You should review important figures and independently verify records
+          before relying on them for accounting, tax, financial or other
+          business decisions.
+        </p>
+        <p>
+          WIN Business Suite does not replace professional accounting, legal,
+          tax or financial advice.
+        </p>
+      </section>
+
+      <section>
+        <h2><span>10.</span> Acceptable Use</h2>
+        <p>
+          You agree not to use WIN Business Suite to:
+        </p>
+        <ul>
+          <li>Carry out unlawful, fraudulent or deceptive activities.</li>
+          <li>Access another person's account without authorization.</li>
+          <li>Interfere with the security or normal operation of the platform.</li>
+          <li>Upload malicious code or attempt to disrupt the service.</li>
+          <li>Misuse, copy or distribute protected platform content without
+              permission.</li>
+          <li>Attempt to reverse engineer or unlawfully exploit the service.</li>
+        </ul>
+        <p>
+          We may investigate suspected misuse and take appropriate action
+          where permitted by law.
+        </p>
+      </section>
+
+      <section>
+        <h2><span>11.</span> Intellectual Property</h2>
+        <p>
+          WIN Business Suite's name, branding, interface, original software,
+          designs and related materials are owned by or used with permission
+          by their respective rights holders.
+        </p>
+        <p>
+          These Terms do not transfer ownership of the platform or its
+          intellectual property to users.
+        </p>
+        <p>
+          You retain responsibility for the business information and content
+          you submit, subject to the rights and permissions necessary to
+          operate the service.
+        </p>
+      </section>
+
+      <section>
+        <h2><span>12.</span> Service Availability and Maintenance</h2>
+        <p>
+          We aim to maintain and improve WIN Business Suite. However, access
+          may occasionally be interrupted by maintenance, technical problems,
+          connectivity issues, security measures or circumstances beyond
+          our reasonable control.
+        </p>
+        <p>
+          We do not promise uninterrupted or error-free availability.
+          Where practical, important service changes or interruptions may
+          be communicated to users.
+        </p>
+      </section>
+
+      <section>
+        <h2><span>13.</span> Data Protection and Privacy</h2>
+        <p>
+          Information collected through WIN Business Suite is handled in
+          accordance with the
+          <a href="/privacy-policy.html">Privacy Policy</a> and applicable
+          data protection laws.
+        </p>
+        <p>
+          You are responsible for ensuring that you have a lawful basis and
+          appropriate authority to submit personal information about other
+          people through the platform.
+        </p>
+      </section>
+
+      <section>
+        <h2><span>14.</span> Suspension and Termination</h2>
+        <p>
+          Access to an account or particular features may be restricted,
+          suspended or terminated where reasonably necessary, including
+          in response to suspected misuse, security concerns, legal
+          requirements or violations of these Terms.
+        </p>
+        <p>
+          Where appropriate and legally permitted, users may be informed
+          of the reason for such action.
+        </p>
+        <p>
+          The handling of account information after suspension or termination
+          is governed by the Privacy Policy and applicable law.
+        </p>
+      </section>
+
+      <section>
+        <h2><span>15.</span> Limitation of Liability</h2>
+        <p>
+          To the extent permitted by applicable law, WIN Business Suite and
+          its operator are not responsible for losses arising from inaccurate
+          information entered by users, unauthorized sharing of account
+          credentials, interruptions outside reasonable control, or decisions
+          made without independently checking important business records.
+        </p>
+        <p>
+          Nothing in these Terms excludes or limits a right, remedy or
+          responsibility that cannot legally be excluded or limited under
+          applicable law.
+        </p>
+      </section>
+
+      <section>
+        <h2><span>16.</span> Changes to These Terms</h2>
+        <p>
+          These Terms may be updated as WIN Business Suite develops,
+          its features change or legal requirements are updated.
+        </p>
+        <p>
+          The latest version will be made available through the platform
+          or its official website. The updated date shown on this page
+          indicates the latest published revision.
+        </p>
+        <p>
+          Where required by law, significant changes will be communicated
+          and consent will be requested where necessary.
+        </p>
+      </section>
+
+      <section>
+        <h2><span>17.</span> Governing Law</h2>
+        <p>
+          These Terms are intended to be governed by the laws of Kenya,
+          subject to any mandatory legal protections and rights that apply
+          to users.
+        </p>
+        <p>
+          Any dispute should first be raised through the contact details
+          below so that the parties may attempt to resolve it appropriately.
+        </p>
+      </section>
+
+      <section>
+        <h2><span>18.</span> Contact Information</h2>
+        <p>
+          If you have questions about these Terms and Conditions,
+          contact WIN Business Suite through the details below.
+        </p>
+
+        <div class="contact-box">
+          <p><strong>WIN Business Suite</strong></p>
+          <p>Operated by Bori Technologies Group</p>
+          <p>Kenya</p>
+          <p>Email: <a href="mailto:winbusinesssuite@gmail.com">winbusinesssuite@gmail.com</a></p>
+          <p>Tagline: Manage Everything. Grow Smarter.</p>
         </div>
-    </header>
+      </section>
 
-    <main class="page-container">
-        <article class="legal-card">
+    </article>
+  </main>
 
-            <div class="notice">
-                Please read these Terms and Conditions before using WIN Business Suite.
-                This is a draft and should be reviewed before being treated as the
-                final legal terms of the service.
-            </div>
-
-            <p>
-                These Terms and Conditions govern access to and use of WIN Business
-                Suite. By creating an account or using the application, you agree to
-                follow these terms.
-            </p>
-
-            <h2>1. About WIN Business Suite</h2>
-            <p>
-                WIN Business Suite is a business management application designed to
-                help businesses organise activities such as sales, point of sale
-                operations, inventory, debtor records and financial information.
-            </p>
-
-            <h2>2. Account Registration</h2>
-            <p>
-                You are responsible for providing accurate information when creating
-                your account and keeping your account information up to date.
-            </p>
-            <ul>
-                <li>Keep your login details confidential.</li>
-                <li>Use your account only for lawful business purposes.</li>
-                <li>Notify WIN support if you believe your account has been accessed without permission.</li>
-                <li>You are responsible for activity carried out through your account.</li>
-            </ul>
-
-            <h2>3. Acceptable Use</h2>
-            <p>You agree not to:</p>
-            <ul>
-                <li>Use the application for unlawful or fraudulent activities.</li>
-                <li>Attempt to disrupt, damage or gain unauthorised access to the service.</li>
-                <li>Misuse another person's account or business information.</li>
-                <li>Interfere with the proper operation of WIN Business Suite.</li>
-            </ul>
-
-            <h2>4. Business Records and Information</h2>
-            <p>
-                You are responsible for the accuracy and completeness of information
-                entered into your account, including sales, inventory, debtor records,
-                expenses and other financial information.
-            </p>
-            <p>
-                You should regularly review your records and maintain appropriate
-                independent business records where necessary. WIN Business Suite
-                should not be treated as a replacement for professional accounting,
-                tax or legal advice.
-            </p>
-
-            <h2>5. Subscriptions and Payments</h2>
-            <p>
-                WIN Business Suite may provide subscription plans with different
-                prices and billing periods. The available plan, price, subscription
-                status and applicable period will be displayed in the application.
-            </p>
-            <p>
-                Subscription prices and features may be updated. Any applicable
-                changes should be communicated through the service or an appropriate
-                official communication channel.
-            </p>
-            <p>
-                Payment methods shown as Coming Soon are not available until
-                officially enabled. Subscription upgrade assistance may be requested
-                through the official WIN WhatsApp support channel.
-            </p>
-
-            <h2>6. Free Trials and Subscription Access</h2>
-            <p>
-                Where a free trial is offered, its duration and applicable conditions
-                will be displayed when the trial is started. Access to subscription
-                features may change when a trial or paid subscription period ends.
-            </p>
-
-            <h2>7. Service Availability</h2>
-            <p>
-                We aim to keep WIN Business Suite available and working properly.
-                However, uninterrupted access cannot be guaranteed. Maintenance,
-                technical problems, connectivity issues or circumstances outside
-                our control may temporarily affect availability.
-            </p>
-
-            <h2>8. Data and Backups</h2>
-            <p>
-                You are responsible for reviewing your business information and
-                using available data export and backup features where appropriate.
-                You should not rely on a single copy of important business records.
-            </p>
-
-            <h2>9. Intellectual Property</h2>
-            <p>
-                The WIN Business Suite name, branding, application design and
-                software are protected by applicable intellectual property laws.
-                You may not copy, modify, distribute or commercially exploit
-                protected parts of the service without permission.
-            </p>
-
-            <h2>10. Support</h2>
-<p>
-    Official support and assistance requests are handled through WhatsApp:
-    <a href="https://wa.me/254788819909" target="_blank" rel="noopener noreferrer" aria-label="Contact WIN on WhatsApp" title="Contact WIN on WhatsApp" style="display:inline-flex;vertical-align:middle;color:#25D366;">
-        <svg width="25" height="25" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M20.52 3.48A11.8 11.8 0 0 0 12.13 0C5.56 0 .22 5.34.22 11.91c0 2.1.55 4.15 1.59 5.96L.12 24l6.28-1.65a11.9 11.9 0 0 0 5.72 1.46h.01c6.57 0 11.91-5.34 11.91-11.91a11.8 11.8 0 0 0-3.52-8.42ZM12.13 21.8a9.9 9.9 0 0 1-5.05-1.39l-.36-.21-3.73.98.99-3.64-.24-.37a9.86 9.86 0 0 1-1.52-5.26c0-5.46 4.45-9.91 9.92-9.91a9.84 9.84 0 0 1 7.01 2.91 9.84 9.84 0 0 1 2.9 7.01c0 5.47-4.45 9.92-9.92 9.92Zm5.44-7.43c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.47-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.14-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.2 5.08 4.49.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.13-.27-.2-.57-.35Z"/>
-        </svg>
-    </a>
-</p>
-
-            <h2>11. Suspension or Termination</h2>
-            <p>
-                Access may be restricted or suspended where necessary to protect
-                the service, investigate suspected misuse, address security concerns
-                or respond to violations of these terms, subject to applicable law.
-            </p>
-
-            <h2>12. Changes to These Terms</h2>
-            <p>
-                These Terms and Conditions may be updated as WIN Business Suite
-                develops. The latest version will be made available through the
-                application.
-            </p>
-
-            <h2>13. Contact</h2>
-<p>
-    For questions or assistance about these terms, contact WIN through WhatsApp:
-    <a href="https://wa.me/254788819909" target="_blank" rel="noopener noreferrer" aria-label="Contact WIN on WhatsApp" title="Contact WIN on WhatsApp" style="display:inline-flex;vertical-align:middle;color:#25D366;">
-        <svg width="25" height="25" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M20.52 3.48A11.8 11.8 0 0 0 12.13 0C5.56 0 .22 5.34.22 11.91c0 2.1.55 4.15 1.59 5.96L.12 24l6.28-1.65a11.9 11.9 0 0 0 5.72 1.46h.01c6.57 0 11.91-5.34 11.91-11.91a11.8 11.8 0 0 0-3.52-8.42ZM12.13 21.8a9.9 9.9 0 0 1-5.05-1.39l-.36-.21-3.73.98.99-3.64-.24-.37a9.86 9.86 0 0 1-1.52-5.26c0-5.46 4.45-9.91 9.92-9.91a9.84 9.84 0 0 1 7.01 2.91 9.84 9.84 0 0 1 2.9 7.01c0 5.47-4.45 9.92-9.92 9.92Zm5.44-7.43c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.47-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.14-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.2 5.08 4.49.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.13-.27-.2-.57-.35Z"/>
-        </svg>
-    </a>
-</p>
-
-            <p class="updated">WIN Business Suite · Version 1.0.0</p>
-        </article>
-
-        <nav class="page-actions" aria-label="Page navigation">
-            <a class="back-settings" href="/settings.html">Back to Settings</a>
-            <a class="back-dashboard" href="/dashboard.html">Back to Dashboard</a>
-        </nav>
-    </main>
-
-    <footer class="page-footer">
-        © WIN Business Suite. All rights reserved.
-    </footer>
+  <footer>
+    <p class="footer-brand">WIN Business Suite</p>
+    <p>Manage Everything. Grow Smarter.</p>
+    <p>Version 1.0.0 · Last updated: 9 December 2026</p>
+    <p>
+      <a href="/privacy-policy.html">Privacy Policy</a>
+    </p>
+    <p>© 2026 Bori Technologies Group. All rights reserved.</p>
+  </footer>
 
 </body>
 </html>
-

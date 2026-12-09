@@ -1,4 +1,3 @@
-
 document.addEventListener("DOMContentLoaded", () => {
     const API_BASE = "/api";
 
@@ -21,7 +20,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const totalPayments = document.getElementById("totalPayments");
     const totalCustomerCredit = document.getElementById("totalCustomerCredit");
 
-    // REPORT ELEMENTS - PRESERVED FOR V2
+    // EXISTING REPORT ELEMENTS - RESERVED FOR V2
     const reportPeriod = document.getElementById("reportPeriod");
     const reportDateGroup = document.getElementById("reportDateGroup");
     const reportDate = document.getElementById("reportDate");
@@ -591,7 +590,8 @@ document.addEventListener("DOMContentLoaded", () => {
             `/debtor-profile.html?id=${encodeURIComponent(debtorId)}`;
     }
 
-    // REPORTS - EXISTING FUNCTIONS PRESERVED FOR V2
+    // EXISTING REPORT CODE - RESERVED FOR V2
+    // No new report feature is added to the V1 dashboard.
     function getLocalDateParts() {
         const now = new Date();
 
@@ -875,6 +875,7 @@ document.addEventListener("DOMContentLoaded", () => {
         logoutButton.addEventListener("click", logout);
     }
 
+    // Existing report listeners remain available for V2.
     if (reportPeriod) {
         reportPeriod.addEventListener("change", updateReportFilterVisibility);
     }
@@ -882,6 +883,101 @@ document.addEventListener("DOMContentLoaded", () => {
     if (loadDebtorReportButton) {
         loadDebtorReportButton.addEventListener("click", loadDebtorReport);
     }
+
+    // PULL-TO-REFRESH
+    let refreshStartY = 0;
+    let refreshDistance = 0;
+    let isRefreshing = false;
+    let refreshIndicator = document.getElementById("pullRefreshIndicator");
+
+    if (!refreshIndicator) {
+        refreshIndicator = document.createElement("div");
+        refreshIndicator.id = "pullRefreshIndicator";
+        refreshIndicator.textContent = "↓ Pull to refresh";
+
+        Object.assign(refreshIndicator.style, {
+            position: "fixed",
+            zIndex: "100",
+            top: "8px",
+            left: "50%",
+            transform: "translate(-50%, -60px)",
+            padding: "9px 16px",
+            border: "1px solid rgba(25,197,237,.45)",
+            borderRadius: "24px",
+            background: "#10243e",
+            color: "#ffffff",
+            fontSize: "12px",
+            fontWeight: "700",
+            boxShadow: "0 4px 14px rgba(0,0,0,.2)",
+            transition: "transform .2s ease"
+        });
+
+        document.body.appendChild(refreshIndicator);
+    }
+
+    function updateRefreshIndicator(message, visible) {
+        refreshIndicator.textContent = message;
+        refreshIndicator.style.transform = visible
+            ? "translate(-50%, 0)"
+            : "translate(-50%, -60px)";
+    }
+
+    async function refreshDebtorDashboard() {
+        if (isRefreshing) return;
+
+        isRefreshing = true;
+        updateRefreshIndicator("Refreshing debtor accounts...", true);
+
+        try {
+            await loadDebtors();
+            updateRefreshIndicator("Debtor accounts updated", true);
+        } finally {
+            window.setTimeout(() => {
+                updateRefreshIndicator("↓ Pull to refresh", false);
+                isRefreshing = false;
+            }, 850);
+        }
+    }
+
+    document.addEventListener("touchstart", event => {
+        if (window.scrollY > 0 || isRefreshing) return;
+
+        refreshStartY = event.touches[0].clientY;
+        refreshDistance = 0;
+    }, { passive: true });
+
+    document.addEventListener("touchmove", event => {
+        if (!refreshStartY || window.scrollY > 0 || isRefreshing) return;
+
+        refreshDistance = Math.max(
+            0,
+            event.touches[0].clientY - refreshStartY
+        );
+
+        if (refreshDistance > 0) {
+            const visible = Math.min(refreshDistance, 85);
+
+            refreshIndicator.style.transform =
+                `translate(-50%, ${Math.max(-60, visible - 60)}px)`;
+
+            if (refreshDistance >= 75) {
+                refreshIndicator.textContent = "Release to refresh";
+            } else {
+                refreshIndicator.textContent = "↓ Pull to refresh";
+            }
+        }
+    }, { passive: true });
+
+    document.addEventListener("touchend", () => {
+        if (refreshDistance >= 75 && window.scrollY === 0) {
+            refreshDebtorDashboard();
+        } else if (!isRefreshing) {
+            updateRefreshIndicator("↓ Pull to refresh", false);
+        }
+
+        refreshStartY = 0;
+        refreshDistance = 0;
+    }, { passive: true });
 
     // PAGE INITIALISATION
     async function initialisePage() {

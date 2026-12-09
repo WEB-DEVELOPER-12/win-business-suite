@@ -1,12 +1,29 @@
+
 /* =========================================
    WIN BUSINESS SUITE — UNIFIED COMMAND CENTRE
    Desktop, tablet and mobile navigation
-   ========================================= */
+   Official WIN colour system
+========================================= */
+
+/* OFFICIAL COLOUR VARIABLES */
+
+:root {
+    --win-bg: #0b1220;
+    --win-surface: #121f32;
+    --win-surface-hover: #15243a;
+    --win-border: #273951;
+    --win-cyan: #06b6d4;
+    --win-cyan-bright: #22d3ee;
+    --win-cyan-light: #17324a;
+    --win-text: #e8eef8;
+    --win-text-muted: #8497af;
+    --win-white: #ffffff;
+}
 
 body.win-dashboard {
     margin: 0;
-    background: #0b1220;
-    color: #e8eef8;
+    background: var(--win-bg);
+    color: var(--win-text);
     font-family: Arial, Helvetica, sans-serif;
 }
 
@@ -31,7 +48,7 @@ body.win-dashboard {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    color: #fff;
+    color: var(--win-white);
     text-decoration: none;
     flex-shrink: 0;
 }
@@ -41,8 +58,8 @@ body.win-dashboard {
     height: 39px;
     display: grid;
     place-items: center;
-    background: linear-gradient(135deg, #06b6d4, #2563eb);
-    color: white;
+    background: linear-gradient(135deg, var(--win-cyan), #2563eb);
+    color: var(--win-white);
     font-size: 22px;
     font-weight: 900;
     border-radius: 11px;
@@ -116,7 +133,7 @@ body.win-dashboard {
     padding: 8px 11px;
     border: 1px solid #34445b;
     border-radius: 8px;
-    background: #121f32;
+    background: var(--win-surface);
     color: #cbd8e8;
     font-size: 11px;
     font-weight: 700;
@@ -193,8 +210,9 @@ body.win-dashboard {
     border: 1px solid #34445b;
     border-radius: 10px;
     color: #cbd8e8;
-    background: #121f32;
+    background: var(--win-surface);
     text-decoration: none;
+    transition: 0.2s ease;
 }
 
 .notification-bell:hover {
@@ -213,7 +231,7 @@ body.win-dashboard {
     padding: 0 4px;
     border-radius: 20px;
     background: #ef4444;
-    color: #fff;
+    color: var(--win-white);
     font-size: 10px;
     font-weight: 800;
 }
@@ -235,14 +253,14 @@ body.win-dashboard {
 }
 
 .eyebrow {
-    color: #22d3ee;
+    color: var(--win-cyan-bright);
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 1.6px;
 }
 
 .command-welcome h1 {
-    color: #fff;
+    color: var(--win-white);
     font-size: clamp(25px, 3vw, 36px);
     margin: 12px 0;
 }
@@ -301,7 +319,7 @@ body.win-dashboard {
 }
 
 .section-heading > div > p:last-child:not(.eyebrow) {
-    color: #8497af;
+    color: var(--win-text-muted);
     font-size: 12px;
 }
 
@@ -327,8 +345,8 @@ body.win-dashboard {
     gap: 12px;
     min-height: 67px;
     padding: 14px;
-    background: #121f32;
-    border: 1px solid #273951;
+    background: var(--win-surface);
+    border: 1px solid var(--win-border);
     border-radius: 12px;
     color: #dce8f5;
     text-decoration: none;
@@ -336,7 +354,8 @@ body.win-dashboard {
 }
 
 .quick-action:hover {
-    border-color: #06b6d4;
+    border-color: var(--win-cyan);
+    background: var(--win-surface-hover);
     transform: translateY(-2px);
 }
 
@@ -366,8 +385,8 @@ body.win-dashboard {
 
 .overview-card {
     min-width: 0;
-    background: #121f32;
-    border: 1px solid #273951;
+    background: var(--win-surface);
+    border: 1px solid var(--win-border);
     border-radius: 13px;
     padding: 20px;
 }
@@ -392,7 +411,7 @@ body.win-dashboard {
 }
 
 .overview-card-top small {
-    color: #8497af;
+    color: var(--win-text-muted);
     font-size: 9px;
     letter-spacing: 1px;
 }
@@ -405,7 +424,7 @@ body.win-dashboard {
 }
 
 .overview-card p {
-    color: #8497af;
+    color: var(--win-text-muted);
     font-size: 11px;
     margin: 0;
 }
@@ -416,9 +435,7 @@ body.win-dashboard {
     margin-top: 12px;
 }
 
-/* =========================================
-   DASHBOARD LOW STOCK PRODUCTS
-========================================= */
+/* LOW STOCK PRODUCTS */
 
 .low-stock-section {
     width: 100%;
@@ -448,7 +465,7 @@ body.win-dashboard {
 
 .low-stock-view-link:hover {
     background: #164e63;
-    border-color: #22d3ee;
+    border-color: var(--win-cyan-bright);
 }
 
 .low-stock-list {
@@ -465,8 +482,8 @@ body.win-dashboard {
     gap: 15px;
     min-width: 0;
     padding: 15px 18px;
-    background: #121f32;
-    border: 1px solid #273951;
+    background: var(--win-surface);
+    border: 1px solid var(--win-border);
     border-left: 3px solid #f59e0b;
     border-radius: 11px;
     transition: border-color 0.2s ease, background 0.2s ease;
@@ -475,7 +492,7 @@ body.win-dashboard {
 .low-stock-item:hover {
     border-color: #3b526e;
     border-left-color: #fbbf24;
-    background: #15243a;
+    background: var(--win-surface-hover);
 }
 
 .low-stock-item-details {
@@ -493,7 +510,7 @@ body.win-dashboard {
 }
 
 .low-stock-minimum {
-    color: #8497af;
+    color: var(--win-text-muted);
     font-size: 10px;
     line-height: 1.5;
 }
@@ -529,47 +546,56 @@ body.win-dashboard {
     background: rgba(127, 29, 29, 0.12);
 }
 
-/* WIN AI — V2 PLACEHOLDER */
+/* WIN AI — V2 ICON ONLY */
 
 .win-ai-placeholder {
-    width: fit-content;
-    min-width: 190px;
-    display: flex;
-    align-items: center;
-    gap: 13px;
-    margin: 20px 0 30px auto;
-    padding: 13px 18px;
-    border: 1px solid #17617a;
-    border-radius: 13px;
-    background: linear-gradient(120deg, #10283e, #123c50);
-    color: #fff;
-}
+    position: fixed;
+    right: 16px;
+    bottom: 88px;
+    z-index: 25;
 
-.win-ai-placeholder-icon {
-    width: 39px;
-    height: 39px;
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+
     display: grid;
     place-items: center;
-    border-radius: 11px;
-    background: #164e63;
-    color: #67e8f9;
-    font-size: 23px;
+
+    margin: 0;
+    padding: 0;
+
+    border: 1px solid #17617a;
+    border-radius: 50%;
+
+    background: var(--win-surface);
+    color: var(--win-cyan-bright);
+
+    cursor: default;
+    pointer-events: none;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
 }
 
 .win-ai-placeholder strong,
-.win-ai-placeholder small {
-    display: block;
+.win-ai-placeholder small,
+.win-ai-placeholder .win-ai-text,
+.win-ai-placeholder .coming-soon {
+    display: none !important;
 }
 
-.win-ai-placeholder strong {
-    font-size: 13px;
-    letter-spacing: 1px;
+.win-ai-placeholder > div:not(.win-ai-icon):not(.win-ai-placeholder-icon) {
+    display: none !important;
 }
 
-.win-ai-placeholder small {
-    margin-top: 4px;
-    color: #67e8f9;
-    font-size: 10px;
+.win-ai-placeholder-icon,
+.win-ai-icon {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--win-cyan-bright);
+    font-size: 21px;
 }
 
 /* SUBSCRIPTION */
@@ -590,7 +616,7 @@ body.win-dashboard {
 }
 
 .win-dashboard .subscription-header h2 {
-    color: #fff;
+    color: var(--win-white);
     margin: 8px 0;
 }
 
@@ -634,7 +660,7 @@ body.win-dashboard {
 }
 
 .win-dashboard .subscription-pricing {
-    color: #fff;
+    color: var(--win-white);
     font-size: 15px;
     font-weight: 700;
 }
@@ -663,57 +689,92 @@ body.win-dashboard {
     font-size: 10px;
 }
 
-/* FIVE-MODULE NAVIGATION */
+/* =========================================
+   UNIFIED FIVE-MODULE NAVIGATION
+========================================= */
 
-.mobile-bottom-nav {
+.mobile-bottom-nav,
+.win-dashboard .bottom-nav {
     position: fixed;
     z-index: 1000;
     left: 0;
     right: 0;
     bottom: 0;
+
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     align-items: stretch;
+
     gap: 4px;
     min-height: 72px;
+
     padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
-    background: #101b2d;
-    border-top: 1px solid #263b55;
+
+    background: var(--win-bg);
+    border-top: 1px solid var(--win-border);
     box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.22);
 }
 
-.mobile-nav-link {
+.mobile-nav-link,
+.mobile-bottom-nav a,
+.win-dashboard .bottom-nav a {
     min-width: 0;
+
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
+
     gap: 5px;
     padding: 5px 3px;
+
+    border: 0;
     border-radius: 10px;
-    color: #9aacc2;
+
+    background: transparent;
+    color: var(--win-text-muted);
+
     text-decoration: none;
+    font-family: inherit;
     font-size: 11px;
     font-weight: 600;
     text-align: center;
     line-height: 1.2;
-    transition: background 0.2s ease, color 0.2s ease;
+
+    transition:
+        background 0.25s ease,
+        color 0.25s ease,
+        transform 0.25s ease;
 }
 
-.mobile-nav-icon {
+.mobile-nav-icon,
+.mobile-bottom-nav a > span:first-child,
+.win-dashboard .bottom-nav a > span:first-child {
     display: block;
+    color: inherit;
     font-size: 21px;
     line-height: 1;
 }
 
 .mobile-nav-link:hover,
-.mobile-nav-link.active {
-    color: #38d7ed;
-    background: #17324a;
+.mobile-nav-link.active,
+.mobile-bottom-nav a:hover,
+.mobile-bottom-nav a.active,
+.win-dashboard .bottom-nav a:hover,
+.win-dashboard .bottom-nav a.active {
+    color: var(--win-cyan-bright);
+    background: var(--win-cyan-light);
 }
 
-.mobile-nav-link:focus-visible {
-    outline: 2px solid #22d3ee;
+.mobile-nav-link.active {
+    font-weight: 700;
+    transform: translateY(-2px);
+}
+
+.mobile-nav-link:focus-visible,
+.mobile-bottom-nav a:focus-visible,
+.win-dashboard .bottom-nav a:focus-visible {
+    outline: 2px solid var(--win-cyan-bright);
     outline-offset: -2px;
 }
 
@@ -821,9 +882,14 @@ body.win-dashboard {
 }
 
 .win-dashboard.light-mode .win-ai-placeholder {
-    background: linear-gradient(120deg, #fff, #e8f8fc);
+    background: #fff;
     border-color: #b8e7f0;
-    color: #172b42;
+    color: #087e9a;
+}
+
+.win-dashboard.light-mode .win-ai-icon,
+.win-dashboard.light-mode .win-ai-placeholder-icon {
+    color: #087e9a;
 }
 
 .win-dashboard.light-mode .dashboard-footer {
@@ -831,18 +897,27 @@ body.win-dashboard {
     color: #64748b;
 }
 
-.win-dashboard.light-mode .mobile-bottom-nav {
+/* LIGHT MODE NAVIGATION */
+
+.win-dashboard.light-mode .mobile-bottom-nav,
+.win-dashboard.light-mode .bottom-nav {
     background: #fff;
     border-top-color: #dce5ef;
     box-shadow: 0 -5px 20px rgba(15, 23, 42, 0.09);
 }
 
-.win-dashboard.light-mode .mobile-nav-link {
+.win-dashboard.light-mode .mobile-nav-link,
+.win-dashboard.light-mode .mobile-bottom-nav a,
+.win-dashboard.light-mode .bottom-nav a {
     color: #64748b;
 }
 
 .win-dashboard.light-mode .mobile-nav-link:hover,
-.win-dashboard.light-mode .mobile-nav-link.active {
+.win-dashboard.light-mode .mobile-nav-link.active,
+.win-dashboard.light-mode .mobile-bottom-nav a:hover,
+.win-dashboard.light-mode .mobile-bottom-nav a.active,
+.win-dashboard.light-mode .bottom-nav a:hover,
+.win-dashboard.light-mode .bottom-nav a.active {
     color: #087e9a;
     background: #e0f7fb;
 }
@@ -1075,9 +1150,32 @@ body.win-dashboard {
         padding-bottom: 15px;
     }
 
+    /* WIN AI — SAME POSITION ON ALL SCREEN SIZES */
+
     .win-ai-placeholder {
-        margin-top: 10px;
-        margin-bottom: 25px;
+        right: 16px;
+        bottom: 88px;
+    }
+
+    .mobile-bottom-nav,
+    .win-dashboard .bottom-nav {
+        min-height: 66px;
+        padding-left: 5px;
+        padding-right: 5px;
+        gap: 2px;
+    }
+
+    .mobile-nav-link,
+    .mobile-bottom-nav a,
+    .win-dashboard .bottom-nav a {
+        font-size: 9px;
+        padding: 4px 1px;
+    }
+
+    .mobile-nav-icon,
+    .mobile-bottom-nav a > span:first-child,
+    .win-dashboard .bottom-nav a > span:first-child {
+        font-size: 19px;
     }
 }
 
@@ -1182,22 +1280,6 @@ body.win-dashboard {
     .section-heading {
         flex-wrap: wrap;
     }
-
-    .mobile-bottom-nav {
-        min-height: 66px;
-        padding-left: 5px;
-        padding-right: 5px;
-        gap: 2px;
-    }
-
-    .mobile-nav-link {
-        font-size: 9px;
-        padding: 4px 1px;
-    }
-
-    .mobile-nav-icon {
-        font-size: 19px;
-    }
 }
 
 /* VERY SMALL PHONES */
@@ -1235,11 +1317,15 @@ body.win-dashboard {
         grid-template-columns: 1fr;
     }
 
-    .mobile-nav-link {
+    .mobile-nav-link,
+    .mobile-bottom-nav a,
+    .win-dashboard .bottom-nav a {
         font-size: 8px;
     }
 
-    .mobile-nav-icon {
+    .mobile-nav-icon,
+    .mobile-bottom-nav a > span:first-child,
+    .win-dashboard .bottom-nav a > span:first-child {
         font-size: 17px;
     }
 }
