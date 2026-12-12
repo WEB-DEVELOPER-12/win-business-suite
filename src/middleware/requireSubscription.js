@@ -3,8 +3,26 @@
 const pool = require("../config/postgresDatabase");
 const requireAuth = require("./requireAuth");
 
+const VIEW_ONLY_MESSAGE =
+    "You're in view-only mode. Upgrade to start recording new entries.";
+
+function handleExpiredSubscription(req, res, next) {
+    const readOnlyMethods = ["GET", "HEAD", "OPTIONS"];
+
+    if (readOnlyMethods.includes(req.method.toUpperCase())) {
+        req.subscriptionViewOnly = true;
+        return next();
+    }
+
+    return res.status(403).json({
+        success: false,
+        code: "SUBSCRIPTION_EXPIRED",
+        view_only: true,
+        message: VIEW_ONLY_MESSAGE
+    });
+}
+
 function requireSubscription(req, res, next) {
-    // Verify the session and email status before checking subscription access.
     return requireAuth(req, res, async () => {
         const businessId = req.session?.user?.business_id;
 
@@ -20,7 +38,15 @@ function requireSubscription(req, res, next) {
                 `SELECT
                     status,
                     trial_ends_at,
-                    current_period_end
+                    current_period_end,
+                    COALESCE(
+                        trial_ends_at > CURRENT_TIMESTAMP,
+                        FALSE
+                    ) AS trial_valid,
+                    COALESCE(
+                        current_period_end > CURRENT_TIMESTAMP,
+                        FALSE
+                    ) AS subscription_valid
                  FROM subscriptions
                  WHERE business_id = $1
                  LIMIT 1`,
@@ -37,55 +63,30 @@ function requireSubscription(req, res, next) {
                 });
             }
 
-            // Founder accounts receive lifetime access.
+            // Founder accounts retain lifetime access.
             if (subscription.status === "founder") {
                 return next();
             }
 
-            // Trial access is valid only until its recorded expiry.
-            if (
-                subscription.status === "trial" &&
-                subscription.trial_ends_at
-            ) {
-                const expiryResult = await pool.query(
-                    `SELECT
-                        $1::timestamptz > CURRENT_TIMESTAMP AS is_valid`,
-                    [subscription.trial_ends_at]
-                );
-
-                if (expiryResult.rows[0]?.is_valid === true) {
+            // Active trial.
+            if (subscription.status === "trial") {
+                if (subscription.trial_valid) {
                     return next();
                 }
 
-                return res.status(403).json({
-                    success: false,
-                    code: "SUBSCRIPTION_EXPIRED",
-                    message: "Your free trial has expired. Upgrade to continue."
-                });
+                return handleExpiredSubscription(req, res, next);
             }
 
-            // Paid access is valid only until its recorded period end.
-            if (
-                subscription.status === "active" &&
-                subscription.current_period_end
-            ) {
-                const expiryResult = await pool.query(
-                    `SELECT
-                        $1::timestamptz > CURRENT_TIMESTAMP AS is_valid`,
-                    [subscription.current_period_end]
-                );
-
-                if (expiryResult.rows[0]?.is_valid === true) {
+            // Active paid subscription.
+            if (subscription.status === "active") {
+                if (subscription.subscription_valid) {
                     return next();
                 }
 
-                return res.status(403).json({
-                    success: false,
-                    code: "SUBSCRIPTION_EXPIRED",
-                    message: "Your subscription has expired. Please upgrade to continue."
-                });
+                return handleExpiredSubscription(req, res, next);
             }
 
+            // Pending, cancelled or otherwise inactive subscriptions.
             return res.status(403).json({
                 success: false,
                 code: "SUBSCRIPTION_REQUIRED",

@@ -1,3 +1,4 @@
+
 require("dotenv").config();
 
 const express = require("express");
@@ -141,11 +142,18 @@ app.use("/api/auth", businessAccessGuards);
 app.use("/api/auth", authRoutes);
 app.use("/api/auth", passwordResetRoutes);
 
+// Customer notifications.
 app.use("/api/notifications", notificationRoutes);
 
 // Customer settings and account management.
+// Expired subscriptions can view data but cannot modify it.
+app.use("/api/settings", requireSubscription);
 app.use("/api/settings", settingsRoutes);
+
+app.use("/api/business-settings", requireSubscription);
 app.use("/api/business-settings", businessSettingsRoutes);
+
+app.use("/api/data-management", requireSubscription);
 app.use("/api/data-management", dataManagementRoutes);
 
 // Customer subscriptions.

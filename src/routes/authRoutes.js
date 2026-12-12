@@ -1,4 +1,3 @@
-
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const pool = require("../config/postgresDatabase");
@@ -197,6 +196,7 @@ function saveSession(req) {
 }
 
 // REGISTER
+// Every new business automatically receives a 7-day WIN Pro trial.
 router.post("/register", async (req, res) => {
     const {
         business_name,
@@ -287,6 +287,7 @@ router.post("/register", async (req, res) => {
 
             userId = Number(userResult.rows[0].id);
 
+            // Automatically start the 7-day trial at registration.
             await client.query(
                 `INSERT INTO subscriptions (
                     business_id,
@@ -295,7 +296,13 @@ router.post("/register", async (req, res) => {
                     trial_started_at,
                     trial_ends_at
                 )
-                VALUES ($1, 'WIN Pro', 'pending', NULL, NULL)`,
+                VALUES (
+                    $1,
+                    'WIN Pro',
+                    'trial',
+                    CURRENT_TIMESTAMP,
+                    CURRENT_TIMESTAMP + INTERVAL '7 days'
+                )`,
                 [businessId]
             );
 
@@ -344,8 +351,8 @@ router.post("/register", async (req, res) => {
                 business_id: businessId,
                 subscription: {
                     plan: "WIN Pro",
-                    status: "pending",
-                    trial_started: false,
+                    status: "trial",
+                    trial_started: true,
                     duration_days: 7
                 }
             });
@@ -362,8 +369,8 @@ router.post("/register", async (req, res) => {
                 business_id: businessId,
                 subscription: {
                     plan: "WIN Pro",
-                    status: "pending",
-                    trial_started: false,
+                    status: "trial",
+                    trial_started: true,
                     duration_days: 7
                 }
             });

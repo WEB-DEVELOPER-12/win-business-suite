@@ -60,28 +60,6 @@
             letter-spacing: -.3px;
         }
 
-        .topbar-actions {
-            display: flex;
-            align-items: center;
-        }
-
-        .logout-button {
-            min-height: 30px;
-            padding: 6px 11px;
-            border: 0;
-            border-radius: 7px;
-            background: var(--navy);
-            color: white;
-            font-size: 10px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .logout-button:disabled {
-            opacity: .6;
-            cursor: not-allowed;
-        }
-
         /* PAGE */
 
         .container {
@@ -446,7 +424,7 @@
             font-size: 9px;
         }
 
-        /* UNIFIED FIVE-MODULE NAVIGATION WITH SLIDING ACTIVE INDICATOR */
+        /* UNIFIED FIVE-MODULE NAVIGATION */
 
         .mobile-bottom-nav {
             --active-index: 1;
@@ -511,9 +489,23 @@
         }
 
         .mobile-nav-icon {
-            font-size: 18px;
+            width: 22px;
+            height: 22px;
+            display: grid;
+            place-items: center;
             line-height: 1;
             transition: transform .3s ease;
+        }
+
+        .mobile-nav-icon svg {
+            width: 22px;
+            height: 22px;
+            display: block;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
         }
 
         .mobile-nav-link.active .mobile-nav-icon {
@@ -616,8 +608,10 @@
                 font-size: 8px;
             }
 
-            .mobile-nav-icon {
-                font-size: 16px;
+            .mobile-nav-icon,
+            .mobile-nav-icon svg {
+                width: 20px;
+                height: 20px;
             }
         }
 
@@ -635,6 +629,7 @@
             }
         }
     </style>
+
     <link rel="stylesheet" href="/css/dashboard-command.css">
 </head>
 
@@ -645,18 +640,10 @@
         <span id="pullRefreshText">Pull to refresh</span>
     </div>
 
+    <!-- HEADER: DASHBOARD NAME ONLY -->
+
     <header class="topbar">
         <div class="brand">Sales</div>
-
-        <div class="topbar-actions">
-            <button
-                type="button"
-                class="logout-button"
-                id="logoutButton"
-            >
-                Log Out
-            </button>
-        </div>
     </header>
 
     <main class="container">
@@ -737,9 +724,14 @@
 
         </section>
 
-        <!-- WIN AI V2 PLACEHOLDER -->
+        <!-- WIN AI V2 PLACEHOLDER — DISABLED -->
 
-        <div class="win-ai-placeholder" role="img" aria-label="WIN AI reserved for Version 2">
+        <div
+            class="win-ai-placeholder"
+            role="img"
+            aria-label="WIN AI reserved for Version 2"
+            aria-disabled="true"
+        >
             <span class="win-ai-icon" aria-hidden="true">✦</span>
         </div>
 
@@ -753,30 +745,69 @@
 
     <nav class="mobile-bottom-nav" aria-label="Main navigation" style="--active-index: 1;">
 
+        <!-- Overview -->
         <a href="/dashboard.html" class="mobile-nav-link">
-            <span class="mobile-nav-icon">⌂</span>
+            <span class="mobile-nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                    <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                    <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                </svg>
+            </span>
             <span>Overview</span>
         </a>
 
-        <a href="/sales.html"
-           class="mobile-nav-link active"
-           aria-current="page">
-            <span class="mobile-nav-icon">◤</span>
+        <!-- Sales -->
+        <a
+            href="/sales.html"
+            class="mobile-nav-link active"
+            aria-current="page"
+        >
+            <span class="mobile-nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <path d="m3 7 9-4 9 4-9 5-9-5Z"/>
+                    <path d="M3 7v10l9 5 9-5V7"/>
+                    <path d="M12 12v10"/>
+                </svg>
+            </span>
             <span>Sales</span>
         </a>
 
+        <!-- Inventory -->
         <a href="/inventory.html" class="mobile-nav-link">
-            <span class="mobile-nav-icon">▦</span>
+            <span class="mobile-nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <path d="M3 21V4h18v17"/>
+                    <path d="M3 10h18M3 16h18"/>
+                    <path d="M8 4v6M16 4v6M8 10v6M16 10v6"/>
+                </svg>
+            </span>
             <span>Inventory</span>
         </a>
 
+        <!-- Debtors -->
         <a href="/debtors.html" class="mobile-nav-link">
-            <span class="mobile-nav-icon">📒</span>
+            <span class="mobile-nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="9" cy="8" r="3.5"/>
+                    <path d="M2.5 20c.5-3.4 2.7-5.2 6.5-5.2 2.2 0 3.9.7 5 2"/>
+                    <circle cx="18" cy="17" r="4"/>
+                    <path d="M18 14.8v2.5l1.5 1"/>
+                </svg>
+            </span>
             <span>Debtors</span>
         </a>
 
+        <!-- Finance -->
         <a href="/finance.html" class="mobile-nav-link">
-            <span class="mobile-nav-icon">◥</span>
+            <span class="mobile-nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <rect x="2.5" y="5" width="19" height="15" rx="2"/>
+                    <path d="M2.5 9h19"/>
+                    <path d="M16 14h3"/>
+                </svg>
+            </span>
             <span>Finance</span>
         </a>
 
@@ -1020,54 +1051,13 @@
             }
         }
 
-        async function logout() {
-            const button = document.getElementById("logoutButton");
-
-            if (button.disabled) return;
-
-            if (!window.confirm("Are you sure you want to log out?")) {
-                return;
-            }
-
-            button.disabled = true;
-            button.textContent = "Logging out...";
-
-            try {
-                const response = await fetch("/api/auth/logout", {
-                    method: "POST",
-                    credentials: "same-origin",
-                    headers: {
-                        "Accept": "application/json"
-                    }
-                });
-
-                if (!response.ok) {
-                    throw new Error("Unable to log out. Please try again.");
-                }
-
-                window.location.href = "/login.html";
-
-            } catch (error) {
-                console.error("Logout error:", error);
-
-                button.disabled = false;
-                button.textContent = "Log Out";
-
-                alert(error.message || "Logout failed.");
-            }
-        }
-
-        document.getElementById("logoutButton").addEventListener(
-            "click",
-            logout
-        );
-
         let refreshInProgress = false;
 
         async function refreshSalesDashboard() {
             if (refreshInProgress) return;
 
             refreshInProgress = true;
+
             const indicator = document.getElementById("pullRefreshIndicator");
             const refreshText = document.getElementById("pullRefreshText");
 
@@ -1076,11 +1066,14 @@
 
             try {
                 await loadBusinessCurrency();
+
                 await Promise.all([
                     loadTodaySummary(),
                     loadRecentSales(false)
                 ]);
+
                 refreshText.textContent = "Sales updated";
+
             } finally {
                 window.setTimeout(() => {
                     indicator.classList.remove("visible", "refreshing");
@@ -1094,15 +1087,18 @@
             let startY = 0;
             let pullDistance = 0;
             let tracking = false;
+
             const threshold = 76;
             const indicator = document.getElementById("pullRefreshIndicator");
             const refreshText = document.getElementById("pullRefreshText");
 
             window.addEventListener("touchstart", event => {
                 if (window.scrollY > 0 || refreshInProgress) return;
+
                 startY = event.touches[0].clientY;
                 pullDistance = 0;
                 tracking = true;
+
             }, { passive: true });
 
             window.addEventListener("touchmove", event => {
@@ -1114,15 +1110,23 @@
                 if (pullDistance <= 0 || window.scrollY > 0) return;
 
                 const progress = Math.min(pullDistance / threshold, 1);
-                indicator.style.opacity = String(Math.min(.25 + progress * .75, 1));
-                indicator.style.transform = `translate(-50%, ${Math.min(-150 + progress * 150, 0)}%)`;
+
+                indicator.style.opacity = String(
+                    Math.min(.25 + progress * .75, 1)
+                );
+
+                indicator.style.transform =
+                    `translate(-50%, ${Math.min(-150 + progress * 150, 0)}%)`;
+
                 refreshText.textContent = pullDistance >= threshold
                     ? "Release to refresh"
                     : "Pull to refresh";
+
             }, { passive: true });
 
             window.addEventListener("touchend", () => {
                 if (!tracking) return;
+
                 tracking = false;
 
                 indicator.style.opacity = "";
@@ -1133,6 +1137,7 @@
                 }
 
                 pullDistance = 0;
+
             }, { passive: true });
 
             window.addEventListener("touchcancel", () => {
@@ -1140,6 +1145,7 @@
                 pullDistance = 0;
                 indicator.style.opacity = "";
                 indicator.style.transform = "";
+
             }, { passive: true });
         }
 

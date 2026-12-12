@@ -1,5 +1,4 @@
-﻿
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -13,1134 +12,1269 @@
     <link rel="stylesheet" href="/css/notifications.css">
     <link rel="stylesheet" href="/css/notification-popup.css">
     <link rel="stylesheet" href="/css/settings.css">
+
+    <style>
+        /* SETTINGS MODAL */
+        #settingsWorkspace[hidden] {
+            display: none !important;
+        }
+
+        #settingsWorkspace {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(2, 10, 23, .82);
+            backdrop-filter: blur(9px);
+            -webkit-backdrop-filter: blur(9px);
+        }
+
+        #settingsWorkspace .settings-layout {
+            width: min(1120px, 100%);
+            height: min(90vh, 900px);
+            overflow: hidden;
+            border: 1px solid rgba(38, 172, 255, .25);
+            border-radius: 20px;
+            background: #071629;
+            box-shadow: 0 24px 90px rgba(0, 0, 0, .55);
+        }
+
+        #settingsWorkspace .settings-main {
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            padding: 28px;
+            background: #071629;
+            color: #edf6ff;
+        }
+
+        #settingsWorkspace .settings-topbar {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        #settingsWorkspace .settings-top-description,
+        #settingsWorkspace .settings-section-heading p,
+        #settingsWorkspace .settings-card p {
+            color: #a8bdd2;
+        }
+
+        #settingsWorkspace .settings-card {
+            margin-bottom: 20px;
+            padding: 22px;
+            border: 1px solid rgba(90, 160, 220, .17);
+            border-radius: 15px;
+            background: #0b2038;
+        }
+
+        #settingsWorkspace .settings-section {
+            display: block;
+            margin-bottom: 28px;
+        }
+
+        #settingsWorkspace .settings-section[hidden] {
+            display: none !important;
+        }
+
+        #settingsWorkspace .settings-field input,
+        #settingsWorkspace .settings-field select {
+            width: 100%;
+            color: #edf6ff;
+            background: #071629;
+            border: 1px solid rgba(110, 170, 220, .25);
+            border-radius: 9px;
+            padding: 12px;
+        }
+
+        #settingsWorkspace .settings-field label {
+            display: block;
+            margin-bottom: 7px;
+            color: #c9d9e9;
+        }
+
+        #settingsWorkspace .settings-primary-button,
+        #settingsWorkspace .settings-secondary-button {
+            border: 0;
+            border-radius: 9px;
+            padding: 11px 17px;
+            cursor: pointer;
+        }
+
+        #settingsWorkspace .settings-primary-button {
+            color: #fff;
+            background: #078fe5;
+        }
+
+        #settingsWorkspace .settings-secondary-button {
+            color: #dceeff;
+            background: #183653;
+        }
+
+        .settings-modal-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 24px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid rgba(100, 170, 230, .2);
+        }
+
+        .settings-modal-heading h1 {
+            margin: 0;
+            color: #fff;
+        }
+
+        .settings-modal-close {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            flex: 0 0 42px;
+            color: #d9efff;
+            font-size: 24px;
+            border: 1px solid rgba(65, 174, 255, .3);
+            border-radius: 12px;
+            background: #102c48;
+            cursor: pointer;
+        }
+
+        .settings-modal-close:hover {
+            background: #087fc8;
+        }
+
+        /* PROFILE: OWNER EMAIL ONLY */
+        .owner-email-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 18px;
+            border: 1px solid rgba(0, 153, 255, .28);
+            border-radius: 12px;
+            background: rgba(0, 133, 220, .08);
+        }
+
+        .owner-email-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            flex: 0 0 44px;
+            border-radius: 50%;
+            color: #fff;
+            font-weight: 700;
+            background: #087fc8;
+        }
+
+        .owner-email-label {
+            margin-bottom: 5px;
+            color: #8eaac4;
+            font-size: 12px;
+        }
+
+        .owner-email-value {
+            color: #edf7ff;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .verified-tick {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            margin-left: 6px;
+            border-radius: 50%;
+            color: #fff;
+            background: #168ff0;
+            font-size: 12px;
+            vertical-align: middle;
+        }
+
+        /* DARK MODE SWITCH */
+        .dark-mode-setting {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 18px;
+            border: 1px solid rgba(60, 160, 235, .2);
+            border-radius: 12px;
+            background: #071629;
+        }
+
+        .dark-mode-setting strong {
+            display: block;
+            color: #edf6ff;
+        }
+
+        .dark-mode-setting small {
+            display: block;
+            margin-top: 5px;
+            color: #91abc4;
+        }
+
+        .dark-mode-switch {
+            position: relative;
+            display: inline-block;
+            width: 52px;
+            height: 29px;
+            flex: 0 0 52px;
+        }
+
+        .dark-mode-switch input {
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+        }
+
+        .dark-mode-slider {
+            position: absolute;
+            inset: 0;
+            border-radius: 30px;
+            background: #53677b;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .dark-mode-slider::before {
+            content: "";
+            position: absolute;
+            width: 21px;
+            height: 21px;
+            left: 4px;
+            top: 4px;
+            border-radius: 50%;
+            background: #fff;
+            transition: .2s;
+        }
+
+        .dark-mode-switch input:checked + .dark-mode-slider {
+            background: #078fe5;
+        }
+
+        .dark-mode-switch input:checked + .dark-mode-slider::before {
+            transform: translateX(23px);
+        }
+
+        .settings-modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            padding-top: 22px;
+            margin-top: 30px;
+            border-top: 1px solid rgba(100, 170, 230, .2);
+        }
+
+        .settings-modal-logout {
+            min-width: 130px;
+            padding: 12px 20px;
+            color: #fff;
+            border: 1px solid rgba(255, 90, 100, .35);
+            border-radius: 9px;
+            background: #8d2637;
+            cursor: pointer;
+        }
+
+        .settings-modal-logout:hover {
+            background: #b72e43;
+        }
+
+        .settings-footer {
+            display: none !important;
+        }
+
+        .dashboard-footer {
+            padding: 22px 12px 100px;
+            text-align: center;
+            color: #8ca5bd;
+        }
+
+        .dashboard-footer p {
+            margin: 4px 0;
+        }
+
+        .dashboard-version {
+            color: #53baff;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .mobile-nav-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mobile-nav-icon svg {
+            display: block;
+            width: 23px;
+            height: 23px;
+        }
+
+        body.settings-modal-open {
+            overflow: hidden;
+        }
+
+        @media (max-width: 700px) {
+            #settingsWorkspace {
+                padding: 0;
+            }
+
+            #settingsWorkspace .settings-layout {
+                width: 100%;
+                height: 100%;
+                max-height: 100%;
+                border-radius: 0;
+                border: 0;
+            }
+
+            #settingsWorkspace .settings-main {
+                padding: 18px 15px 30px;
+            }
+
+            #settingsWorkspace .settings-topbar {
+                display: none;
+            }
+
+            .settings-modal-heading {
+                position: sticky;
+                top: -18px;
+                z-index: 5;
+                padding: 16px 0;
+                background: #071629;
+            }
+
+            #settingsWorkspace .settings-card {
+                padding: 16px;
+            }
+        }
+    </style>
 </head>
 
 <body class="win-dashboard">
 
-    <div class="dashboard-layout">
-        <main class="dashboard-main">
-
-            <!-- TOP NAVIGATION -->
-            <header class="dashboard-topbar">
-
-                <div class="topbar-heading">
-                    <div>
-                        <h2>Overview</h2>
-                    </div>
-                </div>
-
-                <div class="topbar-actions">
-
-                    <div class="notification-wrapper">
-                        <a
-                            href="/notifications.html"
-                            id="notificationBell"
-                            class="notification-bell"
-                            aria-label="Open notifications"
-                            title="Notifications"
-                        >
-                            <svg
-                                viewBox="0 0 24 24"
-                                width="24"
-                                height="24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="1.8"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                aria-hidden="true"
-                            >
-                                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
-                                <path d="M10 21h4"/>
-                            </svg>
-
-                            <span
-                                id="notificationBadge"
-                                class="notification-badge"
-                                hidden
-                            >0</span>
-                        </a>
-                    </div>
-
-                    <button
-                        type="button"
-                        id="openSettingsButton"
-                        class="topbar-action-link"
-                        aria-label="Settings"
-                        title="Settings"
-                    >⚙️</button>
-
-                    <div class="topbar-user">
-                        <div class="user-avatar">W</div>
-                        <div>
-                            <strong id="userName">Loading...</strong>
-                            <small id="dashboardBusinessName">Your Business</small>
-                        </div>
-                    </div>
-
-                </div>
-            </header>
-
-            <!-- SETTINGS WORKSPACE -->
-            <section id="settingsWorkspace" class="settings-workspace" hidden>
-
-                <button
-                    type="button"
-                    id="settingsBackToDashboard"
-                    class="settings-section-back"
-                >← Back to Dashboard</button>
-
-                <button
-                    type="button"
-                    id="settingsLogoutButton"
-                    class="settings-logout-button"
-                >Log Out</button>
-
-                <div class="settings-layout">
-                    <main class="settings-main">
-
-                        <header class="settings-topbar">
-                            <div>
-                                <p class="settings-breadcrumb">
-                                    WIN BUSINESS SUITE / SETTINGS
-                                </p>
-
-                                <h1>Settings</h1>
-
-                                <p class="settings-top-description">
-                                    Manage your account, business and preferences.
-                                </p>
-                            </div>
-
-                            <a href="/dashboard.html" class="settings-back-button">
-                                Back to Dashboard
-                            </a>
-                        </header>
-
-                        <div
-                            id="settingsMessage"
-                            class="settings-message"
-                            role="status"
-                            aria-live="polite"
-                            hidden
-                        ></div>
-
-                        <!-- 01. MY PROFILE -->
-                        <section class="settings-section active" id="settings-profile">
-
-                            <div class="settings-section-heading">
-                                <span>ACCOUNT</span>
-                                <h2>My Profile</h2>
-                                <p>Manage your personal account information.</p>
-                            </div>
-
-                            <div class="settings-card">
-
-                                <div class="settings-profile-header">
-                                    <div class="settings-avatar" id="profileAvatar">
-                                        W
-                                    </div>
-
-                                    <div>
-                                        <h3 id="profileDisplayName">
-                                            Loading profile...
-                                        </h3>
-
-                                        <p id="profileDisplayRole">
-                                            Account information
-                                        </p>
-
-                                        <small>
-                                            Profile photo upload — Coming Soon
-                                        </small>
-                                    </div>
-                                </div>
-
-                                <form id="profileForm">
-                                    <div class="settings-form-grid">
-
-                                        <div class="settings-field">
-                                            <label for="profileFullName">Full Name</label>
-                                            <input
-                                                type="text"
-                                                id="profileFullName"
-                                                name="full_name"
-                                                maxlength="100"
-                                                required
-                                            >
-                                        </div>
-
-                                        <div class="settings-field">
-                                            <label for="profileEmail">Email Address</label>
-                                            <input
-                                                type="email"
-                                                id="profileEmail"
-                                                name="email"
-                                                maxlength="254"
-                                                required
-                                            >
-                                        </div>
-
-                                        <div class="settings-field">
-                                            <label for="profilePhone">Phone Number</label>
-                                            <input
-                                                type="tel"
-                                                id="profilePhone"
-                                                name="phone"
-                                                maxlength="30"
-                                            >
-                                        </div>
-
-                                        <div class="settings-field">
-                                            <label>Account Role</label>
-                                            <input
-                                                type="text"
-                                                id="profileRole"
-                                                readonly
-                                            >
-                                        </div>
-
-                                    </div>
-
-                                    <div class="settings-information">
-                                        Account created:
-                                        <strong id="profileCreatedAt">Loading...</strong>
-                                    </div>
-
-                                    <button
-                                        type="submit"
-                                        class="settings-primary-button"
-                                    >Save Profile</button>
-                                </form>
-
-                            </div>
-                        </section>
-
-                        <!-- 02. BUSINESS INFORMATION -->
-                        <section class="settings-section" id="settings-business">
-
-                            <div class="settings-section-heading">
-                                <span>YOUR BUSINESS</span>
-                                <h2>Business Information</h2>
-                                <p>
-                                    Manage the official information of your business.
-                                </p>
-                            </div>
-
-                            <div class="settings-card">
-
-                                <div class="settings-logo-area">
-                                    <div class="settings-business-logo">WIN</div>
-
-                                    <div>
-                                        <h3>Business Logo</h3>
-                                        <p>Business logo upload — Coming Soon</p>
-                                    </div>
-                                </div>
-
-                                <form id="businessSettingsForm">
-                                    <div class="settings-form-grid">
-
-                                        <div class="settings-field">
-                                            <label for="businessName">Business Name</label>
-                                            <input
-                                                type="text"
-                                                id="businessName"
-                                                name="business_name"
-                                                required
-                                            >
-                                        </div>
-
-                                        <div class="settings-field">
-                                            <label for="businessType">Business Type</label>
-                                            <input
-                                                type="text"
-                                                id="businessType"
-                                                name="business_type"
-                                            >
-                                        </div>
-
-                                        <div class="settings-field">
-                                            <label for="businessEmail">Business Email</label>
-                                            <input
-                                                type="email"
-                                                id="businessEmail"
-                                                name="business_email"
-                                            >
-                                        </div>
-
-                                        <div class="settings-field">
-                                            <label for="businessPhone">Business Phone</label>
-                                            <input
-                                                type="tel"
-                                                id="businessPhone"
-                                                name="business_phone"
-                                            >
-                                        </div>
-
-                                        <div class="settings-field">
-                                            <label for="businessCountry">Country</label>
-                                            <input
-                                                type="text"
-                                                id="businessCountry"
-                                                name="country"
-                                            >
-                                        </div>
-
-                                        <div class="settings-field">
-                                            <label for="businessCurrency">
-                                                Business Currency
-                                            </label>
-
-                                            <select
-                                                id="businessCurrency"
-                                                name="currency"
-                                            >
-                                                <option value="KES">KES — Kenyan Shilling</option>
-                                                <option value="USD">USD — US Dollar</option>
-                                                <option value="UGX">UGX — Ugandan Shilling</option>
-                                                <option value="TZS">TZS — Tanzanian Shilling</option>
-                                                <option value="ETB">ETB — Ethiopian Birr</option>
-                                                <option value="SOS">SOS — Somali Shilling</option>
-                                                <option value="EUR">EUR — Euro</option>
-                                                <option value="GBP">GBP — British Pound</option>
-                                            </select>
-                                        </div>
-
-                                        <div class="settings-field">
-                                            <label for="businessAddress">Business Address</label>
-                                            <input
-                                                type="text"
-                                                id="businessAddress"
-                                                name="address"
-                                            >
-                                        </div>
-
-                                        <div class="settings-field">
-                                            <label for="businessRegistration">
-                                                Registration Number
-                                            </label>
-                                            <input
-                                                type="text"
-                                                id="businessRegistration"
-                                                name="registration_number"
-                                            >
-                                        </div>
-
-                                    </div>
-
-                                    <button
-                                        type="submit"
-                                        class="settings-primary-button"
-                                    >Save Business Information</button>
-                                </form>
-
-                            </div>
-                        </section>
-
-                        <!-- 03. APPEARANCE -->
-                        <section class="settings-section" id="settings-appearance">
-
-                            <div class="settings-section-heading">
-                                <span>PERSONALIZATION</span>
-                                <h2>Appearance</h2>
-                                <p>
-                                    Choose how WIN Business Suite looks on your device.
-                                </p>
-                            </div>
-
-                            <div class="settings-card">
-                                <h3>Choose Your Theme</h3>
-
-                                <div class="settings-theme-options">
-
-                                    <label class="theme-option">
-                                        <input type="radio" name="theme" value="dark">
-                                        <span class="theme-preview dark-preview">
-                                            <span></span>
-                                            <strong>Dark Mode</strong>
-                                        </span>
-                                    </label>
-
-                                    <label class="theme-option">
-                                        <input type="radio" name="theme" value="light">
-                                        <span class="theme-preview light-preview">
-                                            <span></span>
-                                            <strong>Light Mode</strong>
-                                        </span>
-                                    </label>
-
-                                    <label class="theme-option">
-                                        <input type="radio" name="theme" value="system">
-                                        <span class="theme-preview system-preview">
-                                            <span></span>
-                                            <strong>System Default</strong>
-                                        </span>
-                                    </label>
-
-                                </div>
-
-                                <button
-                                    type="button"
-                                    id="saveThemeButton"
-                                    class="settings-primary-button"
-                                >Apply Theme</button>
-                            </div>
-                        </section>
-
-                        <!-- 04. SECURITY -->
-                        <section class="settings-section" id="settings-security">
-
-                            <div class="settings-section-heading">
-                                <span>ACCOUNT PROTECTION</span>
-                                <h2>Security &amp; Devices</h2>
-                                <p>
-                                    Protect your account and manage account security.
-                                </p>
-                            </div>
-
-                            <div class="settings-card">
-                                <h3>Change Password</h3>
-
-                                <form id="passwordForm">
-                                    <div class="settings-form-grid">
-
-                                        <div class="settings-field full-width">
-                                            <label for="currentPassword">
-                                                Current Password
-                                            </label>
-                                            <input
-                                                type="password"
-                                                id="currentPassword"
-                                                name="current_password"
-                                                autocomplete="current-password"
-                                                required
-                                            >
-                                        </div>
-
-                                        <div class="settings-field">
-                                            <label for="newPassword">New Password</label>
-                                            <input
-                                                type="password"
-                                                id="newPassword"
-                                                name="new_password"
-                                                minlength="12"
-                                                maxlength="128"
-                                                autocomplete="new-password"
-                                                required
-                                            >
-                                        </div>
-
-                                        <div class="settings-field">
-                                            <label for="confirmPassword">
-                                                Confirm New Password
-                                            </label>
-                                            <input
-                                                type="password"
-                                                id="confirmPassword"
-                                                minlength="12"
-                                                maxlength="128"
-                                                autocomplete="new-password"
-                                                required
-                                            >
-                                        </div>
-
-                                    </div>
-
-                                    <p class="settings-help-text">
-                                        Use 12–128 characters for your new password.
-                                    </p>
-
-                                    <button
-                                        type="submit"
-                                        class="settings-primary-button"
-                                    >Change Password</button>
-                                </form>
-                            </div>
-
-                            <div class="settings-card">
-                                <h3>Devices &amp; Sessions</h3>
-
-                                <div class="settings-coming-soon">
-                                    <strong>Coming Soon</strong>
-                                    <p>
-                                        Active device management, login history
-                                        and remote logout are not yet available.
-                                    </p>
-                                </div>
-                            </div>
-                        </section>
-
-                        <!-- 05. SUBSCRIPTION -->
-                        <section class="settings-section" id="settings-subscription">
-
-                            <div class="settings-section-heading">
-                                <span>YOUR PLAN</span>
-                                <h2>Subscription &amp; Billing</h2>
-                                <p>
-                                    View your plan and manage your subscription.
-                                </p>
-                            </div>
-
-                            <div class="settings-card">
-
-                                <div id="subscriptionInformation">
-                                    <p>Loading subscription information...</p>
-                                </div>
-
-                                <div class="settings-plan-grid">
-
-                                    <div class="settings-plan-card">
-                                        <h3>WIN Pro Monthly</h3>
-                                        <strong>KSh 1,000</strong>
-                                        <p>Per month</p>
-                                    </div>
-
-                                    <div class="settings-plan-card">
-                                        <h3>WIN Pro Yearly</h3>
-                                        <strong>KSh 10,000</strong>
-                                        <p>Per year — Save KSh 2,000</p>
-                                    </div>
-
-                                </div>
-
-                                <p class="settings-help-text">
-                                    M-Pesa and card payments — Coming Soon.
-                                </p>
-
-                                <p>
-                                    Upgrade assistance is available through WhatsApp.
-                                </p>
-
-                                <div class="settings-information">
-                                    Payment history will appear here when available.
-                                </div>
-
-                            </div>
-                        </section>
-
-                        <!-- 06. HELP & SUPPORT -->
-                        <section class="settings-section" id="settings-help">
-
-                            <div class="settings-section-heading">
-                                <span>WE ARE HERE TO HELP</span>
-                                <h2>Help &amp; Support</h2>
-                                <p>Learn how to use WIN and find answers.</p>
-                            </div>
-
-                            <div class="settings-card">
-
-                                <div class="settings-help-item">
-                                    <div>
-                                        <h3>WhatsApp Support</h3>
-                                        <p>Get assistance through WhatsApp.</p>
-                                    </div>
-                                    <span class="settings-status">Support Channel</span>
-                                </div>
-
-                                <div class="settings-help-item">
-                                    <div>
-                                        <h3>How to Use WIN</h3>
-                                        <p>Learn how to use the different features.</p>
-                                    </div>
-                                    <a href="/dashboard.html">View Guide</a>
-                                </div>
-
-                                <div class="settings-help-item">
-                                    <div>
-                                        <h3>Frequently Asked Questions</h3>
-                                        <p>Find answers to common questions.</p>
-                                    </div>
-                                    <span class="settings-status">Planned</span>
-                                </div>
-
-                                <div class="settings-help-item">
-                                    <div>
-                                        <h3>Report a Problem</h3>
-                                        <p>Tell us about a problem with WIN.</p>
-                                    </div>
-                                    <span class="settings-status">Planned</span>
-                                </div>
-
-                                <div class="settings-help-item">
-                                    <div>
-                                        <h3>Troubleshooting</h3>
-                                        <p>Find solutions to common problems.</p>
-                                    </div>
-                                    <span class="settings-status">Planned</span>
-                                </div>
-
-                            </div>
-                        </section>
-
-                        <!-- 07. ABOUT WIN -->
-                        <section class="settings-section" id="settings-about">
-
-                            <div class="settings-section-heading">
-                                <span>ABOUT THE PRODUCT</span>
-                                <h2>About WIN</h2>
-                                <p>
-                                    Learn about WIN Business Suite and the company behind it.
-                                </p>
-                            </div>
-
-                            <div class="settings-card">
-
-                                <div class="settings-about-brand">
-                                    <h2>WIN Business Suite</h2>
-                                    <p>Manage Everything. Grow Smarter.</p>
-
-                                    <p>
-                                        <strong>
-                                            A product of Bori Technologies Group
-                                        </strong>
-                                    </p>
-                                </div>
-
-                                <div class="settings-information">
-                                    <h3>About WIN Business Suite</h3>
-                                    <p>
-                                        WIN Business Suite is a business management platform
-                                        designed to help businesses manage their daily operations,
-                                        monitor performance, organize records and make smarter
-                                        business decisions.
-                                    </p>
-                                </div>
-
-                                <div class="settings-information">
-                                    <h3>Our Mission</h3>
-                                    <p>
-                                        To empower businesses across Africa with accessible,
-                                        reliable and intelligent digital management tools that
-                                        support growth and productivity.
-                                    </p>
-                                </div>
-
-                                <div class="settings-information">
-                                    <h3>Company &amp; Contact Information</h3>
-
-                                    <p>
-                                        <strong>Company:</strong>
-                                        Bori Technologies Group
-                                    </p>
-
-                                    <p>
-                                        <strong>Country:</strong>
-                                        Kenya
-                                    </p>
-
-                                    <p>
-                                        <strong>Email:</strong>
-                                        <a href="mailto:winbusinesssuite@gmail.com">
-                                            winbusinesssuite@gmail.com
-                                        </a>
-                                    </p>
-
-                                    <p>
-                                        <strong>Website:</strong>
-                                        Coming Soon
-                                    </p>
-
-                                    <p>
-                                        <strong>WhatsApp:</strong>
-                                        <a
-                                            href="https://wa.me/254788819909?text=Hello%20WIN%20Business%20Suite%20Support%2C%20I%20need%20assistance."
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                        >Contact WhatsApp Support</a>
-                                    </p>
-                                </div>
-
-                                <!-- APPLICATION INFORMATION -->
-                                <div class="settings-information">
-                                    <h3>Application Information</h3>
-
-                                    <p>
-                                        <strong>Application:</strong>
-                                        WIN Business Suite
-                                    </p>
-
-                                    <p>
-                                        <strong>Version:</strong>
-                                        1.0.0
-                                    </p>
-
-                                    <p>
-                                        <strong>Terms and Conditions:</strong>
-                                        <a href="/terms-and-conditions.html">
-                                            Read Terms and Conditions
-                                        </a>
-                                    </p>
-
-                                    <p>
-                                        <strong>Privacy Policy:</strong>
-                                        <a href="/privacy-policy.html">
-                                            Read Privacy Policy
-                                        </a>
-                                    </p>
-                                </div>
-
-                                <p class="settings-copyright">
-                                    © 2026 WIN Business Suite. All rights reserved.
-                                </p>
-
-                            </div>
-                        </section>
-
-                        <!-- 08. DATA MANAGEMENT -->
-                        <section class="settings-section" id="settings-data">
-
-                            <div class="settings-section-heading">
-                                <span>YOUR BUSINESS DATA</span>
-                                <h2>Data Management</h2>
-                                <p>
-                                    Monitor your business data, check storage,
-                                    export records and manage backups.
-                                </p>
-                            </div>
-
-                            <!-- SERVER CONNECTION -->
-                            <div class="settings-card">
-                                <h3>Server Connection</h3>
-
-                                <div class="settings-data-item">
-                                    <div>
-                                        <h3>WIN Server</h3>
-                                        <p id="dataServerDescription">
-                                            Checking your server connection...
-                                        </p>
-                                    </div>
-
-                                    <span
-                                        class="settings-status"
-                                        id="dataServerStatus"
-                                    >Checking...</span>
-                                </div>
-
-                                <button
-                                    type="button"
-                                    id="refreshDataStatusButton"
-                                    class="settings-primary-button"
-                                >Refresh Connection</button>
-
-                                <p class="settings-help-text">
-                                    Connection status checks the current WIN server.
-                                    It does not mean your account is hosted on a cloud
-                                    platform or automatically backed up.
-                                </p>
-                            </div>
-
-                            <!-- STORAGE USAGE -->
-                            <div class="settings-card">
-                                <h3>Storage Usage</h3>
-
-                                <div class="settings-data-item">
-                                    <div>
-                                        <h3>Business Database Storage</h3>
-                                        <p id="dataStorageDescription">
-                                            Waiting for storage measurement...
-                                        </p>
-                                    </div>
-
-                                    <span
-                                        class="settings-status"
-                                        id="dataStorageStatus"
-                                    >Checking...</span>
-                                </div>
-
-                                <div
-                                    class="settings-information"
-                                    id="dataStorageDetails"
-                                >
-                                    Storage information will appear here.
-                                </div>
-
-                                <button
-                                    type="button"
-                                    id="refreshStorageButton"
-                                    class="settings-secondary-button"
-                                >Refresh Storage Information</button>
-                            </div>
-
-                            <!-- DATA EXPORT -->
-                            <div class="settings-card">
-                                <h3>Data Export</h3>
-
-                                <p class="settings-help-text">
-                                    Create a business-specific export of supported
-                                    records. Export files should be stored securely.
-                                </p>
-
-                                <div class="settings-information">
-                                    <strong>Export format: JSON</strong>
-                                    <p>
-                                        JSON exports preserve structured business
-                                        records and can be used for data review.
-                                    </p>
-                                </div>
-
-                                <button
-                                    type="button"
-                                    id="exportBusinessDataButton"
-                                    class="settings-primary-button"
-                                >Export My Business Data</button>
-
-                                <p
-                                    class="settings-help-text"
-                                    id="dataExportMessage"
-                                    aria-live="polite"
-                                ></p>
-                            </div>
-
-                            <!-- BACKUPS -->
-                            <div class="settings-card">
-                                <h3>Backups &amp; Recovery</h3>
-
-                                <p class="settings-help-text">
-                                    Create a separate business-data backup and review
-                                    the backups available to your account.
-                                </p>
-
-                                <button
-                                    type="button"
-                                    id="createBusinessBackupButton"
-                                    class="settings-primary-button"
-                                >Create Business Backup</button>
-
-                                <div class="settings-information">
-                                    <h3>Available Backups</h3>
-
-                                    <p id="backupListDescription">
-                                        Backup information has not been loaded yet.
-                                    </p>
-
-                                    <div
-                                        id="businessBackupList"
-                                        aria-live="polite"
-                                    ></div>
-
-                                    <button
-                                        type="button"
-                                        id="refreshBackupListButton"
-                                        class="settings-secondary-button"
-                                    >Refresh Backup List</button>
-                                </div>
-
-                                <div class="settings-coming-soon">
-                                    <strong>Restore &amp; Recovery — Coming Soon</strong>
-                                    <p>
-                                        Restoring a backup requires additional
-                                        validation and recovery safeguards. It is
-                                        not available yet.
-                                    </p>
-                                </div>
-
-                                <p
-                                    class="settings-help-text"
-                                    id="backupManagementMessage"
-                                    aria-live="polite"
-                                ></p>
-                            </div>
-
-                        </section>
-
-                        <footer class="settings-footer">
-                            WIN Business Suite · Manage Everything. Grow Smarter.
-                        </footer>
-
-                    </main>
-                </div>
-            </section>
-
-            <!-- WELCOME -->
-            <section class="command-welcome">
-                <div>
-                    <p class="eyebrow">YOUR BUSINESS COMMAND CENTRE</p>
-                    <h1>Welcome back!</h1>
-                    <p>Manage your business smarter, all in one place.</p>
-                    <h2 id="businessNameWelcome"></h2>
-                </div>
-
-                <div class="welcome-decoration">
-                    <span>WIN</span>
-                    <small>GROW SMARTER</small>
-                </div>
-            </section>
-
-            <!-- SUBSCRIPTION CARD -->
-            <section
-                class="win-subscription-card"
-                id="subscriptionCard"
-                style="display: none;"
-            >
-                <div class="subscription-header">
-                    <div>
-                        <p class="eyebrow">YOUR SUBSCRIPTION</p>
-                        <h2>WIN Pro</h2>
-                        <p id="subscriptionDescription">
-                            Loading your subscription...
-                        </p>
-                    </div>
-
-                    <span
-                        id="subscriptionStatus"
-                        class="subscription-status"
-                    >Loading...</span>
-                </div>
-
-                <div class="subscription-countdown">
-                    <p>TIME REMAINING</p>
-                    <h2 id="trialCountdown">-- days -- hours -- minutes</h2>
-                    <p id="trialExpiry">Checking expiry date...</p>
-                </div>
-
-                <div class="subscription-footer">
-                    <div>
-                        <p class="subscription-pricing">
-                            KSh 1,000 <span>/ month</span>
-                        </p>
-
-                        <p class="subscription-pricing">
-                            KSh 10,000 <span>/ year</span>
-                        </p>
-                    </div>
-
-                    <a href="/upgrade.html" class="btn-primary">
-                        Subscribe to WIN Pro
-                    </a>
-                </div>
-
-                <p id="subscriptionNotice" class="subscription-notice"></p>
-            </section>
-
-            <!-- BUSINESS OVERVIEW -->
-            <section class="command-section">
-
-                <div class="section-heading">
-                    <div>
-                        <p class="eyebrow">YOUR BUSINESS AT A GLANCE</p>
-                        <h2>Business Overview</h2>
-                    </div>
-
-                    <span class="overview-period" id="overviewPeriod">
-                        Today's Overview
-                    </span>
-                </div>
-
-                <div class="overview-grid">
-
-                    <article class="overview-card">
-                        <div class="overview-card-top">
-                            <span class="overview-icon">↗</span>
-                            <small>SALES</small>
-                        </div>
-                        <h3 id="overviewSales">Loading...</h3>
-                        <p id="overviewSalesLabel">Today's sales revenue</p>
-                    </article>
-
-                    <article class="overview-card">
-                        <div class="overview-card-top">
-                            <span class="overview-icon">↓</span>
-                            <small>EXPENSES</small>
-                        </div>
-                        <h3 id="overviewExpenses">Loading...</h3>
-                        <p id="overviewExpensesLabel">Today's active expenses</p>
-                    </article>
-
-                    <article class="overview-card">
-                        <div class="overview-card-top">
-                            <span class="overview-icon">◆</span>
-                            <small>PROFIT</small>
-                        </div>
-                        <h3 id="overviewProfit">Loading...</h3>
-                        <p id="overviewProfitLabel">Today's net profit or loss</p>
-                    </article>
-
-                    <article class="overview-card">
-                        <div class="overview-card-top">
-                            <span class="overview-icon">▦</span>
-                            <small>STOCK ITEMS</small>
-                        </div>
-                        <h3 id="overviewStock">Loading...</h3>
-                        <p id="overviewStockLabel">Products in inventory</p>
-                    </article>
-
-                </div>
-
-                <p class="data-note" id="overviewStatus" aria-live="polite">
-                    Loading your business figures...
-                </p>
-
-            </section>
-
-            <!-- QUICK ACTIONS -->
-            <section class="command-section">
-                <div class="section-heading">
-                    <div>
-                        <p class="eyebrow">GET THINGS DONE</p>
-                        <h2>Quick Actions</h2>
-                    </div>
-                </div>
-
-                <div class="quick-actions-grid">
-
-                    <a href="/sales.html" class="quick-action">
-                        <span>＋</span>
-                        <strong>Record Sale</strong>
-                    </a>
-
-                    <a href="/inventory.html" class="quick-action">
-                        <span>▦</span>
-                        <strong>Add Product</strong>
-                    </a>
-
-                    <a href="/expenses.html" class="quick-action">
-                        <span>↗</span>
-                        <strong>Record Expense</strong>
-                    </a>
-
-                </div>
-            </section>
-
-            <!-- LOW STOCK PRODUCTS - HIDDEN FOR NOW -->
-            <section
-                class="command-section"
-                aria-labelledby="lowStockHeading"
-                hidden
-                style="display: none;"
-            >
-
-                <div class="section-heading">
-                    <div>
-                        <p class="eyebrow">INVENTORY ALERTS</p>
-                        <h2 id="lowStockHeading">Low Stock Products</h2>
-                    </div>
-
-                    <span class="overview-period" id="lowStockCount">
-                        Loading...
-                    </span>
-                </div>
-
-                <div
-                    class="low-stock-list"
-                    id="dashboardLowStockList"
-                    aria-live="polite"
-                >
-                    <p class="low-stock-state">
-                        Loading low-stock products...
-                    </p>
-                </div>
-
-            </section>
-
-            <!-- WIN AI - DISABLED UNTIL V2 -->
-            <div
-                class="win-ai-placeholder"
-                aria-label="WIN AI disabled until Version 2"
-                aria-disabled="true"
-            >
-                <span class="win-ai-placeholder-icon" aria-hidden="true">✦</span>
+<div class="dashboard-layout">
+<main class="dashboard-main">
+
+    <!-- TOP NAVIGATION -->
+    <header class="dashboard-topbar">
+        <div class="topbar-heading">
+            <div><h2>Overview</h2></div>
+        </div>
+
+        <div class="topbar-actions">
+            <div class="notification-wrapper">
+                <a href="/notifications.html"
+                   id="notificationBell"
+                   class="notification-bell"
+                   aria-label="Open notifications"
+                   title="Notifications">
+                    <svg viewBox="0 0 24 24" width="24" height="24"
+                         fill="none" stroke="currentColor" stroke-width="1.8"
+                         stroke-linecap="round" stroke-linejoin="round"
+                         aria-hidden="true">
+                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+                        <path d="M10 21h4"/>
+                    </svg>
+                    <span id="notificationBadge"
+                          class="notification-badge" hidden>0</span>
+                </a>
             </div>
 
-            <!-- FOOTER -->
-            <footer class="dashboard-footer">
-                <p>WIN Business Suite 2026 — Manage Everything. Grow Smarter.</p>
-            </footer>
+            <button type="button"
+                    id="openSettingsButton"
+                    class="topbar-action-link"
+                    aria-label="Settings"
+                    title="Settings">⚙️</button>
 
-        </main>
+            <div class="topbar-user">
+                <div class="user-avatar">W</div>
+                <div>
+                    <strong id="userName">Loading...</strong>
+                    <small id="dashboardBusinessName">Your Business</small>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- SETTINGS MODAL -->
+    <section id="settingsWorkspace" hidden aria-modal="true" role="dialog"
+             aria-labelledby="settingsModalTitle">
+
+        <div class="settings-layout">
+            <main class="settings-main">
+
+                <div class="settings-modal-heading">
+                    <div>
+                        <p class="settings-breadcrumb">WIN BUSINESS SUITE / SETTINGS</p>
+                        <h1 id="settingsModalTitle">Settings</h1>
+                        <p class="settings-top-description">
+                            Manage your account, business and preferences.
+                        </p>
+                    </div>
+
+                    <button type="button"
+                            id="settingsBackToDashboard"
+                            class="settings-modal-close"
+                            aria-label="Close settings">×</button>
+                </div>
+
+                <div id="settingsMessage" class="settings-message"
+                     role="status" aria-live="polite" hidden></div>
+
+                <!-- 01. MY PROFILE -->
+                <section class="settings-section active" id="settings-profile">
+                    <div class="settings-section-heading">
+                        <span>ACCOUNT</span>
+                        <h2>My Profile</h2>
+                        <p>Your verified account email.</p>
+                    </div>
+
+                    <div class="settings-card">
+                        <div class="owner-email-card">
+                            <div class="owner-email-icon" aria-hidden="true">W</div>
+                            <div>
+                                <div class="owner-email-label">OWNER EMAIL ADDRESS</div>
+                                <div class="owner-email-value">
+                                    <span id="ownerEmailDisplay">Loading email...</span>
+                                    <span class="verified-tick"
+                                          title="Verified email"
+                                          aria-label="Verified">✓</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Hidden compatibility fields used by settings.js.
+                             They are not displayed or editable. -->
+                        <form id="profileForm" hidden>
+                            <input type="text" id="profileFullName" name="full_name">
+                            <input type="email" id="profileEmail" name="email">
+                            <input type="tel" id="profilePhone" name="phone">
+                            <input type="text" id="profileRole">
+                            <button type="submit">Save</button>
+                        </form>
+
+                        <div hidden>
+                            <span id="profileAvatar">W</span>
+                            <span id="profileDisplayName">WIN Owner</span>
+                            <span id="profileDisplayRole">Owner</span>
+                            <span id="profileCreatedAt">Not displayed</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 02. BUSINESS INFORMATION -->
+                <section class="settings-section" id="settings-business">
+                    <div class="settings-section-heading">
+                        <span>YOUR BUSINESS</span>
+                        <h2>Business Information</h2>
+                        <p>Manage the official information of your business.</p>
+                    </div>
+
+                    <div class="settings-card">
+                        <div class="settings-logo-area">
+                            <div class="settings-business-logo">WIN</div>
+                            <div>
+                                <h3>Business Logo</h3>
+                                <p>Business logo upload — Coming Soon</p>
+                            </div>
+                        </div>
+
+                        <form id="businessSettingsForm">
+                            <div class="settings-form-grid">
+                                <div class="settings-field">
+                                    <label for="businessName">Business Name</label>
+                                    <input type="text" id="businessName"
+                                           name="business_name" required>
+                                </div>
+
+                                <div class="settings-field">
+                                    <label for="businessType">Business Type</label>
+                                    <input type="text" id="businessType"
+                                           name="business_type">
+                                </div>
+
+                                <div class="settings-field">
+                                    <label for="businessEmail">Business Email</label>
+                                    <input type="email" id="businessEmail"
+                                           name="business_email">
+                                </div>
+
+                                <div class="settings-field">
+                                    <label for="businessPhone">Business Phone</label>
+                                    <input type="tel" id="businessPhone"
+                                           name="business_phone">
+                                </div>
+
+                                <div class="settings-field">
+                                    <label for="businessCountry">Country</label>
+                                    <input type="text" id="businessCountry"
+                                           name="country">
+                                </div>
+
+                                <div class="settings-field">
+                                    <label for="businessCurrency">Business Currency</label>
+                                    <select id="businessCurrency" name="currency">
+                                        <option value="KES">KES — Kenyan Shilling</option>
+                                        <option value="USD">USD — US Dollar</option>
+                                        <option value="UGX">UGX — Ugandan Shilling</option>
+                                        <option value="TZS">TZS — Tanzanian Shilling</option>
+                                        <option value="ETB">ETB — Ethiopian Birr</option>
+                                        <option value="SOS">SOS — Somali Shilling</option>
+                                        <option value="EUR">EUR — Euro</option>
+                                        <option value="GBP">GBP — British Pound</option>
+                                    </select>
+                                </div>
+
+                                <div class="settings-field">
+                                    <label for="businessAddress">Business Address</label>
+                                    <input type="text" id="businessAddress"
+                                           name="address">
+                                </div>
+
+                                <div class="settings-field">
+                                    <label for="businessRegistration">Registration Number</label>
+                                    <input type="text" id="businessRegistration"
+                                           name="registration_number">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="settings-primary-button">
+                                Save Business Information
+                            </button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- 03. APPEARANCE -->
+                <section class="settings-section" id="settings-appearance">
+                    <div class="settings-section-heading">
+                        <span>PERSONALIZATION</span>
+                        <h2>Appearance</h2>
+                        <p>Choose how WIN Business Suite looks on your device.</p>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3>Dark Mode</h3>
+                        <div class="dark-mode-setting">
+                            <div>
+                                <strong>Dark Mode</strong>
+                                <small>Use the WIN dark navy and cyan-blue appearance.</small>
+                            </div>
+
+                            <label class="dark-mode-switch">
+                                <input type="checkbox" id="darkModeToggle"
+                                       aria-label="Enable dark mode">
+                                <span class="dark-mode-slider"></span>
+                            </label>
+                        </div>
+
+                        <!-- Compatibility radios for the existing settings.js theme handler. -->
+                        <div hidden aria-hidden="true">
+                            <input type="radio" name="theme" value="dark">
+                            <input type="radio" name="theme" value="light">
+                            <input type="radio" name="theme" value="system">
+                        </div>
+
+                        <button type="button" id="saveThemeButton"
+                                class="settings-primary-button" hidden>
+                            Apply Theme
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 04. SECURITY -->
+                <section class="settings-section" id="settings-security">
+                    <div class="settings-section-heading">
+                        <span>ACCOUNT PROTECTION</span>
+                        <h2>Security &amp; Devices</h2>
+                        <p>Protect your account and manage account security.</p>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3>Change Password</h3>
+
+                        <form id="passwordForm">
+                            <div class="settings-form-grid">
+                                <div class="settings-field full-width">
+                                    <label for="currentPassword">Current Password</label>
+                                    <input type="password" id="currentPassword"
+                                           name="current_password"
+                                           autocomplete="current-password" required>
+                                </div>
+
+                                <div class="settings-field">
+                                    <label for="newPassword">New Password</label>
+                                    <input type="password" id="newPassword"
+                                           name="new_password" minlength="6"
+                                           maxlength="128"
+                                           autocomplete="new-password" required>
+                                </div>
+
+                                <div class="settings-field">
+                                    <label for="confirmPassword">Confirm New Password</label>
+                                    <input type="password" id="confirmPassword"
+                                           minlength="6" maxlength="128"
+                                           autocomplete="new-password" required>
+                                </div>
+                            </div>
+
+                            <p class="settings-help-text">
+                                Use at least 6 characters/digits for your new password.
+                            </p>
+
+                            <button type="submit" class="settings-primary-button">
+                                Change Password
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3>Devices &amp; Sessions</h3>
+                        <div class="settings-coming-soon">
+                            <strong>Coming Soon</strong>
+                            <p>
+                                Active device management, login history and remote
+                                logout are not yet available.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 05. SUBSCRIPTION -->
+                <section class="settings-section" id="settings-subscription">
+                    <div class="settings-section-heading">
+                        <span>YOUR PLAN</span>
+                        <h2>Subscription &amp; Billing</h2>
+                        <p>View your plan and manage your subscription.</p>
+                    </div>
+
+                    <div class="settings-card">
+                        <div id="subscriptionInformation">
+                            <p>Loading subscription information...</p>
+                        </div>
+
+                        <div class="settings-plan-grid">
+                            <div class="settings-plan-card">
+                                <h3>WIN Pro Monthly</h3>
+                                <strong>KSh 1,000</strong>
+                                <p>Per month</p>
+                            </div>
+
+                            <div class="settings-plan-card">
+                                <h3>WIN Pro Yearly</h3>
+                                <strong>KSh 10,000</strong>
+                                <p>Per year — Save KSh 2,000</p>
+                            </div>
+                        </div>
+
+                        <p class="settings-help-text">
+                            M-Pesa and card payments — Coming Soon.
+                        </p>
+                        <p>Upgrade assistance is available through WhatsApp.</p>
+                        <div class="settings-information">
+                            Payment history will appear here when available.
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 06. HELP & SUPPORT -->
+                <section class="settings-section" id="settings-help">
+                    <div class="settings-section-heading">
+                        <span>WE ARE HERE TO HELP</span>
+                        <h2>Help &amp; Support</h2>
+                        <p>Learn how to use WIN and find answers.</p>
+                    </div>
+
+                    <div class="settings-card">
+                        <div class="settings-help-item">
+                            <div>
+                                <h3>WhatsApp Support</h3>
+                                <p>Get assistance through WhatsApp.</p>
+                            </div>
+                            <span class="settings-status">Support Channel</span>
+                        </div>
+
+                        <div class="settings-help-item">
+                            <div>
+                                <h3>How to Use WIN</h3>
+                                <p>Learn how to use the different features.</p>
+                            </div>
+                            <a href="/dashboard.html">View Guide</a>
+                        </div>
+
+                        <div class="settings-help-item">
+                            <div>
+                                <h3>Frequently Asked Questions</h3>
+                                <p>Find answers to common questions.</p>
+                            </div>
+                            <span class="settings-status">Planned</span>
+                        </div>
+
+                        <div class="settings-help-item">
+                            <div>
+                                <h3>Report a Problem</h3>
+                                <p>Tell us about a problem with WIN.</p>
+                            </div>
+                            <span class="settings-status">Planned</span>
+                        </div>
+
+                        <div class="settings-help-item">
+                            <div>
+                                <h3>Troubleshooting</h3>
+                                <p>Find solutions to common problems.</p>
+                            </div>
+                            <span class="settings-status">Planned</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 07. ABOUT WIN -->
+                <section class="settings-section" id="settings-about">
+                    <div class="settings-section-heading">
+                        <span>ABOUT THE PRODUCT</span>
+                        <h2>About WIN</h2>
+                        <p>Learn about WIN Business Suite and the company behind it.</p>
+                    </div>
+
+                    <div class="settings-card">
+                        <div class="settings-about-brand">
+                            <h2>WIN Business Suite</h2>
+                            <p>Manage Everything. Grow Smarter.</p>
+                            <p><strong>A product of Bori Technologies Group</strong></p>
+                        </div>
+
+                        <div class="settings-information">
+                            <h3>About WIN Business Suite</h3>
+                            <p>
+                                WIN Business Suite is a business management platform
+                                designed to help businesses manage their daily operations,
+                                monitor performance, organize records and make smarter
+                                business decisions.
+                            </p>
+                        </div>
+
+                        <div class="settings-information">
+                            <h3>Our Mission</h3>
+                            <p>
+                                To empower businesses across Africa with accessible,
+                                reliable and intelligent digital management tools that
+                                support growth and productivity.
+                            </p>
+                        </div>
+
+                        <div class="settings-information">
+                            <h3>Company &amp; Contact Information</h3>
+                            <p><strong>Company:</strong> Bori Technologies Group</p>
+                            <p><strong>Country:</strong> Kenya</p>
+                            <p>
+                                <strong>Email:</strong>
+                                <a href="mailto:winbusinesssuite@gmail.com">
+                                    winbusinesssuite@gmail.com
+                                </a>
+                            </p>
+                            <p><strong>Website:</strong> Coming Soon</p>
+                            <p>
+                                <strong>WhatsApp:</strong>
+                                <a href="https://wa.me/254788819909?text=Hello%20WIN%20Business%20Suite%20Support%2C%20I%20need%20assistance."
+                                   target="_blank" rel="noopener noreferrer">
+                                    Contact WhatsApp Support
+                                </a>
+                            </p>
+                        </div>
+
+                        <div class="settings-information">
+                            <h3>Legal Information</h3>
+                            <p>
+                                <strong>Terms and Conditions:</strong>
+                                <a href="/terms-and-conditions.html">
+                                    Read Terms and Conditions
+                                </a>
+                            </p>
+                            <p>
+                                <strong>Privacy Policy:</strong>
+                                <a href="/privacy-policy.html">
+                                    Read Privacy Policy
+                                </a>
+                            </p>
+                        </div>
+
+                        <p class="settings-copyright">
+                            © 2026 WIN Business Suite. All rights reserved.
+                        </p>
+                    </div>
+                </section>
+
+                <!-- 08. DATA MANAGEMENT -->
+                <section class="settings-section" id="settings-data">
+                    <div class="settings-section-heading">
+                        <span>YOUR BUSINESS DATA</span>
+                        <h2>Data Management</h2>
+                        <p>
+                            Monitor your business data, check storage,
+                            export records and manage backups.
+                        </p>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3>Server Connection</h3>
+                        <div class="settings-data-item">
+                            <div>
+                                <h3>WIN Server</h3>
+                                <p id="dataServerDescription">
+                                    Checking your server connection...
+                                </p>
+                            </div>
+                            <span class="settings-status"
+                                  id="dataServerStatus">Checking...</span>
+                        </div>
+
+                        <button type="button" id="refreshDataStatusButton"
+                                class="settings-primary-button">
+                            Refresh Connection
+                        </button>
+
+                        <p class="settings-help-text">
+                            Connection status checks the current WIN server.
+                            It does not mean your account is hosted on a cloud
+                            platform or automatically backed up.
+                        </p>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3>Storage Usage</h3>
+                        <div class="settings-data-item">
+                            <div>
+                                <h3>Business Database Storage</h3>
+                                <p id="dataStorageDescription">
+                                    Waiting for storage measurement...
+                                </p>
+                            </div>
+                            <span class="settings-status"
+                                  id="dataStorageStatus">Checking...</span>
+                        </div>
+
+                        <div class="settings-information" id="dataStorageDetails">
+                            Storage information will appear here.
+                        </div>
+
+                        <button type="button" id="refreshStorageButton"
+                                class="settings-secondary-button">
+                            Refresh Storage Information
+                        </button>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3>Data Export</h3>
+                        <p class="settings-help-text">
+                            Create a business-specific export of supported records.
+                            Export files should be stored securely.
+                        </p>
+
+                        <div class="settings-information">
+                            <strong>Export format: JSON</strong>
+                            <p>
+                                JSON exports preserve structured business records
+                                and can be used for data review.
+                            </p>
+                        </div>
+
+                        <button type="button" id="exportBusinessDataButton"
+                                class="settings-primary-button">
+                            Export My Business Data
+                        </button>
+
+                        <p class="settings-help-text" id="dataExportMessage"
+                           aria-live="polite"></p>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3>Backups &amp; Recovery</h3>
+                        <p class="settings-help-text">
+                            Create a separate business-data backup and review
+                            the backups available to your account.
+                        </p>
+
+                        <button type="button" id="createBusinessBackupButton"
+                                class="settings-primary-button">
+                            Create Business Backup
+                        </button>
+
+                        <div class="settings-information">
+                            <h3>Available Backups</h3>
+                            <p id="backupListDescription">
+                                Backup information has not been loaded yet.
+                            </p>
+
+                            <div id="businessBackupList" aria-live="polite"></div>
+
+                            <button type="button" id="refreshBackupListButton"
+                                    class="settings-secondary-button">
+                                Refresh Backup List
+                            </button>
+                        </div>
+
+                        <div class="settings-coming-soon">
+                            <strong>Restore &amp; Recovery — Coming Soon</strong>
+                            <p>
+                                Restoring a backup requires additional validation
+                                and recovery safeguards. It is not available yet.
+                            </p>
+                        </div>
+
+                        <p class="settings-help-text" id="backupManagementMessage"
+                           aria-live="polite"></p>
+                    </div>
+                </section>
+
+                <!-- LOG OUT AT THE BOTTOM OF SETTINGS -->
+                <div class="settings-modal-footer">
+                    <button type="button" id="settingsLogoutButton"
+                            class="settings-modal-logout">
+                        Log Out
+                    </button>
+                </div>
+
+            </main>
+        </div>
+    </section>
+
+    <!-- WELCOME -->
+    <section class="command-welcome">
+        <div>
+            <p class="eyebrow">YOUR BUSINESS COMMAND CENTRE</p>
+            <h1>Welcome back!</h1>
+            <p>Manage your business smarter, all in one place.</p>
+            <h2 id="businessNameWelcome"></h2>
+        </div>
+
+        <div class="welcome-decoration">
+            <span>WIN</span>
+            <small>GROW SMARTER</small>
+        </div>
+    </section>
+
+    <!-- SUBSCRIPTION CARD -->
+    <section class="win-subscription-card" id="subscriptionCard"
+             style="display: none;">
+        <div class="subscription-header">
+            <div>
+                <p class="eyebrow">YOUR SUBSCRIPTION</p>
+                <h2>WIN Pro</h2>
+                <p id="subscriptionDescription">Loading your subscription...</p>
+            </div>
+            <span id="subscriptionStatus" class="subscription-status">Loading...</span>
+        </div>
+
+        <div class="subscription-countdown">
+            <p>TIME REMAINING</p>
+            <h2 id="trialCountdown">-- days -- hours -- minutes</h2>
+            <p id="trialExpiry">Checking expiry date...</p>
+        </div>
+
+        <div class="subscription-footer">
+            <div>
+                <p class="subscription-pricing">KSh 1,000 <span>/ month</span></p>
+                <p class="subscription-pricing">KSh 10,000 <span>/ year</span></p>
+            </div>
+            <a href="/upgrade.html" class="btn-primary">
+                Subscribe to WIN Pro
+            </a>
+        </div>
+
+        <p id="subscriptionNotice" class="subscription-notice"></p>
+    </section>
+
+    <!-- BUSINESS OVERVIEW -->
+    <section class="command-section">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">YOUR BUSINESS AT A GLANCE</p>
+                <h2>Business Overview</h2>
+            </div>
+            <span class="overview-period" id="overviewPeriod">Today's Overview</span>
+        </div>
+
+        <div class="overview-grid">
+            <article class="overview-card">
+                <div class="overview-card-top">
+                    <span class="overview-icon">↗</span>
+                    <small>SALES</small>
+                </div>
+                <h3 id="overviewSales">Loading...</h3>
+                <p id="overviewSalesLabel">Today's sales revenue</p>
+            </article>
+
+            <article class="overview-card">
+                <div class="overview-card-top">
+                    <span class="overview-icon">↓</span>
+                    <small>EXPENSES</small>
+                </div>
+                <h3 id="overviewExpenses">Loading...</h3>
+                <p id="overviewExpensesLabel">Today's active expenses</p>
+            </article>
+
+            <article class="overview-card">
+                <div class="overview-card-top">
+                    <span class="overview-icon">◆</span>
+                    <small>PROFIT</small>
+                </div>
+                <h3 id="overviewProfit">Loading...</h3>
+                <p id="overviewProfitLabel">Today's net profit or loss</p>
+            </article>
+
+            <article class="overview-card">
+                <div class="overview-card-top">
+                    <span class="overview-icon">▦</span>
+                    <small>STOCK ITEMS</small>
+                </div>
+                <h3 id="overviewStock">Loading...</h3>
+                <p id="overviewStockLabel">Products in inventory</p>
+            </article>
+        </div>
+
+        <p class="data-note" id="overviewStatus" aria-live="polite">
+            Loading your business figures...
+        </p>
+    </section>
+
+    <!-- QUICK ACTIONS -->
+    <section class="command-section">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">GET THINGS DONE</p>
+                <h2>Quick Actions</h2>
+            </div>
+        </div>
+
+        <div class="quick-actions-grid">
+            <a href="/sales.html" class="quick-action">
+                <span>＋</span>
+                <strong>Record Sale</strong>
+            </a>
+            <a href="/inventory.html" class="quick-action">
+                <span>▦</span>
+                <strong>Add Product</strong>
+            </a>
+            <a href="/expenses.html" class="quick-action">
+                <span>↗</span>
+                <strong>Record Expense</strong>
+            </a>
+        </div>
+    </section>
+
+    <!-- LOW STOCK PRODUCTS - HIDDEN FOR NOW -->
+    <section class="command-section" aria-labelledby="lowStockHeading"
+             hidden style="display:none;">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">INVENTORY ALERTS</p>
+                <h2 id="lowStockHeading">Low Stock Products</h2>
+            </div>
+            <span class="overview-period" id="lowStockCount">Loading...</span>
+        </div>
+
+        <div class="low-stock-list" id="dashboardLowStockList"
+             aria-live="polite">
+            <p class="low-stock-state">Loading low-stock products...</p>
+        </div>
+    </section>
+
+    <!-- WIN AI - DISABLED UNTIL V2 -->
+    <div class="win-ai-placeholder"
+         aria-label="WIN AI disabled until Version 2"
+         aria-disabled="true">
+        <span class="win-ai-placeholder-icon" aria-hidden="true">✦</span>
     </div>
 
-    <!-- UNIFIED FIVE-MODULE NAVIGATION -->
-    <nav class="mobile-bottom-nav" aria-label="Main business navigation">
+    <!-- DASHBOARD FOOTER -->
+    <footer class="dashboard-footer">
+        <p>WIN Business Suite · Manage Everything. Grow Smarter.</p>
+        <p class="dashboard-version">Version 1.0.0</p>
+    </footer>
 
-        <a
-            href="/dashboard.html"
-            class="mobile-nav-link active"
-            aria-current="page"
-        >
-            <span class="mobile-nav-icon" aria-hidden="true">⌂</span>
-            <span>Overview</span>
-        </a>
+</main>
+</div>
 
-        <a href="/sales.html" class="mobile-nav-link">
-            <span class="mobile-nav-icon" aria-hidden="true">◤</span>
-            <span>Sales &amp; POS</span>
-        </a>
+<!-- UNIFIED FIVE-MODULE NAVIGATION -->
+<nav class="mobile-bottom-nav" aria-label="Main business navigation">
 
-        <a href="/inventory.html" class="mobile-nav-link">
-            <span class="mobile-nav-icon" aria-hidden="true">▦</span>
-            <span>Inventory</span>
-        </a>
+    <a href="/dashboard.html" class="mobile-nav-link active" aria-current="page">
+        <span class="mobile-nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+        </span>
+        <span>Overview</span>
+    </a>
 
-        <a href="/debtors.html" class="mobile-nav-link">
-            <span class="mobile-nav-icon" aria-hidden="true">📒</span>
-            <span>Debtors</span>
-        </a>
+    <a href="/sales.html" class="mobile-nav-link">
+        <span class="mobile-nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m3 7 9-4 9 4-9 5-9-5Z"/>
+                <path d="M3 7v10l9 5 9-5V7"/>
+                <path d="M12 12v10"/>
+            </svg>
+        </span>
+        <span>Sales &amp; POS</span>
+    </a>
 
-        <a href="/finance.html" class="mobile-nav-link">
-            <span class="mobile-nav-icon" aria-hidden="true">◥</span>
-            <span>Finance</span>
-        </a>
+    <a href="/inventory.html" class="mobile-nav-link">
+        <span class="mobile-nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 21V4h18v17"/>
+                <path d="M3 10h18M3 16h18"/>
+                <path d="M8 4v6M16 4v6M8 10v6M16 10v6"/>
+            </svg>
+        </span>
+        <span>Inventory</span>
+    </a>
 
-    </nav>
+    <a href="/debtors.html" class="mobile-nav-link">
+        <span class="mobile-nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9" cy="8" r="3.5"/>
+                <path d="M2.5 20c.5-3.4 2.7-5.2 6.5-5.2 2.2 0 3.9.7 5 2"/>
+                <circle cx="18" cy="17" r="4"/>
+                <path d="M18 14.8v2.5l1.5 1"/>
+            </svg>
+        </span>
+        <span>Debtors</span>
+    </a>
 
-    <!-- DASHBOARD SCRIPTS -->
-    <script src="/js/dashboard.js"></script>
-    <script src="/js/settings.js"></script>
+    <a href="/finance.html" class="mobile-nav-link">
+        <span class="mobile-nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2.5" y="5" width="19" height="15" rx="2"/>
+                <path d="M2.5 9h19"/>
+                <path d="M16 14h3"/>
+            </svg>
+        </span>
+        <span>Finance</span>
+    </a>
 
-    <style>
-        .settings-workspace[hidden] {
-            display: none !important;
+</nav>
+
+<script src="/js/dashboard.js"></script>
+<script src="/js/settings.js"></script>
+
+<script>
+(() => {
+    const openButton = document.getElementById("openSettingsButton");
+    const workspace = document.getElementById("settingsWorkspace");
+    const closeButton = document.getElementById("settingsBackToDashboard");
+
+    function openSettings() {
+        if (!workspace) return;
+        workspace.hidden = false;
+        document.body.classList.add("settings-modal-open");
+        closeButton?.focus();
+    }
+
+    function closeSettings() {
+        if (!workspace) return;
+        workspace.hidden = true;
+        document.body.classList.remove("settings-modal-open");
+        openButton?.focus();
+
+        const url = new URL(window.location.href);
+        url.hash = "";
+        history.replaceState(null, "", url);
+    }
+
+    openButton?.addEventListener("click", openSettings);
+    closeButton?.addEventListener("click", closeSettings);
+
+    workspace?.addEventListener("click", event => {
+        if (event.target === workspace) closeSettings();
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && workspace && !workspace.hidden) {
+            closeSettings();
         }
+    });
 
-        body.settings-open .command-welcome,
-        body.settings-open #subscriptionCard,
-        body.settings-open .command-section,
-        body.settings-open .win-ai-placeholder,
-        body.settings-open .dashboard-footer {
-            display: none !important;
+    const welcomeBusiness = document.getElementById("businessNameWelcome");
+    const businessNameElement = document.getElementById("dashboardBusinessName");
+
+    function updateWelcomeBusiness() {
+        if (welcomeBusiness && businessNameElement) {
+            welcomeBusiness.textContent = businessNameElement.textContent;
         }
+    }
 
-        body.settings-open .settings-workspace {
-            display: block;
+    updateWelcomeBusiness();
+    setTimeout(updateWelcomeBusiness, 1000);
+
+    /* Display the email loaded by settings.js. */
+    const emailInput = document.getElementById("profileEmail");
+    const emailDisplay = document.getElementById("ownerEmailDisplay");
+
+    function updateOwnerEmail() {
+        if (emailInput && emailDisplay && emailInput.value) {
+            emailDisplay.textContent = emailInput.value;
         }
-    </style>
+    }
 
-    <script>
-    (() => {
-        const openButton = document.getElementById("openSettingsButton");
-        const workspace = document.getElementById("settingsWorkspace");
-        const backButton = document.getElementById("settingsBackToDashboard");
+    updateOwnerEmail();
 
-        openButton?.addEventListener("click", () => {
-            workspace.hidden = false;
-            document.body.classList.add("settings-open");
-            window.scrollTo(0, 0);
+    const emailObserver = new MutationObserver(updateOwnerEmail);
+    if (emailInput) {
+        emailObserver.observe(emailInput, {
+            attributes: true,
+            attributeFilter: ["value"]
         });
+    }
 
-        backButton?.addEventListener("click", () => {
-            workspace.hidden = true;
-            document.body.classList.remove("settings-open");
+    setTimeout(updateOwnerEmail, 500);
+    setTimeout(updateOwnerEmail, 1500);
 
-            const url = new URL(window.location.href);
-            url.hash = "";
-            history.replaceState(null, "", url);
-            window.scrollTo(0, 0);
-        });
+    /* Dark Mode switch follows the existing theme radio handler. */
+    const darkToggle = document.getElementById("darkModeToggle");
+    const darkRadio = document.querySelector('input[name="theme"][value="dark"]');
+    const lightRadio = document.querySelector('input[name="theme"][value="light"]');
+    const themeButton = document.getElementById("saveThemeButton");
 
-        const welcomeBusiness = document.getElementById("businessNameWelcome");
-        const businessNameElement = document.getElementById("dashboardBusinessName");
+    function syncThemeSwitch() {
+        const isDark = document.documentElement.dataset.theme === "dark" ||
+                       document.body.dataset.theme === "dark" ||
+                       document.body.classList.contains("dark-mode");
 
-        const updateWelcomeBusiness = () => {
-            if (welcomeBusiness && businessNameElement) {
-                welcomeBusiness.textContent = businessNameElement.textContent;
-            }
-        };
+        if (darkToggle) darkToggle.checked = isDark;
+    }
 
-        updateWelcomeBusiness();
-        setTimeout(updateWelcomeBusiness, 1000);
-    })();
-    </script>
+    darkToggle?.addEventListener("change", () => {
+        if (darkToggle.checked) {
+            if (darkRadio) darkRadio.checked = true;
+        } else {
+            if (lightRadio) lightRadio.checked = true;
+        }
+
+        themeButton?.click();
+    });
+
+    syncThemeSwitch();
+    setTimeout(syncThemeSwitch, 500);
+})();
+</script>
 
 </body>
 </html>

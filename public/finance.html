@@ -1,9 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#071629">
+    <meta name="theme-color" content="#ffffff">
+
     <title>Finance | WIN Business Suite</title>
 
     <link rel="stylesheet" href="/css/dashboard-command.css">
@@ -11,17 +13,21 @@
     <style>
         :root {
             --navy: #071629;
-            --navy-light: #10243E;
-            --blue: #08A9E8;
-            --cyan: #19C5ED;
+            --navy-light: #10243e;
+            --blue: #08a9e8;
+            --cyan: #19c5ed;
             --white: #ffffff;
-            --background: #071629;
-            --panel: #10243E;
-            --text: #f3f7fc;
-            --muted: #a9b9cc;
-            --border: rgba(150, 190, 220, 0.16);
+
+            --background: #ffffff;
+            --panel: #ffffff;
+            --text: #172b45;
+            --muted: #718096;
+            --border: #e5eaf1;
+
             --green: #20bd83;
             --red: #ed6262;
+
+            --shadow: 0 4px 14px rgba(7, 22, 41, 0.07);
         }
 
         * {
@@ -40,15 +46,20 @@
             font-family: Arial, Helvetica, sans-serif;
             background: var(--background);
             color: var(--text);
-            padding-bottom: 155px;
+            padding-bottom: 110px;
+        }
+
+        button,
+        input {
+            font: inherit;
         }
 
         /* PAGE HEADER */
 
         .top-header {
             width: 100%;
-            background: var(--navy-light);
-            color: var(--white);
+            background: var(--white);
+            color: var(--navy);
             padding: 19px 20px;
             border-bottom: 1px solid var(--border);
         }
@@ -56,7 +67,7 @@
         .top-header h1 {
             font-size: 21px;
             font-weight: 800;
-            color: var(--white);
+            color: var(--navy);
         }
 
         /* MAIN PAGE */
@@ -73,9 +84,10 @@
         }
 
         .page-heading h2 {
-            color: var(--white);
+            color: var(--navy);
             font-size: 23px;
             margin-bottom: 7px;
+            font-weight: 800;
         }
 
         .page-heading p {
@@ -87,18 +99,19 @@
         /* GENERATE REPORT */
 
         .report-panel {
-            background: var(--panel);
+            background: var(--white);
             border: 1px solid var(--border);
             border-radius: 14px;
             padding: 18px;
             margin-bottom: 24px;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+            box-shadow: var(--shadow);
         }
 
         .report-panel h2 {
-            color: var(--white);
+            color: var(--navy);
             font-size: 17px;
             margin-bottom: 16px;
+            font-weight: 800;
         }
 
         .report-controls {
@@ -128,10 +141,16 @@
             padding: 0 9px;
             border: 1px solid var(--border);
             border-radius: 8px;
-            background: #071629;
-            color: var(--white);
+            background: var(--white);
+            color: var(--text);
             font-size: 13px;
-            color-scheme: dark;
+            color-scheme: light;
+        }
+
+        .date-field input:focus {
+            outline: none;
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(8, 169, 232, 0.12);
         }
 
         .primary-button {
@@ -149,8 +168,8 @@
         }
 
         .primary-button:hover {
-            background: var(--cyan);
-            color: var(--navy);
+            background: var(--navy);
+            color: var(--white);
         }
 
         .primary-button:active {
@@ -172,8 +191,9 @@
         /* SECTION TITLES */
 
         .section-title {
-            color: var(--white);
+            color: var(--navy);
             font-size: 18px;
+            font-weight: 800;
             margin-bottom: 13px;
         }
 
@@ -187,17 +207,17 @@
         }
 
         .summary-card {
-            background: var(--panel);
+            background: var(--white);
             border: 1px solid var(--border);
             border-radius: 13px;
             padding: 17px;
             min-width: 0;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.10);
+            box-shadow: var(--shadow);
             transition: border-color 0.2s ease, transform 0.2s ease;
         }
 
         .summary-card:hover {
-            border-color: rgba(25, 197, 237, 0.5);
+            border-color: var(--blue);
             transform: translateY(-2px);
         }
 
@@ -205,10 +225,11 @@
             color: var(--muted);
             font-size: 12px;
             margin-bottom: 10px;
+            font-weight: 600;
         }
 
         .summary-card .card-value {
-            color: var(--white);
+            color: var(--navy);
             font-size: 20px;
             font-weight: 800;
             overflow-wrap: anywhere;
@@ -218,7 +239,7 @@
             width: 35px;
             height: 4px;
             border-radius: 5px;
-            background: var(--cyan);
+            background: var(--blue);
             margin-bottom: 12px;
         }
 
@@ -239,19 +260,20 @@
             gap: 9px;
             min-height: 90px;
             padding: 12px 7px;
-            background: var(--panel);
+            background: var(--white);
             border: 1px solid var(--border);
             border-radius: 12px;
-            color: var(--white);
+            color: var(--navy);
             text-decoration: none;
             text-align: center;
             font-size: 11px;
             font-weight: 700;
+            box-shadow: var(--shadow);
             transition: border-color 0.2s ease, transform 0.2s ease;
         }
 
         .action-link:hover {
-            border-color: var(--cyan);
+            border-color: var(--blue);
             transform: translateY(-2px);
         }
 
@@ -259,8 +281,8 @@
             width: 34px;
             height: 34px;
             border-radius: 10px;
-            background: rgba(8, 169, 232, 0.15);
-            color: var(--cyan);
+            background: rgba(8, 169, 232, 0.12);
+            color: var(--blue);
             display: grid;
             place-items: center;
             font-size: 19px;
@@ -269,40 +291,45 @@
         /* NET PROFIT */
 
         .profit-banner {
-            background: linear-gradient(115deg, #10243E, #07517a);
+            background: var(--navy);
             color: var(--white);
-            border: 1px solid rgba(25, 197, 237, 0.2);
+            border: 1px solid var(--navy);
+            border-left: 4px solid var(--cyan);
             border-radius: 15px;
             padding: 21px;
             margin-bottom: 24px;
+            box-shadow: var(--shadow);
         }
 
         .profit-banner p {
             font-size: 13px;
-            color: #c8e6f4;
+            color: #c4d8ed;
             margin-bottom: 9px;
         }
 
         .profit-banner h2 {
             font-size: 28px;
             font-weight: 800;
+            color: var(--white);
             overflow-wrap: anywhere;
         }
 
         /* PROFIT AND LOSS */
 
         .breakdown-panel {
-            background: var(--panel);
+            background: var(--white);
             border: 1px solid var(--border);
             border-radius: 14px;
             padding: 18px;
             margin-bottom: 24px;
+            box-shadow: var(--shadow);
         }
 
         .breakdown-panel h2 {
-            color: var(--white);
+            color: var(--navy);
             font-size: 18px;
             margin-bottom: 15px;
+            font-weight: 800;
         }
 
         .breakdown-row {
@@ -320,14 +347,14 @@
         }
 
         .breakdown-row strong {
-            color: var(--white);
+            color: var(--navy);
             text-align: right;
             overflow-wrap: anywhere;
         }
 
         .breakdown-row.total {
             border-bottom: none;
-            border-top: 2px solid var(--cyan);
+            border-top: 2px solid var(--blue);
             margin-top: 5px;
             padding-top: 16px;
             font-size: 15px;
@@ -335,11 +362,11 @@
 
         .breakdown-row.total span,
         .breakdown-row.total strong {
-            color: var(--white);
+            color: var(--navy);
             font-weight: 800;
         }
 
-        /* WIN AI — ICON ONLY, DISABLED UNTIL V2 */
+        /* WIN AI — DISABLED UNTIL V2 */
 
         .win-ai-placeholder {
             position: fixed;
@@ -350,11 +377,11 @@
             height: 42px;
             display: grid;
             place-items: center;
-            background: var(--navy-light);
+            background: var(--white);
             color: var(--white);
-            border: 1px solid var(--cyan);
+            border: 1px solid var(--blue);
             border-radius: 50%;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+            box-shadow: 0 4px 14px rgba(7, 22, 41, 0.18);
             pointer-events: none;
             user-select: none;
         }
@@ -365,9 +392,9 @@
             display: grid;
             place-items: center;
             border-radius: 50%;
-            background: linear-gradient(135deg, var(--cyan), var(--blue));
-            color: var(--navy);
-            font-size: 16px;
+            background: var(--blue);
+            color: var(--white);
+            font-size: 20px;
             font-weight: 900;
         }
 
@@ -381,9 +408,10 @@
             z-index: 100;
             display: grid;
             grid-template-columns: repeat(5, minmax(0, 1fr));
-            background: var(--navy-light);
+            background: var(--white);
             border-top: 1px solid var(--border);
             padding: 9px 4px calc(9px + env(safe-area-inset-bottom));
+            box-shadow: 0 -3px 12px rgba(7, 22, 41, 0.05);
         }
 
         .bottom-nav a {
@@ -393,7 +421,7 @@
             align-items: center;
             justify-content: center;
             gap: 4px;
-            color: #c4d8ed;
+            color: var(--muted);
             text-decoration: none;
             text-align: center;
             font-size: 10px;
@@ -403,16 +431,21 @@
             transition: color 0.25s ease, background 0.25s ease;
         }
 
-        .bottom-nav a span {
+        .bottom-nav a svg {
+            width: 21px;
+            height: 21px;
             display: block;
-            font-size: 19px;
-            line-height: 1.2;
-            margin-bottom: 1px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
         }
 
         .bottom-nav a.active {
-            color: var(--cyan);
-            background: rgba(25, 197, 237, 0.09);
+            color: var(--blue);
+            background: rgba(8, 169, 232, 0.08);
             animation: navActiveIn 0.3s ease;
         }
 
@@ -424,7 +457,7 @@
             width: 50%;
             height: 3px;
             border-radius: 0 0 5px 5px;
-            background: var(--cyan);
+            background: var(--blue);
         }
 
         @keyframes navActiveIn {
@@ -432,6 +465,7 @@
                 opacity: 0.65;
                 transform: translateY(3px);
             }
+
             to {
                 opacity: 1;
                 transform: translateY(0);
@@ -451,9 +485,13 @@
             line-height: 1.6;
         }
 
-        .loading {
-            color: var(--muted);
-            font-size: 12px;
+        /* ACCESSIBILITY */
+
+        .bottom-nav a:focus-visible,
+        .action-link:focus-visible,
+        .primary-button:focus-visible {
+            outline: 2px solid var(--blue);
+            outline-offset: 3px;
         }
 
         /* TABLET AND DESKTOP */
@@ -532,8 +570,9 @@
                 font-size: 9px;
             }
 
-            .bottom-nav a span {
-                font-size: 18px;
+            .bottom-nav a svg {
+                width: 19px;
+                height: 19px;
             }
 
             .win-ai-placeholder {
@@ -542,15 +581,6 @@
                 width: 39px;
                 height: 39px;
             }
-        }
-
-        /* ACCESSIBILITY */
-
-        .bottom-nav a:focus-visible,
-        .action-link:focus-visible,
-        .primary-button:focus-visible {
-            outline: 2px solid var(--cyan);
-            outline-offset: 3px;
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -567,6 +597,7 @@
 
 <body class="win-dashboard">
 
+    <!-- PAGE HEADER -->
     <header class="top-header">
         <h1>Finance</h1>
     </header>
@@ -575,7 +606,9 @@
 
         <section class="page-heading">
             <h2>Finance</h2>
-            <p>Monitor your business income, expenses and profitability.</p>
+            <p>
+                Monitor your business income, expenses and profitability.
+            </p>
         </section>
 
         <!-- GENERATE REPORT -->
@@ -603,10 +636,15 @@
 
             </div>
 
-            <p class="report-message" id="reportMessage"></p>
+            <p
+                class="report-message"
+                id="reportMessage"
+                role="status"
+                aria-live="polite">
+            </p>
         </section>
 
-        <!-- SUMMARY CARDS -->
+        <!-- FINANCIAL SUMMARY -->
         <h2 class="section-title">Financial Summary</h2>
 
         <section class="summary-grid">
@@ -714,36 +752,76 @@
         class="win-ai-placeholder"
         aria-label="WIN AI disabled until Version 2"
         aria-disabled="true"
-        title="WIN AI — Coming in Version 2">
-        <span class="win-ai-icon">W</span>
+        title="WIN AI — Coming in V2">
+        <span class="win-ai-icon">✦</span>
     </div>
 
     <!-- FIVE-MODULE NAVIGATION -->
     <nav class="bottom-nav" aria-label="Main navigation">
 
-        <a href="/dashboard.html">
-            <span>⌂</span>
-            Overview
+        <!-- OVERVIEW -->
+        <a href="/dashboard.html" aria-label="Overview">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+            </svg>
+            <span>Overview</span>
         </a>
 
-        <a href="/sales.html">
-            <span>◤</span>
-            Sales &amp; POS
+        <!-- SALES -->
+        <a href="/sales.html" aria-label="Sales and POS">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 7.5 12 3l9 4.5-9 4.5-9-4.5Z"></path>
+                <path d="M3 7.5V17l9 4 9-4V7.5"></path>
+                <path d="M12 12v9"></path>
+                <path d="m7.5 5.25 9 4.5"></path>
+            </svg>
+            <span>Sales</span>
         </a>
 
-        <a href="/inventory.html">
-            <span>▦</span>
-            Inventory
+        <!-- INVENTORY -->
+        <a href="/inventory.html" aria-label="Inventory">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 21h18"></path>
+                <path d="M4 21V4h16v17"></path>
+                <path d="M4 9h16"></path>
+                <path d="M4 15h16"></path>
+                <path d="M8 4v5"></path>
+                <path d="M15 4v5"></path>
+                <path d="M8 9v6"></path>
+                <path d="M15 9v6"></path>
+                <path d="M8 15v6"></path>
+                <path d="M15 15v6"></path>
+            </svg>
+            <span>Inventory</span>
         </a>
 
-        <a href="/debtors.html">
-            <span>📒</span>
-            Debtors
+        <!-- DEBTORS -->
+        <a href="/debtors.html" aria-label="Debtors">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="9" cy="8" r="3.5"></circle>
+                <path d="M2.5 20a6.5 6.5 0 0 1 13 0"></path>
+                <circle cx="17.5" cy="16.5" r="4"></circle>
+                <path d="M17.5 14.5v2l1.3 1"></path>
+            </svg>
+            <span>Debtors</span>
         </a>
 
-        <a href="/finance.html" class="active" aria-current="page">
-            <span>◥</span>
-            Finance
+        <!-- FINANCE -->
+        <a
+            href="/finance.html"
+            class="active"
+            aria-current="page"
+            aria-label="Finance">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2.5" y="5" width="19" height="14" rx="2"></rect>
+                <path d="M2.5 9h19"></path>
+                <path d="M6 15h4"></path>
+                <path d="M17 14h.01"></path>
+            </svg>
+            <span>Finance</span>
         </a>
 
     </nav>
@@ -786,13 +864,18 @@
 
             if (response.status === 401) {
                 window.location.href = "/login.html";
-                throw new Error("Your session has expired. Please log in again.");
+
+                throw new Error(
+                    "Your session has expired. Please log in again."
+                );
             }
 
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.message || "Unable to load finance information.");
+                throw new Error(
+                    data.message || "Unable to load finance information."
+                );
             }
 
             return data;
@@ -807,10 +890,17 @@
         }
 
         async function loadFinanceSummary() {
-            const data = await requestJson(`${API_BASE}/finance/summary`);
+            const data = await requestJson(
+                `${API_BASE}/finance/summary`
+            );
+
             const summary = data.summary || data;
 
-            setText("salesRevenue", summary.sales_revenue ?? summary.total_sales);
+            setText(
+                "salesRevenue",
+                summary.sales_revenue ?? summary.total_sales
+            );
+
             setText("grossProfit", summary.gross_profit);
             setText("totalExpenses", summary.expenses);
             setText("otherIncome", summary.other_income);
@@ -820,6 +910,7 @@
         async function generateProfitLossReport() {
             const from = document.getElementById("startDate").value;
             const to = document.getElementById("endDate").value;
+
             const message = document.getElementById("reportMessage");
             const button = document.getElementById("generateReportButton");
 
@@ -829,7 +920,9 @@
             }
 
             if (from > to) {
-                message.textContent = "The From date cannot be after the To date.";
+                message.textContent =
+                    "The From date cannot be after the To date.";
+
                 return;
             }
 
@@ -862,9 +955,13 @@
                 setText("otherIncome", report.other_income);
                 setText("netProfit", report.net_profit);
 
-                message.textContent = "Report generated successfully.";
+                message.textContent =
+                    "Report generated successfully.";
+
             } catch (error) {
-                message.textContent = error.message || "Unable to generate report.";
+                message.textContent =
+                    error.message || "Unable to generate report.";
+
             } finally {
                 button.disabled = false;
                 button.textContent = "Generate Report";
@@ -884,6 +981,7 @@
             try {
                 await loadFinanceSummary();
                 await generateProfitLossReport();
+
             } catch (error) {
                 document.getElementById("reportMessage").textContent =
                     error.message || "Unable to load finance information.";
