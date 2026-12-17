@@ -1,9 +1,9 @@
 
 /* =====================================================
    WIN BUSINESS SUITE — COMPLETE SETTINGS STYLESHEET
-   Design: Unified Dark Navy + Cyan Blue
+   Design: Dark Navy + Cyan Blue
    Responsive: Desktop, Tablet and Mobile
-   Version: V1 Maintenance
+   Version: 1.2.0
 ===================================================== */
 
 /* =====================================================
@@ -40,15 +40,12 @@
     --settings-radius: 14px;
     --settings-radius-small: 10px;
 
-    --settings-shadow:
-        0 5px 18px rgba(0, 0, 0, 0.18);
-
-    --settings-shadow-hover:
-        0 10px 25px rgba(0, 0, 0, 0.28);
+    --settings-shadow: 0 5px 18px rgba(0, 0, 0, 0.18);
+    --settings-shadow-hover: 0 10px 25px rgba(0, 0, 0, 0.28);
 }
 
 /* =====================================================
-   02. MAIN SETTINGS WORKSPACE
+   02. GLOBAL SETTINGS WORKSPACE
 ===================================================== */
 
 .settings-workspace {
@@ -66,24 +63,155 @@
     box-sizing: border-box;
 }
 
-.settings-workspace[hidden] {
+.settings-workspace [hidden] {
     display: none !important;
 }
 
+/* =====================================================
+   03. SETTINGS LAYOUT
+===================================================== */
+
 .settings-layout {
+    display: flex;
+    align-items: stretch;
+    gap: 25px;
+
     width: 100%;
-    max-width: 1150px;
+    max-width: 1400px;
+    min-height: calc(100vh - 73px);
     margin: 0 auto;
 }
 
-.settings-main {
+/* =====================================================
+   04. SETTINGS SIDEBAR
+===================================================== */
+
+.settings-sidebar {
+    position: sticky;
+    top: 20px;
+
+    display: flex;
+    flex-direction: column;
+
+    width: 265px;
+    min-width: 265px;
+    height: calc(100vh - 40px);
+    min-height: 500px;
+
+    padding: 22px 16px;
+
+    border: 1px solid var(--settings-border);
+    border-radius: 16px;
+
+    background: var(--settings-white);
+    box-shadow: var(--settings-shadow);
+}
+
+.settings-sidebar nav {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.settings-sidebar-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
     width: 100%;
-    min-width: 0;
+    margin-top: auto;
+    padding-top: 20px;
+}
+
+.back-dashboard-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-height: 42px;
+    padding: 10px;
+
+    border: 1px solid var(--settings-border);
+    border-radius: 9px;
+
+    background: transparent;
+    color: var(--settings-blue);
+
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: none;
+
+    transition: 0.2s ease;
+}
+
+.back-dashboard-link:hover {
+    border-color: var(--settings-blue);
+    background: var(--settings-blue-light);
+}
+
+.settings-logout-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-height: 44px;
+    margin: 0;
+    padding: 11px 15px;
+
+    border: 1px solid #713b49;
+    border-radius: 9px;
+
+    background: var(--settings-danger-bg);
+    color: var(--settings-danger);
+
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+
+    transition: 0.2s ease;
+}
+
+.settings-logout-button:hover {
+    border-color: var(--settings-danger);
+    background: #512833;
+}
+
+.settings-app-version {
+    display: block;
+
+    width: 100%;
+    margin: 0;
+    padding: 3px 0 0;
+
+    color: var(--settings-muted);
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: 0.8px;
+    text-align: center;
+}
+
+.settings-sidebar-bottom button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 /* =====================================================
-   03. SETTINGS HEADER
+   05. MAIN SETTINGS CONTENT
 ===================================================== */
+
+.settings-main {
+    display: flex;
+    flex-direction: column;
+
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: calc(100vh - 73px);
+
+    padding: 0 0 20px;
+}
 
 .settings-topbar {
     display: flex;
@@ -154,7 +282,7 @@
 }
 
 /* =====================================================
-   04. SETTINGS MESSAGES
+   06. SETTINGS MESSAGES
 ===================================================== */
 
 .settings-message {
@@ -177,7 +305,7 @@
 }
 
 /* =====================================================
-   05. SETTINGS SECTION VISIBILITY
+   07. SECTION VISIBILITY
 ===================================================== */
 
 .settings-section:not(.active) {
@@ -193,7 +321,7 @@
 }
 
 /* =====================================================
-   06. SECTION HEADINGS
+   08. SECTION HEADINGS
 ===================================================== */
 
 .settings-section-heading {
@@ -230,7 +358,7 @@
 }
 
 /* =====================================================
-   07. MAIN SETTINGS CARDS
+   09. SETTINGS CARDS
 ===================================================== */
 
 .settings-card {
@@ -276,7 +404,7 @@
 }
 
 /* =====================================================
-   08. PROFILE HEADER
+   10. PROFILE HEADER
 ===================================================== */
 
 .settings-profile-header {
@@ -330,7 +458,7 @@
 }
 
 /* =====================================================
-   09. BUSINESS LOGO AREA
+   11. BUSINESS LOGO
 ===================================================== */
 
 .settings-logo-area {
@@ -376,7 +504,7 @@
 }
 
 /* =====================================================
-   10. SETTINGS FORMS
+   12. SETTINGS FORMS
 ===================================================== */
 
 .settings-form-grid {
@@ -465,7 +593,7 @@
 }
 
 /* =====================================================
-   11. SETTINGS BUTTONS
+   13. SETTINGS BUTTONS
 ===================================================== */
 
 .settings-primary-button,
@@ -521,7 +649,7 @@
 }
 
 /* =====================================================
-   12. APPEARANCE AND THEME OPTIONS
+   14. APPEARANCE AND THEME OPTIONS
 ===================================================== */
 
 .settings-theme-options {
@@ -611,7 +739,7 @@
 }
 
 /* =====================================================
-   13. SUBSCRIPTION INFORMATION
+   15. SUBSCRIPTION INFORMATION
 ===================================================== */
 
 #subscriptionInformation {
@@ -687,7 +815,7 @@
 }
 
 /* =====================================================
-   14. INFORMATION PANELS
+   16. INFORMATION PANELS
 ===================================================== */
 
 .settings-information {
@@ -730,7 +858,7 @@
 }
 
 /* =====================================================
-   15. COMING SOON PANELS
+   17. COMING SOON PANELS
 ===================================================== */
 
 .settings-coming-soon {
@@ -762,7 +890,7 @@
 }
 
 /* =====================================================
-   16. HELP AND SUPPORT
+   18. HELP AND SUPPORT COMPATIBILITY
 ===================================================== */
 
 .settings-help-item {
@@ -822,7 +950,7 @@
 }
 
 /* =====================================================
-   17. STATUS LABELS
+   19. STATUS LABELS
 ===================================================== */
 
 .settings-status {
@@ -845,7 +973,7 @@
 }
 
 /* =====================================================
-   18. ABOUT WIN
+   20. ABOUT WIN
 ===================================================== */
 
 .settings-about-brand {
@@ -906,7 +1034,7 @@
 }
 
 /* =====================================================
-   19. DATA MANAGEMENT
+   21. BUSINESS DATA MANAGEMENT
 ===================================================== */
 
 .settings-data-item {
@@ -945,13 +1073,31 @@
     margin-bottom: 10px;
 }
 
+.backup-list-item {
+    padding: 13px;
+    border: 1px solid var(--settings-border);
+    border-radius: 9px;
+    background: #121f32;
+}
+
+.backup-list-item strong {
+    color: var(--settings-text);
+    font-size: 12px;
+}
+
+.backup-list-item p {
+    margin: 5px 0 0;
+    color: var(--settings-muted);
+    font-size: 11px;
+}
+
 #dataExportMessage,
 #backupManagementMessage {
     overflow-wrap: anywhere;
 }
 
 /* =====================================================
-   20. SETTINGS HOME SCREEN
+   22. SETTINGS HOME SCREEN
 ===================================================== */
 
 .settings-home {
@@ -1070,7 +1216,7 @@
 }
 
 /* =====================================================
-   21. BACK BUTTONS
+   23. SECTION BACK BUTTON
 ===================================================== */
 
 .settings-section-back {
@@ -1105,30 +1251,8 @@
     transform: translateX(-2px);
 }
 
-.settings-logout-button {
-    min-height: 41px;
-    margin: 0 0 20px 10px;
-    padding: 0 15px;
-
-    border: 1px solid #713b49;
-    border-radius: 9px;
-
-    background: var(--settings-danger-bg);
-    color: var(--settings-danger);
-
-    font-size: 12px;
-    font-weight: 750;
-    cursor: pointer;
-
-    transition: 0.2s ease;
-}
-
-.settings-logout-button:hover {
-    background: #512833;
-}
-
 /* =====================================================
-   22. SETTINGS FOOTER
+   24. SETTINGS FOOTER
 ===================================================== */
 
 .settings-footer {
@@ -1144,7 +1268,7 @@
 }
 
 /* =====================================================
-   23. ACCESSIBILITY AND FOCUS
+   25. ACCESSIBILITY AND FOCUS
 ===================================================== */
 
 .settings-home-item:focus-visible,
@@ -1152,7 +1276,8 @@
 .settings-logout-button:focus-visible,
 .settings-primary-button:focus-visible,
 .settings-secondary-button:focus-visible,
-.settings-back-button:focus-visible {
+.settings-back-button:focus-visible,
+.back-dashboard-link:focus-visible {
     outline: 3px solid rgba(6, 182, 212, 0.3);
     outline-offset: 3px;
 }
@@ -1164,11 +1289,171 @@
     outline-offset: 1px;
 }
 
+.settings-workspace a {
+    cursor: pointer;
+}
+
+.settings-workspace a:focus-visible {
+    outline: 3px solid rgba(6, 182, 212, 0.35);
+    outline-offset: 3px;
+}
+
+.settings-workspace button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
 /* =====================================================
-   24. TABLET RESPONSIVENESS
+   26. LINKS AND WHATSAPP
 ===================================================== */
 
-@media (max-width: 800px) {
+.settings-workspace a.settings-primary-button,
+.settings-workspace a.settings-secondary-button {
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.settings-workspace a.settings-primary-button {
+    color: #07182e;
+}
+
+.settings-workspace a.settings-primary-button:hover {
+    color: #07182e;
+}
+
+.settings-workspace a.settings-secondary-button {
+    color: #22d3ee;
+}
+
+.settings-workspace a.settings-secondary-button:hover {
+    color: #67e8f9;
+}
+
+.settings-workspace a[href*="wa.me"] {
+    overflow-wrap: anywhere;
+}
+
+.settings-workspace a[href*="wa.me"].settings-primary-button {
+    background: var(--settings-blue);
+    border-color: var(--settings-blue);
+}
+
+.settings-workspace a[href*="wa.me"].settings-primary-button:hover {
+    background: var(--settings-blue-dark);
+    border-color: var(--settings-blue-dark);
+}
+
+/* =====================================================
+   27. FAQ AND DETAILS
+===================================================== */
+
+.settings-workspace details {
+    margin-bottom: 12px;
+    padding: 16px 18px;
+
+    border: 1px solid var(--settings-border);
+    border-radius: 11px;
+
+    background: #121f32;
+}
+
+.settings-workspace details:last-child {
+    margin-bottom: 0;
+}
+
+.settings-workspace details summary {
+    color: var(--settings-navy);
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.6;
+    cursor: pointer;
+}
+
+.settings-workspace details summary:hover {
+    color: var(--settings-blue);
+}
+
+.settings-workspace details[open] {
+    border-color: #28516b;
+    background: #152b40;
+}
+
+.settings-workspace details p {
+    margin: 12px 0 0;
+    color: var(--settings-muted);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* =====================================================
+   28. WIN PRO WHATSAPP UPGRADE ICON
+===================================================== */
+
+.settings-upgrade-icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 44px;
+    height: 44px;
+    margin-top: 16px;
+    padding: 0;
+
+    border: 1px solid rgba(34, 211, 238, 0.35);
+    border-radius: 12px;
+
+    background: rgba(34, 211, 238, 0.10);
+    color: #22d3ee;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.settings-upgrade-icon-button:hover {
+    background: rgba(34, 211, 238, 0.2);
+    border-color: rgba(34, 211, 238, 0.65);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 14px rgba(34, 211, 238, 0.12);
+}
+
+.settings-upgrade-icon-button:focus-visible {
+    outline: 2px solid #22d3ee;
+    outline-offset: 3px;
+}
+
+.settings-upgrade-icon-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.settings-upgrade-icon-button svg {
+    width: 22px;
+    height: 22px;
+}
+
+/* =====================================================
+   29. TABLET RESPONSIVENESS
+===================================================== */
+
+@media (max-width: 900px) {
+
+    .settings-layout {
+        gap: 17px;
+    }
+
+    .settings-sidebar {
+        width: 225px;
+        min-width: 225px;
+        padding: 18px 12px;
+    }
 
     .settings-workspace {
         padding: 22px 17px 35px;
@@ -1189,17 +1474,53 @@
     .settings-information {
         padding: 18px;
     }
-
 }
 
 /* =====================================================
-   25. MOBILE RESPONSIVENESS
+   30. MOBILE RESPONSIVENESS
 ===================================================== */
 
-@media (max-width: 600px) {
+@media (max-width: 650px) {
 
     .settings-workspace {
-        padding: 15px 12px 35px;
+        padding: 15px 12px 25px;
+    }
+
+    .settings-layout {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        min-height: auto;
+    }
+
+    .settings-sidebar {
+        position: relative;
+        top: auto;
+
+        width: 100%;
+        min-width: 0;
+        height: auto;
+        min-height: 0;
+
+        padding: 15px;
+
+        border-radius: 13px;
+    }
+
+    .settings-sidebar nav {
+        max-height: 240px;
+        overflow-y: auto;
+    }
+
+    .settings-sidebar-bottom {
+        margin-top: 18px;
+        padding-top: 15px;
+        border-top: 1px solid var(--settings-border);
+    }
+
+    .settings-main {
+        min-height: 55vh;
+        padding: 0 0 20px;
     }
 
     .settings-topbar {
@@ -1305,10 +1626,6 @@
         margin-bottom: 15px;
     }
 
-    .settings-logout-button {
-        margin-left: 5px;
-    }
-
     .settings-home-item {
         min-height: 78px;
         padding: 13px;
@@ -1351,10 +1668,15 @@
         margin-top: 25px;
     }
 
+    .settings-upgrade-icon-button {
+        width: 46px;
+        height: 46px;
+        margin-top: 15px;
+    }
 }
 
 /* =====================================================
-   26. SMALL MOBILE DEVICES
+   31. SMALL MOBILE DEVICES
 ===================================================== */
 
 @media (max-width: 380px) {
@@ -1398,10 +1720,17 @@
         font-size: 11px;
     }
 
+    .settings-sidebar-bottom {
+        gap: 10px;
+    }
+
+    .settings-app-version {
+        font-size: 9px;
+    }
 }
 
 /* =====================================================
-   27. REDUCED MOTION
+   32. REDUCED MOTION
 ===================================================== */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1414,232 +1743,4 @@
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
     }
-
-}
-
-/* =====================================================
-   28. SETTINGS LINKS AND INTERACTIONS
-===================================================== */
-
-.settings-workspace a {
-    cursor: pointer;
-}
-
-.settings-workspace a:focus-visible {
-    outline: 3px solid rgba(6, 182, 212, 0.35);
-    outline-offset: 3px;
-}
-
-.settings-workspace a.settings-primary-button,
-.settings-workspace a.settings-secondary-button {
-    text-decoration: none;
-    cursor: pointer;
-}
-
-.settings-workspace a.settings-primary-button {
-    color: #07182e;
-}
-
-.settings-workspace a.settings-primary-button:hover {
-    color: #07182e;
-}
-
-.settings-workspace a.settings-secondary-button {
-    color: #22d3ee;
-}
-
-.settings-workspace a.settings-secondary-button:hover {
-    color: #67e8f9;
-}
-
-/* =====================================================
-   29. WHATSAPP SUPPORT
-===================================================== */
-
-.settings-workspace a[href*="wa.me"] {
-    overflow-wrap: anywhere;
-}
-
-.settings-workspace a[href*="wa.me"].settings-primary-button {
-    background: var(--settings-blue);
-    border-color: var(--settings-blue);
-}
-
-.settings-workspace a[href*="wa.me"].settings-primary-button:hover {
-    background: var(--settings-blue-dark);
-    border-color: var(--settings-blue-dark);
-}
-
-/* =====================================================
-   30. FAQ AND TROUBLESHOOTING
-===================================================== */
-
-.settings-workspace details {
-    margin-bottom: 12px;
-    padding: 16px 18px;
-
-    border: 1px solid var(--settings-border);
-    border-radius: 11px;
-
-    background: #121f32;
-}
-
-.settings-workspace details:last-child {
-    margin-bottom: 0;
-}
-
-.settings-workspace details summary {
-    color: var(--settings-navy);
-    font-size: 13px;
-    font-weight: 800;
-    line-height: 1.6;
-    cursor: pointer;
-}
-
-.settings-workspace details summary:hover {
-    color: var(--settings-blue);
-}
-
-.settings-workspace details[open] {
-    border-color: #28516b;
-    background: #152b40;
-}
-
-.settings-workspace details p {
-    margin: 12px 0 0;
-    color: var(--settings-muted);
-    font-size: 12px;
-    line-height: 1.8;
-}
-
-/* =====================================================
-   31. SUPPORT AND INFORMATION LINKS
-===================================================== */
-
-.settings-information a.settings-primary-button,
-.settings-information a.settings-secondary-button {
-    margin-top: 12px;
-}
-
-.settings-coming-soon {
-    overflow-wrap: anywhere;
-}
-
-/* =====================================================
-   32. BUTTON AND CONTROL STATES
-===================================================== */
-
-.settings-section-back {
-    position: relative;
-    z-index: 1;
-    cursor: pointer;
-}
-
-.settings-workspace button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-    transform: none;
-}
-
-/* =====================================================
-   33. FINAL MOBILE SUPPORT ADJUSTMENTS
-===================================================== */
-
-@media (max-width: 600px) {
-
-    .settings-workspace details {
-        padding: 14px;
-    }
-
-    .settings-help-item > a {
-        width: 100%;
-    }
-
-    .settings-plan-card {
-        padding: 19px;
-    }
-
-    #subscriptionInformation {
-        padding: 16px;
-    }
-
-}
-
-@media (max-width: 380px) {
-
-    .settings-workspace details summary {
-        font-size: 12px;
-    }
-
-    .settings-workspace details p {
-        font-size: 11px;
-    }
-
-}
-
-/* =====================================================
-   34. WIN PRO WHATSAPP UPGRADE ICON
-===================================================== */
-
-.settings-upgrade-icon-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    width: 44px;
-    height: 44px;
-    margin-top: 16px;
-    padding: 0;
-
-    border: 1px solid rgba(34, 211, 238, 0.35);
-    border-radius: 12px;
-
-    background: rgba(34, 211, 238, 0.10);
-    color: #22d3ee;
-
-    cursor: pointer;
-
-    transition:
-        background 0.2s ease,
-        transform 0.2s ease,
-        border-color 0.2s ease,
-        box-shadow 0.2s ease;
-}
-
-.settings-upgrade-icon-button:hover {
-    background: rgba(34, 211, 238, 0.2);
-    border-color: rgba(34, 211, 238, 0.65);
-    transform: translateY(-2px);
-    box-shadow: 0 5px 14px rgba(34, 211, 238, 0.12);
-}
-
-.settings-upgrade-icon-button:focus-visible {
-    outline: 2px solid #22d3ee;
-    outline-offset: 3px;
-}
-
-.settings-upgrade-icon-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    transform: none;
-    box-shadow: none;
-}
-
-.settings-upgrade-icon-button svg {
-    width: 22px;
-    height: 22px;
-}
-
-/* =====================================================
-   35. WIN PRO UPGRADE ICON — MOBILE
-===================================================== */
-
-@media (max-width: 600px) {
-
-    .settings-upgrade-icon-button {
-        width: 46px;
-        height: 46px;
-        margin-top: 15px;
-    }
-
 }

@@ -1,15 +1,73 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#07182e">
+    <meta name="theme-color" content="#000000">
 
     <title>Settings | WIN Business Suite</title>
 
     <link rel="stylesheet" href="/css/app-pages.css">
     <link rel="stylesheet" href="/css/settings.css">
+
+    <style>
+        /* LOG OUT STRIP AFTER ABOUT WIN */
+        .settings-logout-area {
+            width: 100%;
+            margin: 35px auto 0;
+            padding: 0;
+        }
+
+        .settings-logout-strip {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            min-height: 58px;
+            padding: 14px 24px;
+            background: #111111;
+            color: #ff6666;
+            border: 1px solid #5c2929;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: background 0.2s ease,
+                        border-color 0.2s ease,
+                        transform 0.2s ease;
+        }
+
+        .settings-logout-strip:hover {
+            background: #211010;
+            border-color: #ff5555;
+            transform: translateY(-1px);
+        }
+
+        .settings-app-version {
+            width: 100%;
+            margin: 15px auto 25px;
+            text-align: center;
+            color: #888888;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        @media (max-width: 768px) {
+            .settings-logout-area {
+                margin-top: 25px;
+            }
+
+            .settings-logout-strip {
+                min-height: 54px;
+            }
+
+            .settings-app-version {
+                margin-top: 13px;
+            }
+        }
+    </style>
 </head>
 
 <body class="win-settings-page">
@@ -28,19 +86,19 @@
             </a>
 
             <div class="settings-sidebar-heading">
-                ACCOUNT SETTINGS
+                SETTINGS
             </div>
 
             <nav class="settings-navigation">
 
-                <button class="settings-nav-item active" data-settings-page="profile">
+                <button class="settings-nav-item active" data-settings-page="account">
                     <span>01</span>
-                    <span>My Profile</span>
+                    <span>Account</span>
                 </button>
 
                 <button class="settings-nav-item" data-settings-page="business">
                     <span>02</span>
-                    <span>Business Information</span>
+                    <span>Business Details</span>
                 </button>
 
                 <button class="settings-nav-item" data-settings-page="appearance">
@@ -50,17 +108,17 @@
 
                 <button class="settings-nav-item" data-settings-page="security">
                     <span>04</span>
-                    <span>Security & Devices</span>
+                    <span>Security</span>
                 </button>
 
                 <button class="settings-nav-item" data-settings-page="subscription">
                     <span>05</span>
-                    <span>Subscription & Billing</span>
+                    <span>Subscription</span>
                 </button>
 
-                <button class="settings-nav-item" data-settings-page="help">
+                <button class="settings-nav-item" data-settings-page="data">
                     <span>06</span>
-                    <span>Help & Support</span>
+                    <span>Business Data</span>
                 </button>
 
                 <button class="settings-nav-item" data-settings-page="about">
@@ -68,22 +126,14 @@
                     <span>About WIN</span>
                 </button>
 
-                <button class="settings-nav-item" data-settings-page="data">
-                    <span>08</span>
-                    <span>Data Management</span>
-                </button>
-
             </nav>
 
+            <!-- BACK TO DASHBOARD ONLY -->
             <div class="settings-sidebar-bottom">
 
                 <a href="/dashboard.html" class="back-dashboard-link">
                     ← Back to Dashboard
                 </a>
-
-                <button type="button" id="settingsLogoutButton" class="settings-logout-button">
-                    Log Out
-                </button>
 
             </div>
 
@@ -122,13 +172,13 @@
             </div>
 
 
-            <!-- 01. MY PROFILE -->
-            <section class="settings-section active" id="settings-profile">
+            <!-- 01. ACCOUNT -->
+            <section class="settings-section active" id="settings-account">
 
                 <div class="settings-section-heading">
-                    <span>ACCOUNT</span>
-                    <h2>My Profile</h2>
-                    <p>Manage your personal account information.</p>
+                    <span>YOUR ACCOUNT</span>
+                    <h2>Account</h2>
+                    <p>Your WIN Business Suite account information.</p>
                 </div>
 
                 <div class="settings-card">
@@ -141,112 +191,52 @@
 
                         <div>
                             <h3 id="profileDisplayName">
-                                Loading profile...
+                                Loading account...
                             </h3>
 
                             <p id="profileDisplayRole">
                                 Account information
                             </p>
-
-                            <small>
-                                Profile photo upload — Coming Soon
-                            </small>
                         </div>
 
                     </div>
 
-                    <form id="profileForm">
+                    <div class="settings-information">
 
-                        <div class="settings-form-grid">
-
-                            <div class="settings-field">
-                                <label for="profileFullName">
-                                    Full Name
-                                </label>
-
-                                <input type="text"
-                                    id="profileFullName"
-                                    name="full_name"
-                                    maxlength="100"
-                                    required>
-                            </div>
-
-                            <div class="settings-field">
-                                <label for="profileEmail">
-                                    Email Address
-                                </label>
-
-                                <input type="email"
-                                    id="profileEmail"
-                                    name="email"
-                                    maxlength="254"
-                                    required>
-                            </div>
-
-                            <div class="settings-field">
-                                <label for="profilePhone">
-                                    Phone Number
-                                </label>
-
-                                <input type="tel"
-                                    id="profilePhone"
-                                    name="phone"
-                                    maxlength="30">
-                            </div>
-
-                            <div class="settings-field">
-                                <label>Account Role</label>
-
-                                <input type="text"
-                                    id="profileRole"
-                                    readonly>
-                            </div>
-
+                        <div class="settings-field">
+                            <label>Account Name</label>
+                            <p id="profileFullName">Loading...</p>
                         </div>
 
-                        <div class="settings-information">
+                        <div class="settings-field">
+                            <label>Email Address</label>
+                            <p id="profileEmail">Loading...</p>
+                        </div>
+
+                    </div>
+
+                    <div class="settings-information">
+                        <p>
                             Account created:
-                            <strong id="profileCreatedAt">
-                                Loading...
-                            </strong>
-                        </div>
-
-                        <button type="submit" class="settings-primary-button">
-                            Save Profile
-                        </button>
-
-                    </form>
+                            <strong id="profileCreatedAt">Loading...</strong>
+                        </p>
+                    </div>
 
                 </div>
 
             </section>
 
 
-            <!-- 02. BUSINESS INFORMATION -->
+            <!-- 02. BUSINESS DETAILS -->
             <section class="settings-section" id="settings-business">
 
                 <div class="settings-section-heading">
                     <span>YOUR BUSINESS</span>
-                    <h2>Business Information</h2>
-                    <p>
-                        Manage the official information of your business.
-                    </p>
+                    <h2>Business Details</h2>
+                    <p>Manage the basic information of your business.</p>
                 </div>
 
                 <div class="settings-card">
-
-                    <div class="settings-logo-area">
-
-                        <div class="settings-business-logo">
-                            WIN
-                        </div>
-
-                        <div>
-                            <h3>Business Logo</h3>
-                            <p>Business logo upload — Coming Soon</p>
-                        </div>
-
-                    </div>
 
                     <form id="businessSettingsForm">
 
@@ -260,6 +250,7 @@
                                 <input type="text"
                                     id="businessName"
                                     name="business_name"
+                                    maxlength="150"
                                     required>
                             </div>
 
@@ -270,105 +261,14 @@
 
                                 <input type="text"
                                     id="businessType"
-                                    name="business_type">
-                            </div>
-
-                            <div class="settings-field">
-                                <label for="businessEmail">
-                                    Business Email
-                                </label>
-
-                                <input type="email"
-                                    id="businessEmail"
-                                    name="business_email">
-                            </div>
-
-                            <div class="settings-field">
-                                <label for="businessPhone">
-                                    Business Phone
-                                </label>
-
-                                <input type="tel"
-                                    id="businessPhone"
-                                    name="business_phone">
-                            </div>
-
-                            <div class="settings-field">
-                                <label for="businessCountry">
-                                    Country
-                                </label>
-
-                                <input type="text"
-                                    id="businessCountry"
-                                    name="country">
-                            </div>
-
-                            <div class="settings-field">
-                                <label for="businessCurrency">
-                                    Business Currency
-                                </label>
-
-                                <select id="businessCurrency" name="currency">
-
-                                    <option value="KES">
-                                        KES — Kenyan Shilling
-                                    </option>
-
-                                    <option value="USD">
-                                        USD — US Dollar
-                                    </option>
-
-                                    <option value="UGX">
-                                        UGX — Ugandan Shilling
-                                    </option>
-
-                                    <option value="TZS">
-                                        TZS — Tanzanian Shilling
-                                    </option>
-
-                                    <option value="ETB">
-                                        ETB — Ethiopian Birr
-                                    </option>
-
-                                    <option value="SOS">
-                                        SOS — Somali Shilling
-                                    </option>
-
-                                    <option value="EUR">
-                                        EUR — Euro
-                                    </option>
-
-                                    <option value="GBP">
-                                        GBP — British Pound
-                                    </option>
-
-                                </select>
-                            </div>
-
-                            <div class="settings-field">
-                                <label for="businessAddress">
-                                    Business Address
-                                </label>
-
-                                <input type="text"
-                                    id="businessAddress"
-                                    name="address">
-                            </div>
-
-                            <div class="settings-field">
-                                <label for="businessRegistration">
-                                    Registration Number
-                                </label>
-
-                                <input type="text"
-                                    id="businessRegistration"
-                                    name="registration_number">
+                                    name="business_type"
+                                    maxlength="100">
                             </div>
 
                         </div>
 
                         <button type="submit" class="settings-primary-button">
-                            Save Business Information
+                            Save Changes
                         </button>
 
                     </form>
@@ -384,56 +284,47 @@
                 <div class="settings-section-heading">
                     <span>PERSONALIZATION</span>
                     <h2>Appearance</h2>
-                    <p>
-                        Choose how WIN Business Suite looks on your device.
-                    </p>
+                    <p>Customize how WIN looks on your device.</p>
                 </div>
 
                 <div class="settings-card">
 
-                    <h3>Choose Your Theme</h3>
+                    <div class="settings-data-item">
 
-                    <div class="settings-theme-options">
+                        <div>
+                            <h3>Dark Mode</h3>
+                            <p>Use a dark appearance across WIN Business Suite.</p>
+                        </div>
 
-                        <label class="theme-option">
+                        <label class="settings-theme-switch" for="darkModeToggle">
+                            <input type="checkbox"
+                                id="darkModeToggle"
+                                name="theme"
+                                value="dark"
+                                checked>
 
-                            <input type="radio" name="theme" value="dark">
-
-                            <span class="theme-preview dark-preview">
-                                <span></span>
-                                <strong>Dark Mode</strong>
-                            </span>
-
-                        </label>
-
-                        <label class="theme-option">
-
-                            <input type="radio" name="theme" value="light">
-
-                            <span class="theme-preview light-preview">
-                                <span></span>
-                                <strong>Light Mode</strong>
-                            </span>
-
-                        </label>
-
-                        <label class="theme-option">
-
-                            <input type="radio" name="theme" value="system">
-
-                            <span class="theme-preview system-preview">
-                                <span></span>
-                                <strong>System Default</strong>
-                            </span>
-
+                            <span class="settings-theme-slider"></span>
                         </label>
 
                     </div>
 
+                    <!-- Compatibility controls for existing settings.js -->
+                    <input type="radio"
+                        name="theme"
+                        value="light"
+                        id="lightThemeOption"
+                        hidden>
+
+                    <input type="radio"
+                        name="theme"
+                        value="system"
+                        id="systemThemeOption"
+                        hidden>
+
                     <button type="button"
                         id="saveThemeButton"
                         class="settings-primary-button">
-                        Apply Theme
+                        Save Appearance
                     </button>
 
                 </div>
@@ -446,10 +337,8 @@
 
                 <div class="settings-section-heading">
                     <span>ACCOUNT PROTECTION</span>
-                    <h2>Security & Devices</h2>
-                    <p>
-                        Protect your account and manage account security.
-                    </p>
+                    <h2>Security</h2>
+                    <p>Protect your account and manage access.</p>
                 </div>
 
                 <div class="settings-card">
@@ -518,14 +407,12 @@
                     <h3>Devices & Sessions</h3>
 
                     <div class="settings-coming-soon">
-
                         <strong>Coming Soon</strong>
 
                         <p>
                             Active device management, login history
                             and remote logout are not yet available.
                         </p>
-
                     </div>
 
                 </div>
@@ -538,10 +425,8 @@
 
                 <div class="settings-section-heading">
                     <span>YOUR PLAN</span>
-                    <h2>Subscription & Billing</h2>
-                    <p>
-                        View your plan and manage your subscription.
-                    </p>
+                    <h2>Subscription</h2>
+                    <p>View your plan and choose your WIN Pro subscription.</p>
                 </div>
 
                 <div class="settings-card">
@@ -561,8 +446,26 @@
                         <div class="settings-plan-card">
                             <h3>WIN Pro Yearly</h3>
                             <strong>KSh 10,000</strong>
-                            <p>Per year — Save KSh 2,000</p>
+                            <p>Per year · Save KSh 2,000</p>
                         </div>
+
+                    </div>
+
+                    <div class="settings-information">
+
+                        <h3>Subscribe to WIN Pro</h3>
+
+                        <p>
+                            Contact the WIN team through WhatsApp
+                            for subscription upgrades and renewals.
+                        </p>
+
+                        <a class="settings-primary-button"
+                            href="https://wa.me/254788819909?text=Hello%20WIN%20Business%20Suite%2C%20I%20would%20like%20to%20subscribe%20to%20WIN%20Pro."
+                            target="_blank"
+                            rel="noopener noreferrer">
+                            Subscribe through WhatsApp
+                        </a>
 
                     </div>
 
@@ -570,269 +473,167 @@
                         M-Pesa and card payments — Coming Soon.
                     </p>
 
-                    <div class="settings-information">
-                        <h3>Need Subscription Assistance?</h3>
-
-                        <p>
-                            Contact the WIN team through WhatsApp for
-                            subscription upgrades, renewals and billing assistance.
-                        </p>
-
-                        <a class="settings-primary-button"
-                            href="https://wa.me/254788819909?text=Hello%20WIN%20Business%20Suite%2C%20I%20would%20like%20assistance%20with%20upgrading%20or%20renewing%20my%20subscription."
-                            target="_blank"
-                            rel="noopener noreferrer">
-                            Request Upgrade via WhatsApp
-                        </a>
-                    </div>
-
-                    <div class="settings-information">
-                        <h3>Payment History</h3>
-
-                        <p>
-                            Payment history will appear here when payment
-                            processing becomes available.
-                        </p>
-                    </div>
-
                 </div>
 
             </section>
 
 
-            <!-- 06. HELP & SUPPORT -->
-            <section class="settings-section" id="settings-help">
+            <!-- 06. BUSINESS DATA -->
+            <section class="settings-section" id="settings-data">
 
                 <div class="settings-section-heading">
-                    <span>WE ARE HERE TO HELP</span>
-                    <h2>Help & Support</h2>
+                    <span>YOUR BUSINESS RECORDS</span>
+                    <h2>Business Data</h2>
                     <p>
-                        Find guidance, answers and assistance with WIN Business Suite.
+                        Export your records, manage backups and
+                        monitor your business data.
                     </p>
                 </div>
 
                 <div class="settings-card">
 
-                    <!-- WHATSAPP SUPPORT -->
-                    <div class="settings-help-item">
+                    <!-- EXPORT BUSINESS DATA -->
+                    <div class="settings-information">
 
-                        <div>
-                            <h3>WhatsApp Support</h3>
+                        <h3>Export Business Data</h3>
 
-                            <p>
-                                Contact the WIN support team directly for
-                                assistance with your account or business.
+                        <p>
+                            Create a business-specific export of supported
+                            records. Export files should be stored securely.
+                        </p>
+
+                        <strong>Export format: JSON</strong>
+
+                        <p>
+                            JSON exports preserve structured business
+                            records for data review.
+                        </p>
+
+                        <button type="button"
+                            id="exportBusinessDataButton"
+                            class="settings-primary-button">
+                            Export Business Data
+                        </button>
+
+                        <p class="settings-help-text"
+                            id="dataExportMessage"
+                            aria-live="polite">
+                        </p>
+
+                    </div>
+
+
+                    <!-- BACKUPS & RECOVERY -->
+                    <div class="settings-information">
+
+                        <h3>Backups & Recovery</h3>
+
+                        <p>
+                            Create a separate business-data backup
+                            and review backups available to your account.
+                        </p>
+
+                        <button type="button"
+                            id="createBusinessBackupButton"
+                            class="settings-primary-button">
+                            Create Business Backup
+                        </button>
+
+                        <div class="settings-information">
+
+                            <h3>Available Backups</h3>
+
+                            <p id="backupListDescription">
+                                Backup information has not been loaded yet.
                             </p>
 
-                            <small>
-                                Official Support Channel · +254 788 819 909
-                            </small>
+                            <div id="businessBackupList" aria-live="polite">
+                            </div>
+
+                            <button type="button"
+                                id="refreshBackupListButton"
+                                class="settings-secondary-button">
+                                Refresh Backup List
+                            </button>
+
                         </div>
 
-                        <a class="settings-primary-button"
-                            href="https://wa.me/254788819909?text=Hello%20WIN%20Business%20Suite%20Support%2C%20I%20need%20assistance."
-                            target="_blank"
-                            rel="noopener noreferrer">
-                            Chat on WhatsApp
-                        </a>
+                        <div class="settings-coming-soon">
 
-                    </div>
+                            <strong>Restore & Recovery — Coming Soon</strong>
 
+                            <p>
+                                Restoring a backup requires additional
+                                validation and recovery safeguards.
+                                It is not available yet.
+                            </p>
 
-                    <!-- HOW TO USE WIN -->
-                    <div class="settings-information">
+                        </div>
 
-                        <h3>How to Use WIN Business Suite</h3>
-
-                        <p>
-                            Follow these guides to understand the main
-                            features of WIN Business Suite.
+                        <p class="settings-help-text"
+                            id="backupManagementMessage"
+                            aria-live="polite">
                         </p>
 
-                        <details>
-                            <summary>1. Overview Dashboard</summary>
-                            <p>
-                                Open Overview to see your business summary
-                                and access the main business modules.
-                            </p>
-                        </details>
-
-                        <details>
-                            <summary>2. Sales & POS</summary>
-                            <p>
-                                Open Sales & POS to record business sales
-                                and review your sales activity.
-                            </p>
-                        </details>
-
-                        <details>
-                            <summary>3. Inventory</summary>
-                            <p>
-                                Use Inventory to manage your products,
-                                quantities and stock records.
-                            </p>
-                        </details>
-
-                        <details>
-                            <summary>4. Debtor Management</summary>
-                            <p>
-                                Use Debtor Management to manage customer
-                                debts, outstanding balances and recorded payments.
-                            </p>
-                        </details>
-
-                        <details>
-                            <summary>5. Finance</summary>
-                            <p>
-                                Open Finance to review financial information,
-                                expenses, other income and financial reports.
-                            </p>
-                        </details>
-
-                        <details>
-                            <summary>6. Account Settings</summary>
-                            <p>
-                                Use Settings to manage your profile, business
-                                information, appearance, security, subscription,
-                                support and business data.
-                            </p>
-                        </details>
-
                     </div>
 
 
-                    <!-- FREQUENTLY ASKED QUESTIONS -->
+                    <!-- STORAGE & SERVER -->
                     <div class="settings-information">
 
-                        <h3>Frequently Asked Questions</h3>
+                        <h3>Storage & Server</h3>
 
-                        <details>
-                            <summary>What is WIN Business Suite?</summary>
-                            <p>
-                                WIN Business Suite is a business management
-                                platform designed to help businesses manage
-                                sales, inventory, debtors and finances from
-                                one platform.
-                            </p>
-                        </details>
+                        <div class="settings-data-item">
 
-                        <details>
-                            <summary>How do I update my business information?</summary>
-                            <p>
-                                Open Settings, select Business Information,
-                                update your details and select Save Business Information.
-                            </p>
-                        </details>
+                            <div>
+                                <h3>WIN Server</h3>
 
-                        <details>
-                            <summary>How do I change my password?</summary>
-                            <p>
-                                Open Settings, select Security & Devices,
-                                complete the password fields and select Change Password.
-                            </p>
-                        </details>
+                                <p id="dataServerDescription">
+                                    Checking your server connection...
+                                </p>
+                            </div>
 
-                        <details>
-                            <summary>How can I upgrade or renew my subscription?</summary>
-                            <p>
-                                Open Subscription & Billing and select
-                                Request Upgrade via WhatsApp to contact the WIN team.
-                            </p>
-                        </details>
+                            <span class="settings-status" id="dataServerStatus">
+                                Checking...
+                            </span>
 
-                        <details>
-                            <summary>How do I contact WIN support?</summary>
-                            <p>
-                                Use the Chat on WhatsApp button in Help & Support.
-                                WhatsApp is the official WIN support channel.
-                            </p>
-                        </details>
+                        </div>
 
-                        <details>
-                            <summary>Are M-Pesa and card payments available?</summary>
-                            <p>
-                                M-Pesa and card payment integration is not
-                                yet available. Contact WIN through WhatsApp
-                                for subscription assistance.
-                            </p>
-                        </details>
+                        <button type="button"
+                            id="refreshDataStatusButton"
+                            class="settings-primary-button">
+                            Refresh Connection
+                        </button>
 
-                    </div>
+                        <div class="settings-data-item">
 
+                            <div>
+                                <h3>Business Database Storage</h3>
 
-                    <!-- REPORT A PROBLEM -->
-                    <div class="settings-information">
+                                <p id="dataStorageDescription">
+                                    Waiting for storage measurement...
+                                </p>
+                            </div>
 
-                        <h3>Report a Problem</h3>
+                            <span class="settings-status" id="dataStorageStatus">
+                                Checking...
+                            </span>
 
-                        <p>
-                            Having trouble with your account or a WIN feature?
-                            Send the support team a description of the problem
-                            through WhatsApp.
-                        </p>
+                        </div>
 
-                        <a class="settings-primary-button"
-                            href="https://wa.me/254788819909?text=Hello%20WIN%20Support%2C%20I%20would%20like%20to%20report%20a%20problem%20with%20WIN%20Business%20Suite.%0A%0ADescription%20of%20the%20problem%3A%20"
-                            target="_blank"
-                            rel="noopener noreferrer">
-                            Report a Problem via WhatsApp
-                        </a>
+                        <div class="settings-information" id="dataStorageDetails">
+                            Storage information will appear here.
+                        </div>
 
-                    </div>
+                        <button type="button"
+                            id="refreshStorageButton"
+                            class="settings-secondary-button">
+                            Refresh Storage Information
+                        </button>
 
-
-                    <!-- TROUBLESHOOTING -->
-                    <div class="settings-information">
-
-                        <h3>Troubleshooting</h3>
-
-                        <p>
-                            Try these steps if you experience a problem
-                            while using WIN Business Suite.
-                        </p>
-
-                        <details>
-                            <summary>WIN is not loading</summary>
-                            <p>
-                                Check your internet connection, refresh
-                                the page and try again. If the problem
-                                continues, contact support on WhatsApp.
-                            </p>
-                        </details>
-
-                        <details>
-                            <summary>I cannot log in</summary>
-                            <p>
-                                Check that you entered the correct email
-                                and password. If you still cannot access
-                                your account, contact WIN Support.
-                            </p>
-                        </details>
-
-                        <details>
-                            <summary>My information is not updating</summary>
-                            <p>
-                                Check your connection and try saving again.
-                                If the issue continues, contact support
-                                and explain what happened.
-                            </p>
-                        </details>
-
-                        <details>
-                            <summary>A page or feature is not responding</summary>
-                            <p>
-                                Refresh WIN and try again. If the issue
-                                continues, report the page and the action
-                                you were taking to support.
-                            </p>
-                        </details>
-
-                        <p>
-                            <a href="https://wa.me/254788819909?text=Hello%20WIN%20Support%2C%20I%20need%20help%20troubleshooting%20an%20issue."
-                                target="_blank"
-                                rel="noopener noreferrer">
-                                Contact WhatsApp Support
-                            </a>
+                        <p class="settings-help-text">
+                            Connection status checks the current WIN server.
+                            It does not mean your account is automatically backed up.
                         </p>
 
                     </div>
@@ -848,9 +649,7 @@
                 <div class="settings-section-heading">
                     <span>ABOUT THE PRODUCT</span>
                     <h2>About WIN</h2>
-                    <p>
-                        Learn about WIN Business Suite and the company behind it.
-                    </p>
+                    <p>Learn about WIN Business Suite and the company behind it.</p>
                 </div>
 
                 <div class="settings-card">
@@ -910,7 +709,6 @@
 
                         <p>
                             <strong>Email:</strong>
-
                             <a href="mailto:winbusinesssuite@gmail.com">
                                 winbusinesssuite@gmail.com
                             </a>
@@ -923,7 +721,6 @@
 
                         <p>
                             <strong>Official Support Channel:</strong>
-
                             <a href="https://wa.me/254788819909?text=Hello%20WIN%20Business%20Suite%20Support%2C%20I%20need%20assistance."
                                 target="_blank"
                                 rel="noopener noreferrer">
@@ -943,13 +740,7 @@
                         </p>
 
                         <p>
-                            <strong>Version:</strong>
-                            1.0.0
-                        </p>
-
-                        <p>
                             <strong>Terms and Conditions:</strong>
-
                             <a href="/terms-and-conditions.html">
                                 Read Terms and Conditions
                             </a>
@@ -957,7 +748,6 @@
 
                         <p>
                             <strong>Privacy Policy:</strong>
-
                             <a href="/privacy-policy.html">
                                 Read Privacy Policy
                             </a>
@@ -974,184 +764,21 @@
             </section>
 
 
-            <!-- 08. DATA MANAGEMENT -->
-            <section class="settings-section" id="settings-data">
+            <!-- LOG OUT: FULL-WIDTH STRIP AFTER ABOUT WIN -->
+            <div class="settings-logout-area">
 
-                <div class="settings-section-heading">
-                    <span>YOUR BUSINESS DATA</span>
-                    <h2>Data Management</h2>
-                    <p>
-                        Monitor your business data, check storage,
-                        export records and manage backups.
-                    </p>
-                </div>
+                <button type="button"
+                    id="settingsLogoutButton"
+                    class="settings-logout-strip">
+                    Log Out
+                </button>
 
+            </div>
 
-                <!-- SERVER CONNECTION -->
-                <div class="settings-card">
-
-                    <h3>Server Connection</h3>
-
-                    <div class="settings-data-item">
-
-                        <div>
-                            <h3>WIN Server</h3>
-
-                            <p id="dataServerDescription">
-                                Checking your server connection...
-                            </p>
-                        </div>
-
-                        <span class="settings-status" id="dataServerStatus">
-                            Checking...
-                        </span>
-
-                    </div>
-
-                    <button type="button"
-                        id="refreshDataStatusButton"
-                        class="settings-primary-button">
-                        Refresh Connection
-                    </button>
-
-                    <p class="settings-help-text">
-                        Connection status checks the current WIN server.
-                        It does not mean your account is hosted on a cloud
-                        platform or automatically backed up.
-                    </p>
-
-                </div>
-
-
-                <!-- STORAGE USAGE -->
-                <div class="settings-card">
-
-                    <h3>Storage Usage</h3>
-
-                    <div class="settings-data-item">
-
-                        <div>
-                            <h3>Business Database Storage</h3>
-
-                            <p id="dataStorageDescription">
-                                Waiting for storage measurement...
-                            </p>
-                        </div>
-
-                        <span class="settings-status" id="dataStorageStatus">
-                            Checking...
-                        </span>
-
-                    </div>
-
-                    <div class="settings-information" id="dataStorageDetails">
-                        Storage information will appear here.
-                    </div>
-
-                    <button type="button"
-                        id="refreshStorageButton"
-                        class="settings-secondary-button">
-                        Refresh Storage Information
-                    </button>
-
-                </div>
-
-
-                <!-- DATA EXPORT -->
-                <div class="settings-card">
-
-                    <h3>Data Export</h3>
-
-                    <p class="settings-help-text">
-                        Create a business-specific export of supported
-                        records. Export files should be stored securely.
-                    </p>
-
-                    <div class="settings-information">
-
-                        <strong>Export format: JSON</strong>
-
-                        <p>
-                            JSON exports preserve structured business
-                            records and can be used for data review.
-                        </p>
-
-                    </div>
-
-                    <button type="button"
-                        id="exportBusinessDataButton"
-                        class="settings-primary-button">
-                        Export My Business Data
-                    </button>
-
-                    <p class="settings-help-text"
-                        id="dataExportMessage"
-                        aria-live="polite">
-                    </p>
-
-                </div>
-
-
-                <!-- BACKUPS -->
-                <div class="settings-card">
-
-                    <h3>Backups & Recovery</h3>
-
-                    <p class="settings-help-text">
-                        Create a separate business-data backup and review
-                        the backups available to your account.
-                    </p>
-
-                    <button type="button"
-                        id="createBusinessBackupButton"
-                        class="settings-primary-button">
-                        Create Business Backup
-                    </button>
-
-                    <div class="settings-information">
-
-                        <h3>Available Backups</h3>
-
-                        <p id="backupListDescription">
-                            Backup information has not been loaded yet.
-                        </p>
-
-                        <div id="businessBackupList" aria-live="polite">
-                        </div>
-
-                        <button type="button"
-                            id="refreshBackupListButton"
-                            class="settings-secondary-button">
-                            Refresh Backup List
-                        </button>
-
-                    </div>
-
-                    <div class="settings-coming-soon">
-
-                        <strong>Restore & Recovery — Coming Soon</strong>
-
-                        <p>
-                            Restoring a backup requires additional
-                            validation and recovery safeguards. It is
-                            not available yet.
-                        </p>
-
-                    </div>
-
-                    <p class="settings-help-text"
-                        id="backupManagementMessage"
-                        aria-live="polite">
-                    </p>
-
-                </div>
-
-            </section>
-
-
-            <footer class="settings-footer">
-                WIN Business Suite · Manage Everything. Grow Smarter.
-            </footer>
+            <!-- VERSION: CENTRED UNDER LOG OUT -->
+            <div class="settings-app-version">
+                Version 1.2.0
+            </div>
 
         </main>
 

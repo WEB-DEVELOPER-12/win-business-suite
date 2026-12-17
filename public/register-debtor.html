@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0b1b33">
-  <title>Register New Debtor | WIN Business Suite</title>
+  <meta name="theme-color" content="#000000">
+  <title>Add Debt | WIN Business Suite</title>
 
   <link rel="stylesheet" href="/css/dashboard-command.css">
 
@@ -14,313 +14,445 @@
       box-sizing: border-box;
     }
 
+    [hidden] {
+      display: none !important;
+    }
+
     body {
       margin: 0;
-      background: #f4f7fb;
-      color: #17243a;
+      background: #000;
+      color: #fff;
       font-family: Arial, sans-serif;
     }
 
-    .register-page {
+    .add-debt-page {
       width: 100%;
-      max-width: 760px;
+      max-width: 600px;
       margin: 0 auto;
-      padding: 18px;
+      padding: 16px 16px 35px;
     }
 
-    .register-topbar {
+    .page-header {
+      position: relative;
       display: flex;
       align-items: center;
-      gap: 14px;
-      margin-bottom: 24px;
+      justify-content: center;
+      min-height: 42px;
+      margin-bottom: 18px;
     }
 
     .back-button {
-      display: inline-flex;
+      position: absolute;
+      left: 0;
+      display: flex;
       align-items: center;
       justify-content: center;
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: #e8f2fc;
-      color: #0878c9;
-      text-decoration: none;
-      font-size: 22px;
-      font-weight: bold;
-    }
-
-    .register-heading h1 {
-      margin: 0;
-      color: #10213b;
-      font-size: 22px;
-    }
-
-    .register-heading p {
-      margin: 5px 0 0;
-      color: #718096;
-      font-size: 13px;
-    }
-
-    .register-card {
-      background: #fff;
-      border: 1px solid #e5eaf1;
-      border-radius: 15px;
-      padding: 22px;
-      box-shadow: 0 4px 18px rgba(16, 33, 59, 0.04);
-    }
-
-    .register-card h2 {
-      margin: 0 0 6px;
-      color: #10213b;
-      font-size: 18px;
-    }
-
-    .form-description {
-      margin: 0 0 22px;
-      color: #718096;
-      font-size: 13px;
-      line-height: 1.5;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-    }
-
-    .form-group {
-      min-width: 0;
-    }
-
-    .form-group.full-width {
-      grid-column: 1 / -1;
-    }
-
-    .form-group label {
-      display: block;
-      margin-bottom: 7px;
-      color: #34445c;
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    .form-group input,
-    .form-group textarea {
-      display: block;
-      width: 100%;
-      min-width: 0;
-      padding: 12px;
-      border: 1px solid #dce3ed;
+      width: 34px;
+      height: 34px;
       border-radius: 9px;
-      background: #fff;
-      color: #17243a;
-      font: inherit;
-      font-size: 14px;
+      background: #151515;
+      color: #fff;
+      text-decoration: none;
+      font-size: 21px;
+    }
+
+    .page-header h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .search-box {
+      width: 100%;
+      height: 42px;
+      padding: 0 13px;
+      margin-bottom: 17px;
+      border: 1px solid #292929;
+      border-radius: 9px;
+      background: #101010;
+      color: #fff;
+      font-size: 13px;
       outline: none;
     }
 
-    .form-group input:focus,
-    .form-group textarea:focus {
-      border-color: #1686d9;
-      box-shadow: 0 0 0 3px rgba(22, 134, 217, 0.10);
+    .search-box:focus,
+    .compact-input:focus {
+      border-color: #00c98b;
     }
 
-    .form-group textarea {
-      min-height: 90px;
-      resize: vertical;
-    }
-
-    .form-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-      margin-top: 22px;
-    }
-
-    .cancel-button,
-    .save-button {
-      min-height: 42px;
-      padding: 0 18px;
-      border: 0;
-      border-radius: 9px;
-      font-size: 14px;
+    .section-title {
+      margin: 0 0 9px;
+      font-size: 13px;
       font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .cancel-button {
-      background: #edf1f6;
-      color: #40516a;
-    }
-
-    .save-button {
-      background: #0878c9;
       color: #fff;
     }
 
-    .save-button:hover {
-      background: #0668ae;
+    .product-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
     }
 
-    .save-button:disabled {
-      opacity: 0.65;
+    .product-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 54px;
+      padding: 9px 11px;
+      border: 1px solid #242424;
+      border-radius: 9px;
+      background: #101010;
+    }
+
+    .product-info {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px 9px;
+      min-width: 0;
+    }
+
+    .product-name {
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .product-meta {
+      color: #aaa;
+      font-size: 10px;
+    }
+
+    .add-product-button {
+      flex: 0 0 29px;
+      width: 29px;
+      height: 29px;
+      border: 0;
+      border-radius: 7px;
+      background: #00c98b;
+      color: #000;
+      font-size: 21px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .add-product-button:disabled {
+      opacity: 0.4;
       cursor: not-allowed;
     }
 
-    #debtorFormMessage {
-      margin-top: 14px;
-      font-size: 13px;
+    .empty-products {
+      padding: 15px;
+      border: 1px solid #242424;
+      border-radius: 9px;
+      color: #888;
+      background: #101010;
+      text-align: center;
+      font-size: 12px;
     }
 
-    @media (max-width: 520px) {
-      .register-page {
-        padding: 14px;
+    .selected-card {
+      margin-top: 17px;
+      padding: 12px;
+      border: 1px solid #292929;
+      border-radius: 10px;
+      background: #101010;
+    }
+
+    .selected-heading {
+      margin: 0 0 9px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .selected-products {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .selected-product {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #292929;
+    }
+
+    .selected-product-info {
+      min-width: 0;
+    }
+
+    .selected-product-name {
+      margin: 0 0 4px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .selected-product-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 9px;
+      color: #aaa;
+      font-size: 10px;
+    }
+
+    .quantity-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .quantity-button {
+      width: 24px;
+      height: 24px;
+      border: 0;
+      border-radius: 6px;
+      background: #252525;
+      color: #fff;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .quantity-value {
+      min-width: 12px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .customer-fields {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    .field-group label {
+      display: block;
+      margin-bottom: 4px;
+      color: #ddd;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .compact-input {
+      display: block;
+      width: 100%;
+      height: 34px;
+      padding: 0 9px;
+      border: 1px solid #303030;
+      border-radius: 7px;
+      background: #080808;
+      color: #fff;
+      font-family: inherit;
+      font-size: 11px;
+      outline: none;
+    }
+
+    .compact-input::placeholder {
+      color: #777;
+    }
+
+    .discount-section {
+      margin-top: 11px;
+      padding-top: 10px;
+      border-top: 1px solid #292929;
+    }
+
+    .discount-hint {
+      margin: 4px 0 0;
+      color: #888;
+      font-size: 10px;
+    }
+
+    .bottom-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .total-label {
+      margin: 0 0 3px;
+      color: #aaa;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .total-amount {
+      margin: 0;
+      color: #00c98b;
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .record-debt-button {
+      min-height: 38px;
+      padding: 0 17px;
+      border: 0;
+      border-radius: 8px;
+      background: #00c98b;
+      color: #000;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .record-debt-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    #debtFormMessage {
+      margin-top: 10px;
+      font-size: 11px;
+    }
+
+    @media (max-width: 380px) {
+      .add-debt-page {
+        padding: 12px;
       }
 
-      .register-topbar {
-        margin-bottom: 18px;
+      .product-info {
+        gap: 4px 6px;
       }
 
-      .register-heading h1 {
-        font-size: 19px;
+      .product-name {
+        font-size: 11px;
       }
 
-      .register-card {
-        padding: 17px;
-        border-radius: 12px;
+      .product-meta {
+        font-size: 9px;
       }
 
-      .form-grid {
-        grid-template-columns: 1fr;
-        gap: 14px;
-      }
-
-      .form-group.full-width {
-        grid-column: auto;
-      }
-
-      .form-actions {
-        flex-direction: column-reverse;
-      }
-
-      .cancel-button,
-      .save-button {
-        width: 100%;
+      .selected-card {
+        padding: 10px;
       }
     }
   </style>
 </head>
 
 <body>
-  <main class="register-page">
+  <main class="add-debt-page">
 
-    <header class="register-topbar">
-      <a href="/debtors.html" class="back-button" aria-label="Back to Debtors">
+    <header class="page-header">
+      <a href="/debtors.html" class="back-button" aria-label="Back">
         &#8592;
       </a>
-
-      <div class="register-heading">
-        <h1>Register New Debtor</h1>
-        <p>Add a customer to your debtor accounts</p>
-      </div>
+      <h1>Add Debt</h1>
     </header>
 
-    <section class="register-card">
-      <h2>Debtor Information</h2>
-      <p class="form-description">
-        Enter the customer's details below to create a debtor account.
-      </p>
+    <input
+      type="search"
+      id="productSearch"
+      class="search-box"
+      placeholder="Search product or category..."
+      autocomplete="off"
+    >
 
-      <form id="debtorForm">
-        <div class="form-grid">
+    <section>
+      <h5 class="section-title">Product</h5>
 
-          <div class="form-group full-width">
-            <label for="fullName">Full Name *</label>
+      <div id="productList" class="product-list">
+        <!-- Products will be loaded here by JavaScript. -->
+      </div>
+    </section>
+
+    <form id="addDebtForm">
+
+      <section class="selected-card" id="selectedCard" hidden>
+        <h5 class="selected-heading">Selected Products</h5>
+
+        <div id="selectedProducts" class="selected-products">
+          <!-- Selected products will appear here. -->
+        </div>
+
+        <div class="customer-fields">
+
+          <div class="field-group">
+            <label for="customerName">Customer Name</label>
             <input
               type="text"
-              id="fullName"
-              name="fullName"
-              placeholder="Enter customer's full name"
+              id="customerName"
+              name="customerName"
+              class="compact-input"
+              placeholder="Enter customer name"
               required
             >
           </div>
 
-          <div class="form-group">
-            <label for="phone">Phone Number *</label>
+          <div class="field-group">
+            <label for="customerPhone">Phone Number</label>
             <input
               type="tel"
-              id="phone"
-              name="phone"
+              id="customerPhone"
+              name="customerPhone"
+              class="compact-input"
               placeholder="Enter phone number"
               required
             >
           </div>
 
-          <div class="form-group">
-            <label for="email">Email Address</label>
+          <div class="field-group">
+            <label for="dueDate">Due Date (Optional)</label>
             <input
-              type="email"
-              id="email"
-              name="email"
-              placeholder="Enter email address"
+              type="date"
+              id="dueDate"
+              name="dueDate"
+              class="compact-input"
             >
           </div>
 
-          <div class="form-group full-width">
-            <label for="address">Address</label>
-            <input
-              type="text"
-              id="address"
-              name="address"
-              placeholder="Enter customer's address"
-            >
-          </div>
-
-          <div class="form-group full-width">
-            <label for="creditLimit">Credit Limit (KSh)</label>
+          <div class="field-group discount-section">
+            <label for="debtDiscount">Discount (KSh)</label>
             <input
               type="number"
-              id="creditLimit"
-              name="creditLimit"
+              id="debtDiscount"
+              name="discount"
+              class="compact-input"
+              placeholder="Enter discount amount"
               min="0"
               step="0.01"
-              placeholder="Enter credit limit"
+              value="0"
             >
-          </div>
-
-          <div class="form-group full-width">
-            <label for="notes">Notes</label>
-            <textarea
-              id="notes"
-              name="notes"
-              placeholder="Additional information (optional)"
-            ></textarea>
+            <p class="discount-hint">
+              This discount will be deducted once from the total.
+            </p>
           </div>
 
         </div>
+      </section>
 
-        <div class="form-actions">
-          <a href="/debtors.html" class="cancel-button">Cancel</a>
-
-          <button
-            type="submit"
-            id="saveDebtorButton"
-            class="save-button"
-          >
-            Register Debtor
-          </button>
+      <div class="bottom-actions" id="debtBottomActions" hidden>
+        <div>
+          <p class="total-label">Total</p>
+          <h4 id="debtTotal" class="total-amount">KSh 0.00</h4>
         </div>
 
-        <div id="debtorFormMessage" role="status" aria-live="polite"></div>
-      </form>
-    </section>
+        <button
+          type="submit"
+          id="recordDebtButton"
+          class="record-debt-button"
+        >
+          Record Debt
+        </button>
+      </div>
+
+      <div id="debtFormMessage" role="status" aria-live="polite"></div>
+
+    </form>
 
   </main>
 
-  <script src="/js/debtors.js"></script>
+  <script src="/js/add-debt.js"></script>
 </body>
 </html>

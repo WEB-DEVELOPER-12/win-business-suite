@@ -541,6 +541,49 @@ router.post("/:id/transactions", async (req, res) => {
     const items = req.body.items;
     const notes = cleanText(req.body.notes, 1000);
 
+    // One fixed KSh discount applies to the entire transaction.
+    const rawDiscount =
+        req.body.discount_amount !== undefined
+            ? req.body.discount_amount
+            : req.body.discount;
+
+    const discountAmount =
+        rawDiscount === undefined || rawDiscount === null || rawDiscount === ""
+            ? 0
+            : Number(rawDiscount);
+
+    if (
+        !Number.isFinite(discountAmount) ||
+        discountAmount < 0 ||
+        discountAmount > 1000000000000
+    ) {
+        return res.status(400).json({
+            success: false,
+            message: "Enter a valid discount amount."
+        });
+    }
+
+    // Due date is optional. If provided, it must be a real YYYY-MM-DD date.
+    const rawDueDate = req.body.due_date;
+    let dueDate = null;
+
+    if (
+        rawDueDate !== undefined &&
+        rawDueDate !== null &&
+        rawDueDate !== ""
+    ) {
+        const parsedDueDate = parseDate(rawDueDate);
+
+        if (!parsedDueDate) {
+            return res.status(400).json({
+                success: false,
+                message: "Enter a valid due date."
+            });
+        }
+
+        dueDate = parsedDueDate.date;
+    }
+
     if (
         !Array.isArray(items) ||
         items.length === 0 ||
@@ -621,7 +664,7 @@ router.post("/:id/transactions", async (req, res) => {
         }
 
         const products = [];
-        let totalAmount = 0;
+        let subtotal = 0;
 
         for (const requested of requestedItems) {
             const product = await get(
@@ -667,8 +710,8 @@ router.post("/:id/transactions", async (req, res) => {
                 requested.quantity * price
             );
 
-            totalAmount = roundMoney(
-                totalAmount + lineTotal
+            subtotal = roundMoney(
+                subtotal + lineTotal
             );
 
             products.push({
@@ -677,6 +720,25 @@ router.post("/:id/transactions", async (req, res) => {
                 price,
                 lineTotal
             });
+        }
+
+        if (discountAmount > subtotal) {
+            throw Object.assign(
+                new Error("Discount cannot be greater than the transaction subtotal."),
+                { statusCode: 400 }
+            );
+        }
+
+        // The final debt is the subtotal after subtracting the discount.
+        const finalTotal = roundMoney(
+            subtotal - discountAmount
+        );
+
+        if (finalTotal <= 0) {
+            throw Object.assign(
+                new Error("The final debt amount must be greater than zero."),
+                { statusCode: 400 }
+            );
         }
 
         const currentBalances = await getDebtorBalances(
@@ -690,7 +752,7 @@ router.post("/:id/transactions", async (req, res) => {
         );
 
         const netAfter = roundMoney(
-            currentStatus.net_balance + totalAmount
+            currentStatus.net_balance + finalTotal
         );
 
         const projectedBalance = Math.max(0, netAfter);
@@ -704,7 +766,7 @@ router.post("/:id/transactions", async (req, res) => {
         ) {
             throw Object.assign(
                 new Error(
-                    `This transaction exceeds the debtor's credit limit. Current balance: ${currentStatus.balance.toFixed(2)}. Transaction: ${totalAmount.toFixed(2)}. Credit limit: ${creditLimit.toFixed(2)}.`
+                    `This transaction exceeds the debtor's credit limit. Current balance: ${currentStatus.balance.toFixed(2)}. Transaction: ${finalTotal.toFixed(2)}. Credit limit: ${creditLimit.toFixed(2)}.`
                 ),
                 { statusCode: 400 }
             );
@@ -739,15 +801,19 @@ router.post("/:id/transactions", async (req, res) => {
                 transaction_number,
                 transaction_date,
                 total_amount,
+                discount_amount,
+                due_date,
                 notes,
                 created_by
-            ) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
                 businessId,
                 debtorId,
                 transactionNumber,
                 today.date,
-                totalAmount,
+                finalTotal,
+                roundMoney(discountAmount),
+                dueDate,
                 notes || null,
                 userId
             ]
@@ -852,7 +918,7 @@ router.post("/:id/transactions", async (req, res) => {
                  WHERE id = ?
                    AND status = 'open'`,
                 [
-                    totalAmount,
+                    finalTotal,
                     netAfter,
                     daily.id
                 ]
@@ -881,7 +947,7 @@ router.post("/:id/transactions", async (req, res) => {
                     debtorId,
                     today.date,
                     dailyOpening,
-                    totalAmount,
+                    finalTotal,
                     netAfter
                 ]
             );
@@ -896,7 +962,7 @@ router.post("/:id/transactions", async (req, res) => {
                  WHERE id = ?
                    AND status = 'open'`,
                 [
-                    totalAmount,
+                    finalTotal,
                     netAfter,
                     monthly.id
                 ]
@@ -927,7 +993,7 @@ router.post("/:id/transactions", async (req, res) => {
                     today.year,
                     today.month,
                     monthlyOpening,
-                    totalAmount,
+                    finalTotal,
                     netAfter
                 ]
             );
@@ -945,7 +1011,10 @@ router.post("/:id/transactions", async (req, res) => {
                 transaction_date: today.date,
                 debtor_id: debtorId,
                 debtor_name: debtor.full_name,
-                total_amount: totalAmount,
+                subtotal,
+                discount_amount: roundMoney(discountAmount),
+                due_date: dueDate,
+                total_amount: finalTotal,
                 items: products.map(product => ({
                     product_id: product.id,
                     product_name: product.product_name,
@@ -986,6 +1055,7 @@ router.post("/:id/transactions", async (req, res) => {
 
 // ======================================================
 // RECORD DEBTOR PAYMENT
+// Existing customer-level payment workflow retained.
 // ======================================================
 
 router.post("/:id/payments", async (req, res) => {
@@ -1802,6 +1872,8 @@ router.get("/:id/history", async (req, res) => {
                 transaction_number,
                 transaction_date,
                 total_amount,
+                discount_amount,
+                due_date,
                 notes,
                 created_at
              FROM debtor_transactions

@@ -9,6 +9,7 @@ const helmet = require("helmet");
 const pool = require("./src/config/postgresDatabase");
 const initializePostgresDatabase = require("./src/config/postgresInitDatabase");
 const migrateLoginConfirmationCodes = require("./src/config/loginConfirmationCodeMigration");
+const migrateDebtorDueDate = require("./src/config/debtorDueDateMigration");
 const PostgresSessionStore = require("./src/services/postgresSessionStore");
 const createCsrfProtection = require("./src/middleware/csrfProtection");
 
@@ -201,10 +202,12 @@ async function startServer() {
     try {
         await migrateLoginConfirmationCodes();
         await initializePostgresDatabase();
+        await migrateDebtorDueDate();
         await businessSessionStore.initialize();
 
         console.log("PostgreSQL database initialization: completed");
         console.log("Login confirmation code tables: enabled");
+        console.log("Debtor transaction discount and due date: enabled");
         console.log("Persistent PostgreSQL session storage: enabled");
         console.log("Session maximum lifetime: 365 days");
         console.log("Rolling session renewal: disabled");

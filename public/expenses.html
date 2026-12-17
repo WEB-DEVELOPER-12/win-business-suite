@@ -4,22 +4,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0b1730">
-    <title>Expense Management | WIN Business Suite</title>
+    <meta name="theme-color" content="#000000">
+    <title>Add Expense | WIN Business Suite</title>
 
     <style>
         :root {
-            --background: #081326;
-            --surface: #101f38;
-            --surface-light: #172944;
-            --input: #0b1930;
-            --primary: #20b9e8;
-            --primary-dark: #0797c4;
-            --text: #f4f8ff;
-            --muted: #9aacc5;
-            --border: #263b59;
+            --background: #000000;
+            --surface: #101010;
+            --input: #181818;
+            --green: #00c98b;
+            --text: #ffffff;
+            --muted: #999999;
+            --border: #292929;
             --red: #ff707b;
-            --green: #39d6a0;
             --warning: #ffc76b;
         }
 
@@ -34,350 +31,243 @@
             background: var(--background);
             color: var(--text);
             font-family: Arial, Helvetica, sans-serif;
-            padding: 24px 16px 40px;
+            padding: 18px 13px 30px;
         }
 
-        button, input, select, textarea {
+        button, input {
             font: inherit;
         }
 
         .page {
             width: 100%;
-            max-width: 850px;
+            max-width: 480px;
             margin: 0 auto;
         }
 
-        .topbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-            margin-bottom: 30px;
-        }
-
-        .back-link {
-            color: var(--muted);
-            text-decoration: none;
-            font-size: 14px;
-        }
-
-        .back-link:hover {
-            color: var(--primary);
-        }
-
-        .brand {
-            color: var(--primary);
-            font-size: 12px;
-            font-weight: 800;
-            letter-spacing: 1px;
-        }
-
-        h1 {
-            font-size: clamp(25px, 5vw, 34px);
-            margin-bottom: 9px;
-        }
-
-        .subtitle {
-            color: var(--muted);
-            font-size: 14px;
-            line-height: 1.6;
-            margin-bottom: 25px;
+        .page-title {
+            text-align: center;
+            font-size: 19px;
+            font-weight: 700;
+            margin-bottom: 17px;
         }
 
         .card {
             background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 22px;
-            margin-bottom: 20px;
+            border-radius: 11px;
+            padding: 14px;
+            margin-bottom: 15px;
         }
 
-        .card-heading {
-            font-size: 18px;
-            margin-bottom: 8px;
+        .budget-title {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 15px;
         }
 
-        .card-description {
-            color: var(--muted);
-            font-size: 13px;
-            line-height: 1.6;
-            margin-bottom: 20px;
+        .budget-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .budget-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 12px;
+        }
+
+        .budget-label {
+            color: #dddddd;
+        }
+
+        .budget-value {
+            font-weight: 700;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .green {
+            color: var(--green);
+        }
+
+        .red {
+            color: var(--red);
         }
 
         .budget-period {
             color: var(--muted);
-            font-size: 12px;
-            margin-top: 5px;
+            font-size: 10px;
+            margin-top: 13px;
         }
 
-        .budget-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
-            margin-top: 22px;
-        }
-
-        .budget-item {
-            background: var(--surface-light);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 15px;
-            min-width: 0;
-        }
-
-        .budget-label {
-            display: block;
-            color: var(--muted);
-            font-size: 12px;
-            margin-bottom: 9px;
-        }
-
-        .budget-value {
-            display: block;
-            font-size: clamp(16px, 3vw, 20px);
-            font-weight: 800;
-            overflow-wrap: anywhere;
-        }
-
-        .positive {
-            color: var(--green);
-        }
-
-        .negative {
-            color: var(--red);
-        }
-
-        .highlight-budget {
-            border-color: rgba(32, 185, 232, 0.5);
-        }
-
-        .highlight-budget .budget-value {
-            color: var(--primary);
-        }
-
-        .budget-note {
-            color: var(--muted);
-            font-size: 12px;
-            line-height: 1.6;
-            margin-top: 16px;
-        }
-
-        .field {
-            margin-bottom: 19px;
-        }
-
-        .field label {
-            display: block;
+        .section-title {
             font-size: 13px;
             font-weight: 700;
-            margin-bottom: 9px;
-        }
-
-        .required {
-            color: var(--primary);
-        }
-
-        .field input,
-        .field select,
-        .field textarea {
-            width: 100%;
-            min-height: 48px;
-            background: var(--input);
-            color: var(--text);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 12px 14px;
-            outline: none;
-        }
-
-        .field textarea {
-            min-height: 95px;
-            resize: vertical;
-        }
-
-        .field input:focus,
-        .field select:focus,
-        .field textarea:focus {
-            border-color: var(--primary);
-        }
-
-        .field input::placeholder,
-        .field textarea::placeholder {
-            color: #788ba6;
-        }
-
-        .field select option {
-            background: var(--surface);
-            color: var(--text);
+            margin-bottom: 13px;
         }
 
         .form-grid {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 0 15px;
+            grid-template-columns: 1fr 1fr;
+            gap: 9px;
+            margin-bottom: 15px;
         }
 
-        .hidden {
-            display: none !important;
+        .field label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        .field input {
+            width: 100%;
+            height: 39px;
+            padding: 0 10px;
+            background: var(--input);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            color: var(--text);
+            outline: none;
+            font-size: 12px;
+            min-width: 0;
+        }
+
+        .field input:focus {
+            border-color: var(--green);
+        }
+
+        .field input::placeholder {
+            color: #777777;
+        }
+
+        input[type="date"] {
+            color-scheme: dark;
+        }
+
+        .category-section {
+            margin-bottom: 15px;
+        }
+
+        .category-title {
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 9px;
+        }
+
+        .category-list {
+            display: flex;
+            gap: 7px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+            scrollbar-width: thin;
+            scrollbar-color: #444 transparent;
+        }
+
+        .category-button {
+            flex: 0 0 auto;
+            min-height: 32px;
+            padding: 0 11px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: var(--input);
+            color: #dddddd;
+            font-size: 10px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .category-button.active {
+            background: rgba(0, 201, 139, 0.13);
+            border-color: var(--green);
+            color: var(--green);
+        }
+
+        .custom-category {
+            margin-top: 10px;
+        }
+
+        .custom-category.hidden {
+            display: none;
+        }
+
+        .custom-category label {
+            display: block;
+            font-size: 11px;
+            margin-bottom: 7px;
+        }
+
+        .custom-category input {
+            width: 100%;
+            height: 38px;
+            padding: 0 10px;
+            background: var(--input);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            color: var(--text);
+            font-size: 12px;
+            outline: none;
+        }
+
+        .custom-category input:focus {
+            border-color: var(--green);
         }
 
         .warning,
         .error-message,
         .success-message {
             display: none;
-            border-radius: 10px;
-            padding: 13px;
-            font-size: 13px;
-            line-height: 1.6;
-            margin-bottom: 17px;
+            padding: 10px;
+            border-radius: 7px;
+            font-size: 11px;
+            line-height: 1.5;
+            margin-bottom: 12px;
         }
 
         .warning.show {
             display: block;
-            background: rgba(255, 199, 107, 0.09);
-            border: 1px solid #946c35;
             color: var(--warning);
+            border: 1px solid #795b2d;
+            background: rgba(255, 199, 107, 0.08);
         }
 
         .error-message.show {
             display: block;
-            background: rgba(255, 112, 123, 0.09);
-            border: 1px solid #87434b;
-            color: #ff9ca4;
+            color: var(--red);
+            border: 1px solid #713b42;
+            background: rgba(255, 112, 123, 0.08);
         }
 
         .success-message.show {
             display: block;
-            background: rgba(57, 214, 160, 0.09);
-            border: 1px solid #28785f;
             color: var(--green);
+            border: 1px solid #226b50;
+            background: rgba(0, 201, 139, 0.08);
         }
 
-        .button-row {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .primary-button,
-        .secondary-button {
-            min-height: 49px;
-            border-radius: 10px;
-            padding: 12px 20px;
+        .submit-button {
+            width: 100%;
+            min-height: 41px;
+            border: none;
+            border-radius: 7px;
+            background: var(--green);
+            color: #000000;
+            font-size: 12px;
             font-weight: 800;
             cursor: pointer;
-            transition: 0.2s;
         }
 
-        .primary-button {
-            flex: 1;
-            border: 0;
-            background: var(--primary);
-            color: #06182a;
-        }
-
-        .primary-button:hover {
-            background: #54cef2;
-        }
-
-        .secondary-button {
-            border: 1px solid var(--border);
-            background: var(--surface-light);
-            color: var(--text);
-        }
-
-        .secondary-button:hover {
-            border-color: var(--primary);
-        }
-
-        button:disabled {
-            opacity: 0.55;
+        .submit-button:disabled {
+            opacity: 0.5;
             cursor: not-allowed;
         }
 
-        .history-card {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 15px;
-            text-decoration: none;
-            color: var(--text);
-            transition: border-color 0.2s, transform 0.2s;
-        }
-
-        .history-card:hover {
-            border-color: var(--primary);
-            transform: translateY(-2px);
-        }
-
-        .history-left {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-
-        .history-icon {
-            width: 46px;
-            height: 46px;
-            border-radius: 12px;
-            background: rgba(32, 185, 232, 0.12);
-            display: grid;
-            place-items: center;
-            color: var(--primary);
-            font-size: 22px;
-        }
-
-        .history-title {
-            font-weight: 800;
-            font-size: 15px;
-            margin-bottom: 5px;
-        }
-
-        .history-description {
-            color: var(--muted);
-            font-size: 12px;
-            line-height: 1.5;
-        }
-
-        .history-arrow {
-            color: var(--primary);
-            font-size: 25px;
-        }
-
-        .footer {
-            color: #71839e;
-            text-align: center;
-            font-size: 11px;
-            margin-top: 28px;
-        }
-
-        @media (max-width: 520px) {
-            body {
-                padding: 18px 12px 30px;
-            }
-
-            .card {
-                padding: 17px;
-            }
-
+        @media (max-width: 350px) {
             .form-grid {
                 grid-template-columns: 1fr;
-            }
-
-            .budget-grid {
-                gap: 9px;
-            }
-
-            .budget-item {
-                padding: 12px;
-            }
-
-            .topbar {
-                align-items: flex-start;
-            }
-
-            .brand {
-                font-size: 10px;
             }
         }
     </style>
@@ -386,216 +276,123 @@
 <body>
     <main class="page">
 
-        <header class="topbar">
-            <a class="back-link" href="/finance.html">← Finance Centre</a>
-            <span class="brand">WIN BUSINESS SUITE</span>
-        </header>
-
-        <h1>Expense Management</h1>
-        <p class="subtitle">
-            Record and manage business expenses, monitor your available budget
-            and understand how expenses affect your profit.
-        </p>
+        <h1 class="page-title">Add Expense</h1>
 
         <!-- MONTHLY BUDGET -->
         <section class="card">
-            <h2 class="card-heading">This Month's Financial Position</h2>
-            <p class="budget-period" id="budgetPeriod">
-                Loading financial period...
-            </p>
+            <h2 class="budget-title">This Month's Budget</h2>
 
-            <div class="budget-grid">
-                <div class="budget-item">
-                    <span class="budget-label">Sales Revenue</span>
-                    <strong class="budget-value positive" id="revenueValue">
-                        KES 0.00
-                    </strong>
+            <div class="budget-list">
+                <div class="budget-row">
+                    <span class="budget-label">Revenue</span>
+                    <strong class="budget-value" id="revenueValue">KES 0.00</strong>
                 </div>
 
-                <div class="budget-item">
+                <div class="budget-row">
                     <span class="budget-label">Gross Profit</span>
-                    <strong class="budget-value positive" id="grossProfitValue">
-                        KES 0.00
-                    </strong>
+                    <strong class="budget-value" id="grossProfitValue">KES 0.00</strong>
                 </div>
 
-                <div class="budget-item">
-                    <span class="budget-label">Current Expenses</span>
-                    <strong class="budget-value negative" id="expensesValue">
-                        -KES 0.00
-                    </strong>
+                <div class="budget-row">
+                    <span class="budget-label">Current Expense</span>
+                    <strong class="budget-value red" id="expensesValue">KES 0.00</strong>
                 </div>
 
-                <div class="budget-item highlight-budget">
+                <div class="budget-row">
                     <span class="budget-label">Available Budget</span>
-                    <strong class="budget-value" id="availableBudgetValue">
-                        KES 0.00
-                    </strong>
+                    <strong class="budget-value green" id="availableBudgetValue">KES 0.00</strong>
                 </div>
 
-                <div class="budget-item">
-                    <span class="budget-label">Net Profit / Loss</span>
-                    <strong class="budget-value positive" id="netProfitValue">
-                        KES 0.00
-                    </strong>
+                <div class="budget-row">
+                    <span class="budget-label">Net Profit</span>
+                    <strong class="budget-value" id="netProfitValue">KES 0.00</strong>
                 </div>
             </div>
 
-            <p class="budget-note">
-                Available Budget = Gross Profit − Current Expenses.
-                It is not the same as available cash. Other Income is not
-                included in this budget calculation.
-            </p>
+            <p class="budget-period" id="budgetPeriod">Loading...</p>
         </section>
 
         <!-- EXPENSE FORM -->
         <section class="card">
-            <h2 class="card-heading">Record an Expense</h2>
-            <p class="card-description">
-                Enter the details of an expense paid by your business.
-            </p>
+            <h2 class="section-title">Expense Details</h2>
 
             <div id="errorMessage" class="error-message" role="alert"></div>
             <div id="successMessage" class="success-message" role="status"></div>
 
             <form id="expenseForm">
 
-                <div class="field">
-                    <label for="description">
-                        Description <span class="required">*</span>
-                    </label>
-                    <input
-                        type="text"
-                        id="description"
-                        maxlength="250"
-                        placeholder="e.g. Electricity bill, Transport, Supplies"
-                        required
-                    >
-                </div>
-
-                <div class="field">
-                    <label for="amount">
-                        Amount (KES) <span class="required">*</span>
-                    </label>
-                    <input
-                        type="number"
-                        id="amount"
-                        min="0.01"
-                        step="0.01"
-                        inputmode="decimal"
-                        placeholder="Enter amount"
-                        required
-                    >
-                </div>
-
-                <div class="field">
-                    <label for="category">
-                        Expense Category <span class="required">*</span>
-                    </label>
-                    <select id="category" required>
-                        <option value="">Loading categories...</option>
-                    </select>
-                </div>
-
-                <div class="field hidden" id="customCategoryBox">
-                    <label for="customCategory">
-                        Custom Category Name <span class="required">*</span>
-                    </label>
-                    <input
-                        type="text"
-                        id="customCategory"
-                        maxlength="100"
-                        placeholder="Enter your category name"
-                    >
-                </div>
-
                 <div class="form-grid">
                     <div class="field">
-                        <label for="transactionDate">
-                            Date Paid <span class="required">*</span>
-                        </label>
-                        <input type="date" id="transactionDate" required>
+                        <label for="description">Description</label>
+                        <input
+                            type="text"
+                            id="description"
+                            maxlength="250"
+                            placeholder="Enter description"
+                            required
+                        >
                     </div>
 
                     <div class="field">
-                        <label for="paymentMethod">
-                            Payment Method <span class="required">*</span>
-                        </label>
-                        <select id="paymentMethod" required>
-                            <option value="cash">Cash</option>
-                            <option value="mpesa">M-Pesa</option>
-                            <option value="bank_transfer">Bank transfer</option>
-                            <option value="other">Other</option>
-                        </select>
+                        <label for="amount">Amount (KSh)</label>
+                        <input
+                            type="number"
+                            id="amount"
+                            min="0.01"
+                            step="0.01"
+                            inputmode="decimal"
+                            placeholder="Enter amount"
+                            required
+                        >
                     </div>
                 </div>
 
-                <div class="field">
-                    <label for="reference">Reference (Optional)</label>
-                    <input
-                        type="text"
-                        id="reference"
-                        maxlength="100"
-                        placeholder="e.g. M-Pesa transaction code"
-                    >
+                <div class="category-section">
+                    <p class="category-title">Category</p>
+
+                    <div class="category-list" id="categoryList">
+                        <span style="font-size:11px;color:#999;">Loading categories...</span>
+                    </div>
+
+                    <input type="hidden" id="category" required>
+
+                    <div class="custom-category hidden" id="customCategoryBox">
+                        <label for="customCategory">Custom Category</label>
+                        <input
+                            type="text"
+                            id="customCategory"
+                            maxlength="100"
+                            placeholder="Enter category name"
+                        >
+                    </div>
                 </div>
 
-                <div class="field">
-                    <label for="notes">Notes (Optional)</label>
-                    <textarea
-                        id="notes"
-                        maxlength="1000"
-                        placeholder="Additional information about this expense..."
-                    ></textarea>
+                <div class="field" style="margin-bottom:14px;">
+                    <label for="transactionDate">Date</label>
+                    <input type="date" id="transactionDate" required>
                 </div>
 
                 <div id="expenseWarning" class="warning">
-                    Warning: This expense exceeds your available budget.
-                    Recording it may result in a loss. You can still record it.
+                    Warning: This expense exceeds your available budget. You can still record it.
                 </div>
 
-                <div class="button-row">
-                    <button
-                        type="submit"
-                        class="primary-button"
-                        id="addExpenseButton"
-                    >
-                        Save Expense
-                    </button>
+                <button
+                    type="submit"
+                    class="submit-button"
+                    id="addExpenseButton"
+                    disabled
+                >
+                    Add Expense
+                </button>
 
-                    <button
-                        type="reset"
-                        class="secondary-button"
-                        id="clearFormButton"
-                    >
-                        Clear Form
-                    </button>
-                </div>
             </form>
         </section>
-
-        <!-- EXPENSE HISTORY -->
-        <a href="/expense-history.html" class="card history-card">
-            <div class="history-left">
-                <div class="history-icon">↻</div>
-                <div>
-                    <p class="history-title">Expense History</p>
-                    <p class="history-description">
-                        View, search, edit and review recorded expenses.
-                        Voided records remain available in your history.
-                    </p>
-                </div>
-            </div>
-            <span class="history-arrow">›</span>
-        </a>
-
-        <footer class="footer">
-            WIN Business Suite · Manage Everything. Grow Smarter.
-        </footer>
 
     </main>
 
     <script>
+        "use strict";
+
         const API_BASE = "/api/finance";
 
         let monthlyGrossProfit = 0;
@@ -604,10 +401,13 @@
         let categoriesLoaded = false;
 
         const form = document.getElementById("expenseForm");
+        const descriptionInput = document.getElementById("description");
         const amountInput = document.getElementById("amount");
-        const categorySelect = document.getElementById("category");
+        const categoryInput = document.getElementById("category");
         const customCategoryInput = document.getElementById("customCategory");
         const customCategoryBox = document.getElementById("customCategoryBox");
+        const categoryList = document.getElementById("categoryList");
+        const dateInput = document.getElementById("transactionDate");
         const addButton = document.getElementById("addExpenseButton");
         const warningBox = document.getElementById("expenseWarning");
         const errorBox = document.getElementById("errorMessage");
@@ -631,15 +431,15 @@
         }
 
         function formatMoney(value) {
-            return "KES " + Number(value || 0).toLocaleString("en-KE", {
+            return "KSh " + Number(value || 0).toLocaleString("en-KE", {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2
             });
         }
 
         function setProfitColor(element, value) {
-            element.classList.toggle("positive", value >= 0);
-            element.classList.toggle("negative", value < 0);
+            element.classList.toggle("green", value >= 0);
+            element.classList.toggle("red", value < 0);
         }
 
         function showError(message) {
@@ -694,7 +494,7 @@
                 `${API_BASE}/summary?start_date=${monthStart}&end_date=${today}`
             );
 
-            const summary = data.summary;
+            const summary = data.summary || {};
 
             const revenue = Number(summary.sales_revenue || 0);
             const grossProfit = Number(summary.gross_profit || 0);
@@ -714,7 +514,7 @@
                 formatMoney(grossProfit);
 
             document.getElementById("expensesValue").textContent =
-                "-" + formatMoney(expenses);
+                formatMoney(expenses);
 
             const availableElement =
                 document.getElementById("availableBudgetValue");
@@ -742,25 +542,48 @@
             ];
 
             const uniqueCategories = [
-                ...new Set(allCategories.filter(Boolean))
+                ...new Set(
+                    allCategories
+                        .filter(Boolean)
+                        .map(category => String(category).trim())
+                        .filter(Boolean)
+                )
             ];
 
-            categorySelect.innerHTML =
-                '<option value="">Select an expense category</option>';
+            categoryList.innerHTML = "";
 
             uniqueCategories.forEach(category => {
-                const option = document.createElement("option");
-                option.value = category;
-                option.textContent = category;
-                categorySelect.appendChild(option);
+                const button = document.createElement("button");
+
+                button.type = "button";
+                button.className = "category-button";
+                button.textContent = category;
+
+                button.addEventListener("click", () => {
+                    selectCategory(category, button);
+                });
+
+                categoryList.appendChild(button);
             });
+
+            if (uniqueCategories.length === 0) {
+                throw new Error("No expense categories were found.");
+            }
 
             categoriesLoaded = true;
             updateSaveButton();
         }
 
-        function updateCustomCategory() {
-            const isOther = categorySelect.value.toLowerCase() === "other";
+        function selectCategory(category, selectedButton) {
+            categoryInput.value = category;
+
+            document.querySelectorAll(".category-button").forEach(button => {
+                button.classList.remove("active");
+            });
+
+            selectedButton.classList.add("active");
+
+            const isOther = category.toLowerCase() === "other";
 
             customCategoryBox.classList.toggle("hidden", !isOther);
             customCategoryInput.required = isOther;
@@ -769,13 +592,8 @@
                 customCategoryInput.value = "";
             }
 
-            checkExpenseWarning();
-        }
-
-        categorySelect.addEventListener("change", () => {
-            updateCustomCategory();
             clearMessages();
-        });
+        }
 
         function checkExpenseWarning() {
             if (!financialDataLoaded) {
@@ -792,8 +610,6 @@
             );
         }
 
-        amountInput.addEventListener("input", checkExpenseWarning);
-
         function updateSaveButton() {
             addButton.disabled = !categoriesLoaded || !financialDataLoaded;
         }
@@ -801,46 +617,37 @@
         function resetForm() {
             form.reset();
 
-            document.getElementById("transactionDate").value =
-                kenyaDateString();
+            categoryInput.value = "";
+            dateInput.value = kenyaDateString();
+
+            document.querySelectorAll(".category-button").forEach(button => {
+                button.classList.remove("active");
+            });
 
             customCategoryBox.classList.add("hidden");
             customCategoryInput.required = false;
             warningBox.classList.remove("show");
         }
 
-        form.addEventListener("reset", () => {
-            setTimeout(() => {
-                customCategoryBox.classList.add("hidden");
-                customCategoryInput.required = false;
-                warningBox.classList.remove("show");
-                clearMessages();
-            }, 0);
-        });
+        amountInput.addEventListener("input", checkExpenseWarning);
+
+        descriptionInput.addEventListener("input", clearMessages);
+        dateInput.addEventListener("change", clearMessages);
 
         form.addEventListener("submit", async event => {
             event.preventDefault();
             clearMessages();
 
             if (!categoriesLoaded || !financialDataLoaded) {
-                showError("Financial information is still loading. Please try again.");
+                showError("Information is still loading. Please try again.");
                 return;
             }
 
-            const description =
-                document.getElementById("description").value.trim();
-
+            const description = descriptionInput.value.trim();
             const amount = Number(amountInput.value);
-            const category = categorySelect.value;
+            const category = categoryInput.value;
             const customCategory = customCategoryInput.value.trim();
-            const transactionDate =
-                document.getElementById("transactionDate").value;
-            const paymentMethod =
-                document.getElementById("paymentMethod").value;
-            const reference =
-                document.getElementById("reference").value.trim();
-            const notes =
-                document.getElementById("notes").value.trim();
+            const transactionDate = dateInput.value;
 
             if (!description) {
                 showError("Enter an expense description.");
@@ -857,16 +664,13 @@
                 return;
             }
 
-            if (
-                category.toLowerCase() === "other" &&
-                !customCategory
-            ) {
-                showError("Enter the name of your custom category.");
+            if (category.toLowerCase() === "other" && !customCategory) {
+                showError("Enter your custom category name.");
                 return;
             }
 
             if (!transactionDate) {
-                showError("Select the date the expense was paid.");
+                showError("Select the expense date.");
                 return;
             }
 
@@ -878,14 +682,11 @@
                     category.toLowerCase() === "other"
                         ? customCategory
                         : "",
-                transaction_date: transactionDate,
-                payment_method: paymentMethod,
-                reference,
-                notes
+                transaction_date: transactionDate
             };
 
             addButton.disabled = true;
-            addButton.textContent = "Saving Expense...";
+            addButton.textContent = "Saving...";
 
             try {
                 const result = await apiRequest(
@@ -907,36 +708,29 @@
             } catch (error) {
                 showError(error.message);
             } finally {
-                addButton.textContent = "Save Expense";
+                addButton.textContent = "Add Expense";
                 updateSaveButton();
             }
         });
 
         async function initializePage() {
-            addButton.disabled = true;
+            dateInput.value = kenyaDateString();
+            updateSaveButton();
 
-            document.getElementById("transactionDate").value =
-                kenyaDateString();
+            const results = await Promise.allSettled([
+                loadMonthlyBudget(),
+                loadCategories()
+            ]);
 
-            try {
-                const results = await Promise.allSettled([
-                    loadMonthlyBudget(),
-                    loadCategories()
-                ]);
+            const failed = results.find(
+                result => result.status === "rejected"
+            );
 
-                const failed = results.find(
-                    result => result.status === "rejected"
-                );
-
-                if (failed) {
-                    throw failed.reason;
-                }
-
-            } catch (error) {
-                showError(error.message);
-            } finally {
-                updateSaveButton();
+            if (failed) {
+                showError(failed.reason.message || "Unable to load expense information.");
             }
+
+            updateSaveButton();
         }
 
         initializePage();

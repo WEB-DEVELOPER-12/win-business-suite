@@ -4,23 +4,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0b1f3a">
-    <title>Sales & POS | WIN Business Suite</title>
+    <meta name="theme-color" content="#000000">
+    <title>Sales | WIN Business Suite</title>
+
+    <link rel="stylesheet" href="/css/dashboard-command.css">
 
     <style>
         :root {
-            --navy: #0b1f3a;
-            --navy-light: #142d4d;
-            --cyan: #13bfe3;
-            --cyan-light: #e8faff;
-            --bg: #f4f7fb;
+            --bg: #000000;
+            --panel: #101010;
+            --green: #00c98b;
             --white: #ffffff;
-            --text: #172b45;
-            --muted: #7b899d;
-            --border: #e5ebf2;
-            --green: #15966a;
-            --orange: #c58a27;
-            --red: #d95363;
+            --muted: #929292;
+            --border: #262626;
         }
 
         * {
@@ -31,310 +27,194 @@
 
         body {
             min-height: 100vh;
-            padding-bottom: 78px;
+            padding-bottom: 85px;
             background: var(--bg);
-            color: var(--text);
+            color: var(--white);
             font-family: Arial, Helvetica, sans-serif;
         }
 
-        a, button {
+        a, button, input {
             font: inherit;
         }
 
-        /* HEADER */
-
         .topbar {
-            min-height: 55px;
-            padding: 9px 4%;
+            min-height: 54px;
+            padding: 8px 12px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            background: var(--white);
+            background: var(--bg);
             border-bottom: 1px solid var(--border);
         }
 
         .brand {
-            color: var(--navy);
-            font-size: 16px;
+            color: var(--white);
+            font-size: 19px;
             font-weight: 800;
-            letter-spacing: -.3px;
         }
 
-        /* PAGE */
+        .add-sale-btn {
+            min-height: 35px;
+            padding: 0 13px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            border-radius: 7px;
+            background: var(--green);
+            color: #000;
+            font-size: 11px;
+            font-weight: 800;
+            text-decoration: none;
+        }
 
         .container {
-            width: min(100% - 28px, 950px);
+            width: min(100% - 24px, 700px);
             margin: 18px auto 25px;
         }
 
-        .page-heading {
-            margin-bottom: 13px;
+        .sales-summary {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: var(--panel);
         }
 
-        .eyebrow {
-            margin-bottom: 4px;
-            color: #079fc2;
-            font-size: 9px;
-            font-weight: 800;
-            letter-spacing: 1.2px;
+        .summary-item {
+            min-width: 0;
+            padding: 12px 11px;
         }
 
-        .page-heading h1 {
-            color: var(--navy);
-            font-size: 23px;
-            font-weight: 800;
+        .summary-item + .summary-item {
+            border-left: 1px solid var(--border);
         }
 
-        .page-heading p {
-            margin-top: 4px;
+        .summary-label {
+            display: block;
+            margin-bottom: 6px;
             color: var(--muted);
             font-size: 10px;
-            line-height: 1.5;
+            font-weight: 600;
         }
 
-        /* MAIN SALES BANNER */
-
-        .sales-banner {
-            position: relative;
-            overflow: hidden;
-            padding: 17px;
-            border-radius: 12px;
-            background: linear-gradient(125deg, #0b1f3a, #173d63);
-            color: white;
-            box-shadow: 0 5px 15px rgba(11, 31, 58, .10);
-        }
-
-        .banner-label {
-            color: #c6eaf5;
-            font-size: 9px;
-            font-weight: 750;
-            letter-spacing: 1px;
-        }
-
-        .banner-amount {
-            margin-top: 7px;
-            color: #ffffff;
-            font-size: clamp(25px, 5vw, 34px);
+        .summary-value {
+            display: block;
+            color: var(--white);
+            font-size: clamp(14px, 4vw, 18px);
             font-weight: 800;
-            letter-spacing: -.8px;
             overflow-wrap: anywhere;
         }
 
-        .banner-bottom {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-            margin-top: 13px;
-            padding-top: 11px;
-            border-top: 1px solid rgba(255, 255, 255, .17);
-        }
-
-        .banner-stat {
-            min-width: 0;
-        }
-
-        .banner-stat span {
-            display: block;
-            margin-bottom: 4px;
-            color: #b9d3e7;
-            font-size: 9px;
-        }
-
-        .banner-stat strong {
-            display: block;
-            color: white;
-            font-size: 13px;
-            font-weight: 750;
-            overflow-wrap: anywhere;
-        }
-
-        .banner-status {
+        .summary-status {
             min-height: 13px;
-            margin-top: 9px;
-            color: #c6eaf5;
+            margin-top: 7px;
+            color: var(--muted);
             font-size: 9px;
         }
 
-        /* QUICK ACTIONS */
+        .search-wrap {
+            margin-top: 14px;
+        }
 
-        .section-heading {
+        .search-box {
+            width: 100%;
+            height: 41px;
+            padding: 0 12px;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            margin: 18px 0 9px;
-        }
-
-        .section-heading h2 {
-            color: var(--navy);
-            font-size: 14px;
-            font-weight: 800;
-        }
-
-        .section-heading a {
-            color: #079fc2;
-            text-decoration: none;
-            font-size: 10px;
-            font-weight: 750;
-        }
-
-        .actions-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 9px;
-        }
-
-        .action-card {
-            min-width: 0;
-            min-height: 88px;
-            padding: 12px 7px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 7px;
             border: 1px solid var(--border);
-            border-radius: 10px;
-            background: var(--white);
-            color: var(--navy);
-            text-decoration: none;
-            text-align: center;
-            transition: border-color .2s, transform .2s;
+            border-radius: 8px;
+            background: var(--panel);
         }
 
-        .action-card:hover {
-            border-color: var(--cyan);
-            transform: translateY(-2px);
+        .search-icon {
+            color: var(--muted);
+            font-size: 17px;
         }
 
-        .action-icon {
-            width: 34px;
-            height: 34px;
-            display: grid;
-            place-items: center;
-            border-radius: 9px;
-            background: var(--cyan-light);
-            color: #078eae;
-            font-size: 19px;
-            font-weight: 700;
+        .search-box input {
+            width: 100%;
+            height: 100%;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: var(--white);
+            font-size: 11px;
         }
 
-        .action-card strong {
-            font-size: 10px;
-            font-weight: 750;
+        .search-box input::placeholder {
+            color: #777;
         }
 
-        /* RECENT SALES */
-
-        .recent-section {
-            margin-top: 19px;
-        }
-
-        .recent-list {
+        .product-list {
             display: grid;
             gap: 8px;
+            margin-top: 12px;
         }
 
-        .recent-sale {
+        .product-card {
             min-width: 0;
+            padding: 12px;
             display: grid;
-            grid-template-columns: 35px minmax(0, 1fr) auto;
+            grid-template-columns: minmax(0, 1fr) auto;
             align-items: center;
             gap: 10px;
-            padding: 11px;
             border: 1px solid var(--border);
-            border-radius: 9px;
-            background: var(--white);
-        }
-
-        .sale-icon {
-            width: 34px;
-            height: 34px;
-            display: grid;
-            place-items: center;
             border-radius: 8px;
-            background: var(--cyan-light);
-            color: #078eae;
-            font-size: 16px;
+            background: var(--panel);
+            text-decoration: none;
+            transition: border-color .2s ease, background .2s ease;
         }
 
-        .sale-info {
+        .product-card:active {
+            background: #171717;
+            border-color: rgba(0, 201, 139, .5);
+        }
+
+        .product-info {
             min-width: 0;
         }
 
-        .sale-number {
-            color: var(--navy);
-            font-size: 11px;
-            font-weight: 800;
+        .product-name {
+            display: block;
+            color: var(--white);
+            font-size: 12px;
+            font-weight: 750;
             overflow-wrap: anywhere;
         }
 
-        .sale-customer {
-            margin-top: 3px;
+        .product-meta {
+            display: block;
+            margin-top: 5px;
             color: var(--muted);
             font-size: 9px;
-            overflow-wrap: anywhere;
         }
 
-        .sale-date {
-            margin-top: 3px;
-            color: #9aa5b4;
-            font-size: 9px;
-        }
-
-        .sale-right {
-            min-width: 0;
+        .product-price {
+            color: var(--green);
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
             text-align: right;
         }
 
-        .sale-amount {
-            color: var(--navy);
-            font-size: 11px;
-            font-weight: 800;
-            white-space: nowrap;
-        }
-
-        .status {
-            display: inline-block;
-            margin-top: 5px;
-            padding: 3px 6px;
-            border-radius: 5px;
-            font-size: 8px;
-            font-weight: 750;
-            text-transform: capitalize;
-        }
-
-        .status.paid {
-            background: #e8f6ef;
-            color: var(--green);
-        }
-
-        .status.partial {
-            background: #fff4df;
-            color: var(--orange);
-        }
-
-        .status.unpaid {
-            background: #fdecef;
-            color: var(--red);
-        }
-
-        .recent-message {
-            padding: 18px 12px;
+        .product-message {
+            padding: 17px 12px;
             border: 1px solid var(--border);
-            border-radius: 9px;
-            background: var(--white);
+            border-radius: 8px;
+            background: var(--panel);
             color: var(--muted);
             text-align: center;
             font-size: 10px;
             line-height: 1.6;
         }
 
-        .recent-message.error {
-            color: var(--red);
+        .product-message.error {
+            color: #ff7373;
         }
-
-        /* WIN AI — RESERVED FOR V2, ICON ONLY */
 
         .win-ai-placeholder {
             position: fixed;
@@ -343,33 +223,18 @@
             bottom: calc(76px + env(safe-area-inset-bottom));
             width: 42px;
             height: 42px;
-            min-width: 0;
             display: grid;
             place-items: center;
-            margin: 0;
-            padding: 0;
-            border: 1px solid rgba(19, 191, 227, .35);
-            border-radius: 13px;
-            background: var(--navy);
-            box-shadow: 0 5px 18px rgba(11, 31, 58, .2);
+            border: 1px solid rgba(0, 201, 139, .3);
+            border-radius: 12px;
+            background: #101010;
             pointer-events: none;
         }
 
         .win-ai-icon {
-            width: 100%;
-            height: 100%;
-            display: grid;
-            place-items: center;
-            color: #67e8f9;
+            color: var(--green);
             font-size: 22px;
-            line-height: 1;
         }
-
-        .win-ai-placeholder > div:not(.win-ai-icon) {
-            display: none !important;
-        }
-
-        /* PULL-TO-REFRESH */
 
         .pull-refresh-indicator {
             position: fixed;
@@ -380,11 +245,10 @@
             align-items: center;
             gap: 9px;
             padding: 9px 14px;
-            border: 1px solid rgba(19, 191, 227, .25);
+            border: 1px solid var(--border);
             border-radius: 999px;
-            background: var(--navy);
-            color: #ffffff;
-            box-shadow: 0 5px 18px rgba(11, 31, 58, .18);
+            background: #171717;
+            color: white;
             font-size: 11px;
             font-weight: 700;
             opacity: 0;
@@ -402,29 +266,18 @@
         .pull-refresh-spinner {
             width: 14px;
             height: 14px;
-            border: 2px solid rgba(255, 255, 255, .35);
-            border-top-color: var(--cyan);
+            border: 2px solid #555;
+            border-top-color: var(--green);
             border-radius: 50%;
         }
 
         .pull-refresh-indicator.refreshing .pull-refresh-spinner {
-            animation: sales-refresh-spin .7s linear infinite;
+            animation: sales-spin .7s linear infinite;
         }
 
-        @keyframes sales-refresh-spin {
+        @keyframes sales-spin {
             to { transform: rotate(360deg); }
         }
-
-        /* FOOTER */
-
-        .footer {
-            padding: 12px 10px 15px;
-            color: #8996a8;
-            text-align: center;
-            font-size: 9px;
-        }
-
-        /* UNIFIED FIVE-MODULE NAVIGATION */
 
         .mobile-bottom-nav {
             --active-index: 1;
@@ -438,9 +291,8 @@
             gap: 3px;
             min-height: 64px;
             padding: 6px 7px calc(6px + env(safe-area-inset-bottom));
-            border-top: 1px solid rgba(255, 255, 255, .08);
-            background: #0b1f3a;
-            box-shadow: 0 -4px 18px rgba(11, 31, 58, .18);
+            border-top: 1px solid #262626;
+            background: #101010;
             isolation: isolate;
         }
 
@@ -452,12 +304,11 @@
             bottom: calc(6px + env(safe-area-inset-bottom));
             left: 7px;
             width: calc((100% - 26px) / 5);
-            border: 1px solid rgba(19, 191, 227, .22);
+            border: 1px solid rgba(0, 201, 139, .2);
             border-radius: 10px;
-            background: rgba(19, 191, 227, .15);
+            background: rgba(0, 201, 139, .12);
             transform: translateX(calc(var(--active-index) * (100% + 3px)));
             transition: transform .38s cubic-bezier(.22, .8, .25, 1);
-            will-change: transform;
         }
 
         .mobile-nav-link {
@@ -471,36 +322,25 @@
             gap: 4px;
             padding: 4px 2px;
             border-radius: 8px;
-            color: #b9c9dc;
+            color: #999;
             text-decoration: none;
             font-size: 9px;
             font-weight: 650;
             text-align: center;
-            transition: color .25s ease, transform .25s ease;
         }
 
         .mobile-nav-link.active {
-            color: #67e8f9;
-            transform: translateY(-1px);
+            color: var(--green);
         }
 
-        .mobile-nav-link:hover {
-            color: #67e8f9;
-        }
-
-        .mobile-nav-icon {
-            width: 22px;
-            height: 22px;
-            display: grid;
-            place-items: center;
-            line-height: 1;
-            transition: transform .3s ease;
-        }
-
+        .mobile-nav-icon,
         .mobile-nav-icon svg {
             width: 22px;
             height: 22px;
             display: block;
+        }
+
+        .mobile-nav-icon svg {
             fill: none;
             stroke: currentColor;
             stroke-width: 1.8;
@@ -508,100 +348,18 @@
             stroke-linejoin: round;
         }
 
-        .mobile-nav-link.active .mobile-nav-icon {
-            transform: scale(1.08);
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .mobile-bottom-nav::before,
-            .mobile-nav-link,
-            .mobile-nav-icon,
-            .pull-refresh-indicator {
-                transition: none !important;
-            }
-
-            .pull-refresh-indicator.refreshing .pull-refresh-spinner {
-                animation-duration: 1.5s;
-            }
-        }
-
-        /* SMALL PHONE */
-
         @media (max-width: 390px) {
             .container {
                 width: calc(100% - 22px);
-                margin-top: 14px;
+                margin-top: 13px;
             }
 
-            .topbar {
-                min-height: 51px;
-                padding: 8px 11px;
+            .summary-item {
+                padding: 10px;
             }
 
-            .brand {
-                font-size: 14px;
-            }
-
-            .page-heading {
-                margin-bottom: 11px;
-            }
-
-            .page-heading h1 {
-                font-size: 21px;
-            }
-
-            .sales-banner {
-                padding: 14px;
-                border-radius: 10px;
-            }
-
-            .banner-amount {
-                font-size: 27px;
-            }
-
-            .banner-bottom {
-                gap: 17px;
-                margin-top: 10px;
-                padding-top: 9px;
-            }
-
-            .banner-stat strong {
-                font-size: 12px;
-            }
-
-            .section-heading {
-                margin-top: 15px;
-            }
-
-            .action-card {
-                min-height: 79px;
-                padding: 9px 4px;
-                gap: 6px;
-            }
-
-            .action-icon {
-                width: 31px;
-                height: 31px;
-                font-size: 17px;
-            }
-
-            .action-card strong {
-                font-size: 9px;
-            }
-
-            .recent-sale {
-                grid-template-columns: 31px minmax(0, 1fr) auto;
-                gap: 8px;
-                padding: 9px;
-            }
-
-            .sale-icon {
-                width: 31px;
-                height: 31px;
-            }
-
-            .sale-amount {
-                font-size: 10px;
+            .product-card {
+                padding: 10px;
             }
 
             .mobile-nav-link {
@@ -615,137 +373,76 @@
             }
         }
 
-        @media (min-width: 700px) {
-            .container {
-                margin-top: 27px;
-            }
-
-            .actions-grid {
-                max-width: 520px;
-            }
-
-            .recent-list {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
+        @media (prefers-reduced-motion: reduce) {
+            .mobile-bottom-nav::before,
+            .pull-refresh-indicator,
+            .product-card {
+                transition: none !important;
             }
         }
     </style>
-
-    <link rel="stylesheet" href="/css/dashboard-command.css">
 </head>
 
 <body class="win-dashboard">
 
-    <div class="pull-refresh-indicator" id="pullRefreshIndicator" role="status" aria-live="polite">
+    <div class="pull-refresh-indicator" id="pullRefreshIndicator"
+         role="status" aria-live="polite">
         <span class="pull-refresh-spinner" aria-hidden="true"></span>
         <span id="pullRefreshText">Pull to refresh</span>
     </div>
 
-    <!-- HEADER: DASHBOARD NAME ONLY -->
-
     <header class="topbar">
         <div class="brand">Sales</div>
+        <a href="/sell.html" class="add-sale-btn">+ Add Sale</a>
     </header>
 
     <main class="container">
 
-        <section class="page-heading">
-            <p class="eyebrow">SALES MANAGEMENT</p>
-            <h1>Sales & POS</h1>
-            <p>Monitor your sales and manage business transactions.</p>
-        </section>
-
-        <!-- MAIN SALES BANNER -->
-
-        <section class="sales-banner">
-            <div class="banner-label">TODAY'S SALES</div>
-
-            <div class="banner-amount" id="todaySales">
-                KSh 0.00
+        <section class="sales-summary">
+            <div class="summary-item">
+                <span class="summary-label">Today's Sales</span>
+                <strong class="summary-value" id="todaySales">KSh 0.00</strong>
             </div>
 
-            <div class="banner-bottom">
-                <div class="banner-stat">
-                    <span>Gross Profit</span>
-                    <strong id="todayProfit">KSh 0.00</strong>
-                </div>
-
-                <div class="banner-stat">
-                    <span>Transactions</span>
-                    <strong id="todayTransactions">0</strong>
-                </div>
-            </div>
-
-            <div class="banner-status" id="summaryStatus">
-                Loading today's sales...
+            <div class="summary-item">
+                <span class="summary-label">Gross Profit</span>
+                <strong class="summary-value" id="todayProfit">KSh 0.00</strong>
             </div>
         </section>
 
-        <!-- EXISTING SALES ACTIONS -->
-
-        <section>
-            <div class="section-heading">
-                <h2>Quick Actions</h2>
-            </div>
-
-            <div class="actions-grid">
-
-                <a href="/sell.html" class="action-card">
-                    <span class="action-icon">＋</span>
-                    <strong>Sell</strong>
-                </a>
-
-                <a href="/sales-history.html" class="action-card">
-                    <span class="action-icon">▤</span>
-                    <strong>Sales History</strong>
-                </a>
-
-                <a href="/sale-details.html" class="action-card">
-                    <span class="action-icon">▣</span>
-                    <strong>Sale Details</strong>
-                </a>
-
-            </div>
-        </section>
-
-        <!-- RECENT SALES -->
-
-        <section class="recent-section">
-
-            <div class="section-heading">
-                <h2>Recent Sales</h2>
-                <a href="/sales-history.html">See All →</a>
-            </div>
-
-            <div class="recent-list" id="recentSalesList">
-                <div class="recent-message">
-                    Loading recent sales...
-                </div>
-            </div>
-
-        </section>
-
-        <!-- WIN AI V2 PLACEHOLDER — DISABLED -->
-
-        <div
-            class="win-ai-placeholder"
-            role="img"
-            aria-label="WIN AI reserved for Version 2"
-            aria-disabled="true"
-        >
-            <span class="win-ai-icon" aria-hidden="true">✦</span>
+        <div class="summary-status" id="summaryStatus">
+            Loading today's sales...
         </div>
 
-        <footer class="footer">
-            WIN Business Suite 2026 — Manage Everything. Grow Smarter.
-        </footer>
+        <section class="search-wrap">
+            <label class="search-box">
+                <span class="search-icon" aria-hidden="true">⌕</span>
+                <input
+                    type="search"
+                    id="salesSearch"
+                    placeholder="Search product name or category..."
+                    autocomplete="off"
+                    aria-label="Search completed sales by product name or category"
+                >
+            </label>
+        </section>
+
+        <section class="product-list" id="recentSalesList">
+            <div class="product-message">Loading recent sales...</div>
+        </section>
 
     </main>
 
-    <!-- MAIN NAVIGATION -->
+    <div class="win-ai-placeholder"
+         role="img"
+         aria-label="WIN AI reserved for Version 2"
+         aria-disabled="true">
+        <span class="win-ai-icon" aria-hidden="true">✦</span>
+    </div>
 
-    <nav class="mobile-bottom-nav" aria-label="Main navigation" style="--active-index: 1;">
+    <nav class="mobile-bottom-nav" aria-label="Main navigation"
+         style="--active-index: 1;">
 
-        <!-- Overview -->
         <a href="/dashboard.html" class="mobile-nav-link">
             <span class="mobile-nav-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24">
@@ -758,12 +455,8 @@
             <span>Overview</span>
         </a>
 
-        <!-- Sales -->
-        <a
-            href="/sales.html"
-            class="mobile-nav-link active"
-            aria-current="page"
-        >
+        <a href="/sales.html" class="mobile-nav-link active"
+           aria-current="page">
             <span class="mobile-nav-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24">
                     <path d="m3 7 9-4 9 4-9 5-9-5Z"/>
@@ -774,7 +467,6 @@
             <span>Sales</span>
         </a>
 
-        <!-- Inventory -->
         <a href="/inventory.html" class="mobile-nav-link">
             <span class="mobile-nav-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24">
@@ -786,7 +478,6 @@
             <span>Inventory</span>
         </a>
 
-        <!-- Debtors -->
         <a href="/debtors.html" class="mobile-nav-link">
             <span class="mobile-nav-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24">
@@ -799,7 +490,6 @@
             <span>Debtors</span>
         </a>
 
-        <!-- Finance -->
         <a href="/finance.html" class="mobile-nav-link">
             <span class="mobile-nav-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24">
@@ -814,9 +504,12 @@
     </nav>
 
     <script>
-        const recentSalesList = document.getElementById("recentSalesList");
+        const salesList = document.getElementById("recentSalesList");
+        const searchInput = document.getElementById("salesSearch");
 
         let currencyLabel = "KSh";
+        let recentSales = [];
+        let refreshInProgress = false;
 
         function money(value) {
             const number = Number(value || 0);
@@ -852,47 +545,10 @@
             return date.toLocaleString("en-KE", {
                 day: "numeric",
                 month: "short",
+                year: "numeric",
                 hour: "numeric",
                 minute: "2-digit"
             });
-        }
-
-        function getStatus(sale) {
-            const status = String(
-                sale.payment_status || ""
-            ).toLowerCase();
-
-            const balance = Number(sale.balance_due || 0);
-            const paid = Number(sale.amount_paid || 0);
-
-            if (status === "paid" || balance <= 0) {
-                return "paid";
-            }
-
-            if (
-                status === "partial" ||
-                status === "partially_paid" ||
-                paid > 0
-            ) {
-                return "partial";
-            }
-
-            return "unpaid";
-        }
-
-        function statusLabel(status) {
-            if (status === "partial") return "Partially paid";
-            if (status === "unpaid") return "Unpaid";
-            return "Paid";
-        }
-
-        function extractSales(data) {
-            if (Array.isArray(data)) return data;
-
-            return data.sales ||
-                data.results ||
-                data.data ||
-                [];
         }
 
         async function apiGet(url) {
@@ -909,30 +565,47 @@
                 throw new Error("Your session has expired.");
             }
 
-            const data = await response.json();
+            let data;
+
+            try {
+                data = await response.json();
+            } catch {
+                throw new Error("The server returned an invalid response.");
+            }
 
             if (!response.ok || data.success === false) {
-                throw new Error(
-                    data.message || "Unable to load information."
-                );
+                throw new Error(data.message || "Unable to load information.");
             }
 
             return data;
         }
 
+        function extractList(data, keys) {
+            if (Array.isArray(data)) return data;
+
+            for (const key of keys) {
+                if (Array.isArray(data[key])) {
+                    return data[key];
+                }
+            }
+
+            if (data.data && Array.isArray(data.data)) {
+                return data.data;
+            }
+
+            return [];
+        }
+
         async function loadBusinessCurrency() {
             try {
                 const data = await apiGet("/api/business-settings");
+                const business = data.business || data.settings || data;
 
-                if (data.business && data.business.currency) {
-                    const currency = String(
-                        data.business.currency
-                    ).trim();
+                if (business.currency) {
+                    const currency = String(business.currency).trim();
 
                     currencyLabel =
-                        currency.toUpperCase() === "KES"
-                            ? "KSh"
-                            : currency;
+                        currency.toUpperCase() === "KES" ? "KSh" : currency;
                 }
             } catch (error) {
                 console.warn(
@@ -947,7 +620,7 @@
 
             try {
                 const result = await apiGet("/api/sales/summary");
-                const summary = result.summary || {};
+                const summary = result.summary || result;
 
                 document.getElementById("todaySales").textContent =
                     `${currencyLabel} ${money(summary.total_revenue)}`;
@@ -955,10 +628,8 @@
                 document.getElementById("todayProfit").textContent =
                     `${currencyLabel} ${money(summary.gross_profit)}`;
 
-                document.getElementById("todayTransactions").textContent =
-                    Number(summary.total_sales || 0).toLocaleString("en-KE");
-
-                status.textContent = "Today's sales information is up to date.";
+                status.textContent =
+                    "Today's sales information is up to date.";
 
             } catch (error) {
                 console.error("Sales summary error:", error);
@@ -968,98 +639,187 @@
             }
         }
 
-        async function loadRecentSales(showLoading = true) {
-            if (showLoading) {
-                recentSalesList.innerHTML = `
-                    <div class="recent-message">Loading recent sales...</div>
-                `;
+        function getSaleProductName(sale) {
+            if (sale.product_name || sale.name) {
+                return sale.product_name || sale.name;
             }
+
+            if (Array.isArray(sale.items) && sale.items.length) {
+                const names = sale.items
+                    .map(item =>
+                        item.product_name ||
+                        item.name ||
+                        item.product?.name
+                    )
+                    .filter(Boolean);
+
+                if (names.length) {
+                    return names.join(", ");
+                }
+            }
+
+            return "Completed Sale";
+        }
+
+        function getSaleCategory(sale) {
+            if (sale.category_name || sale.category) {
+                return sale.category_name || sale.category;
+            }
+
+            if (Array.isArray(sale.items) && sale.items.length) {
+                const categories = sale.items
+                    .map(item => item.category_name || item.category)
+                    .filter(Boolean);
+
+                if (categories.length) {
+                    return [...new Set(categories)].join(", ");
+                }
+            }
+
+            return "";
+        }
+
+        function getSaleDate(sale) {
+            return sale.sale_date ||
+                sale.created_at ||
+                sale.date_sold ||
+                sale.createdAt ||
+                sale.transaction_date ||
+                sale.date ||
+                null;
+        }
+
+        function getSaleAmount(sale) {
+            return sale.total_amount ??
+                sale.total ??
+                sale.grand_total ??
+                sale.total_price ??
+                sale.amount ??
+                sale.selling_price ??
+                sale.price ??
+                0;
+        }
+
+        function getSaleDetailsLink(sale) {
+            const id = sale.id ?? sale.sale_id;
+
+            if (id === undefined || id === null) {
+                return "/sales-history.html";
+            }
+
+            return `/sale-details.html?id=${encodeURIComponent(id)}`;
+        }
+
+        function renderSales(sales) {
+            if (!sales.length) {
+                salesList.innerHTML = `
+                    <div class="product-message">
+                        No sales found.
+                    </div>
+                `;
+                return;
+            }
+
+            salesList.innerHTML = sales.map(sale => {
+                const name = getSaleProductName(sale);
+                const category = getSaleCategory(sale);
+                const date = formatDate(getSaleDate(sale));
+                const amount = getSaleAmount(sale);
+                const detailsLink = getSaleDetailsLink(sale);
+
+                const meta = category
+                    ? `${category} · ${date}`
+                    : date;
+
+                return `
+                    <a class="product-card"
+                       href="${escapeHTML(detailsLink)}">
+
+                        <span class="product-info">
+                            <span class="product-name">
+                                ${escapeHTML(name)}
+                            </span>
+
+                            <span class="product-meta">
+                                ${escapeHTML(meta)}
+                            </span>
+                        </span>
+
+                        <span class="product-price">
+                            ${escapeHTML(currencyLabel)} ${money(amount)}
+                        </span>
+
+                    </a>
+                `;
+            }).join("");
+        }
+
+        function filterSales() {
+            const query = searchInput.value.trim().toLowerCase();
+
+            const filtered = recentSales.filter(sale => {
+                const name = getSaleProductName(sale).toLowerCase();
+                const category = getSaleCategory(sale).toLowerCase();
+
+                return name.includes(query) || category.includes(query);
+            });
+
+            renderSales(filtered);
+        }
+
+        async function loadRecentSales() {
+            salesList.innerHTML = `
+                <div class="product-message">
+                    Loading recent sales...
+                </div>
+            `;
 
             try {
                 const result = await apiGet(
-                    "/api/sales?page=1&limit=3"
+                    "/api/sales?page=1&limit=50"
                 );
 
-                const sales = extractSales(result).slice(0, 3);
+                recentSales = extractList(result, [
+                    "sales",
+                    "results",
+                    "transactions",
+                    "records"
+                ]);
 
-                if (!sales.length) {
-                    recentSalesList.innerHTML = `
-                        <div class="recent-message">
-                            No sales have been recorded yet.
-                        </div>
-                    `;
-                    return;
-                }
+                // Newest completed sales first.
+                recentSales.sort((a, b) => {
+                    const dateA = new Date(getSaleDate(a) || 0).getTime();
+                    const dateB = new Date(getSaleDate(b) || 0).getTime();
 
-                recentSalesList.innerHTML = sales.map(sale => {
-                    const status = getStatus(sale);
+                    return dateB - dateA;
+                });
 
-                    const saleNumber = escapeHTML(
-                        sale.sale_number || `Sale #${sale.id}`
-                    );
-
-                    const customer = escapeHTML(
-                        sale.customer_name || "Walk-in customer"
-                    );
-
-                    const amount = `${currencyLabel} ${money(
-                        sale.total_amount
-                    )}`;
-
-                    const detailsLink = sale.id !== undefined &&
-                        sale.id !== null
-                        ? `/sale-details.html?id=${encodeURIComponent(sale.id)}`
-                        : "/sales-history.html";
-
-                    return `
-                        <a
-                            class="recent-sale"
-                            href="${detailsLink}"
-                            style="text-decoration:none"
-                        >
-                            <span class="sale-icon">▤</span>
-
-                            <span class="sale-info">
-                                <span class="sale-number">${saleNumber}</span>
-                                <span class="sale-customer">${customer}</span>
-                                <span class="sale-date">
-                                    ${escapeHTML(formatDate(sale.sale_date))}
-                                </span>
-                            </span>
-
-                            <span class="sale-right">
-                                <span class="sale-amount">
-                                    ${escapeHTML(amount)}
-                                </span>
-                                <span class="status ${status}">
-                                    ${statusLabel(status)}
-                                </span>
-                            </span>
-                        </a>
-                    `;
-                }).join("");
+                filterSales();
 
             } catch (error) {
-                console.error("Recent sales error:", error);
+                console.error("Recent sales could not be loaded:", error);
 
-                recentSalesList.innerHTML = `
-                    <div class="recent-message error">
+                salesList.innerHTML = `
+                    <div class="product-message error">
                         Recent sales could not be loaded.
-                        Please use Sales History to view your records.
+                        Please try again.
                     </div>
                 `;
             }
         }
 
-        let refreshInProgress = false;
+        searchInput.addEventListener("input", filterSales);
 
         async function refreshSalesDashboard() {
             if (refreshInProgress) return;
 
             refreshInProgress = true;
 
-            const indicator = document.getElementById("pullRefreshIndicator");
-            const refreshText = document.getElementById("pullRefreshText");
+            const indicator =
+                document.getElementById("pullRefreshIndicator");
+
+            const refreshText =
+                document.getElementById("pullRefreshText");
 
             indicator.classList.add("visible", "refreshing");
             refreshText.textContent = "Refreshing sales...";
@@ -1069,7 +829,7 @@
 
                 await Promise.all([
                     loadTodaySummary(),
-                    loadRecentSales(false)
+                    loadRecentSales()
                 ]);
 
                 refreshText.textContent = "Sales updated";
@@ -1089,8 +849,12 @@
             let tracking = false;
 
             const threshold = 76;
-            const indicator = document.getElementById("pullRefreshIndicator");
-            const refreshText = document.getElementById("pullRefreshText");
+
+            const indicator =
+                document.getElementById("pullRefreshIndicator");
+
+            const refreshText =
+                document.getElementById("pullRefreshText");
 
             window.addEventListener("touchstart", event => {
                 if (window.scrollY > 0 || refreshInProgress) return;
@@ -1098,7 +862,6 @@
                 startY = event.touches[0].clientY;
                 pullDistance = 0;
                 tracking = true;
-
             }, { passive: true });
 
             window.addEventListener("touchmove", event => {
@@ -1109,7 +872,10 @@
 
                 if (pullDistance <= 0 || window.scrollY > 0) return;
 
-                const progress = Math.min(pullDistance / threshold, 1);
+                const progress = Math.min(
+                    pullDistance / threshold,
+                    1
+                );
 
                 indicator.style.opacity = String(
                     Math.min(.25 + progress * .75, 1)
@@ -1121,7 +887,6 @@
                 refreshText.textContent = pullDistance >= threshold
                     ? "Release to refresh"
                     : "Pull to refresh";
-
             }, { passive: true });
 
             window.addEventListener("touchend", () => {
@@ -1132,20 +897,22 @@
                 indicator.style.opacity = "";
                 indicator.style.transform = "";
 
-                if (pullDistance >= threshold && window.scrollY <= 0) {
+                if (
+                    pullDistance >= threshold &&
+                    window.scrollY <= 0
+                ) {
                     refreshSalesDashboard();
                 }
 
                 pullDistance = 0;
-
             }, { passive: true });
 
             window.addEventListener("touchcancel", () => {
                 tracking = false;
                 pullDistance = 0;
+
                 indicator.style.opacity = "";
                 indicator.style.transform = "";
-
             }, { passive: true });
         }
 
@@ -1161,6 +928,9 @@
         enablePullToRefresh();
         initializeSalesDashboard();
     </script>
+
+    <!-- MODULE SWIPE NAVIGATION -->
+    <script src="/js/module-swipe.js" defer></script>
 
 </body>
 </html>

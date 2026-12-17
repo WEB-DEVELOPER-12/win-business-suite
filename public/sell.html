@@ -4,216 +4,556 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sell Item | WIN Business Suite</title>
+    <meta name="theme-color" content="#000000">
+    <title>Add Sale | WIN Business Suite</title>
 
     <style>
         :root {
-            --page: #f4f6fa;
-            --surface: #ffffff;
-            --surface-soft: #f8f9fc;
-            --navy: #14233f;
-            --navy-deep: #0d1930;
-            --gold: #d7a84b;
-            --gold-soft: #fbf4e7;
-            --border: #e4e8ef;
-            --text: #17243a;
-            --muted: #718096;
-            --green: #16845e;
-            --red: #c94c5c;
-            --amber: #a66a16;
-            --shadow: 0 12px 34px rgba(20, 35, 63, .07);
+            --page: #000;
+            --surface: #101010;
+            --surface-soft: #171717;
+            --border: #292929;
+            --text: #fff;
+            --muted: #929292;
+            --green: #00c98b;
+            --green-soft: rgba(0, 201, 139, .12);
+            --red: #ff5c68;
+            --amber: #e6ae45;
         }
 
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
 
         body {
             margin: 0;
             min-height: 100vh;
             background: var(--page);
             color: var(--text);
-            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+            font-family: Inter, -apple-system, BlinkMacSystemFont,
+                "Segoe UI", Arial, sans-serif;
             -webkit-font-smoothing: antialiased;
         }
 
-        .page {
-            width: min(100% - 32px, 720px);
-            margin: 0 auto;
-            padding: 28px 0 52px;
+        button, input, select {
+            font: inherit;
         }
 
+        button {
+            cursor: pointer;
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+            opacity: .45;
+        }
+
+        .page {
+            width: min(100% - 28px, 650px);
+            margin: 0 auto;
+            padding: 16px 0 125px;
+        }
+
+        /* Header */
+
         .topbar {
+            position: relative;
             display: flex;
             align-items: center;
-            gap: 15px;
-            margin-bottom: 25px;
-            padding: 17px 19px;
-            border: 1px solid var(--border);
-            border-radius: 18px;
-            background: var(--surface);
-            box-shadow: var(--shadow);
+            justify-content: center;
+            min-height: 46px;
+            margin-bottom: 17px;
         }
 
         .back {
-            flex: 0 0 43px;
-            width: 43px;
-            height: 43px;
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 38px;
+            height: 38px;
             display: grid;
             place-items: center;
             border: 1px solid var(--border);
-            border-radius: 13px;
-            background: var(--surface-soft);
-            color: var(--navy);
-            text-decoration: none;
-            font-size: 23px;
-            transition: background .18s ease, transform .18s ease;
-        }
-        .back:hover { background: var(--gold-soft); transform: translateX(-2px); }
-
-        .heading h1 { margin: 0; color: var(--navy); font-size: 23px; font-weight: 800; letter-spacing: -.45px; }
-        .heading p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
-
-        #saleForm {
-            padding: 24px;
-            border: 1px solid var(--border);
-            border-radius: 20px;
+            border-radius: 10px;
             background: var(--surface);
-            box-shadow: var(--shadow);
+            color: var(--text);
+            text-decoration: none;
+            font-size: 24px;
         }
 
-        .field { margin-bottom: 19px; }
-        label {
-            display: block;
-            margin-bottom: 8px;
-            color: #34435a;
+        .heading {
+            margin: 0;
+            font-size: 19px;
+            font-weight: 800;
+        }
+
+        /* Search */
+
+        .search-wrap {
+            margin-bottom: 19px;
+        }
+
+        .search-box {
+            width: 100%;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 13px;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            background: var(--surface);
+        }
+
+        .search-icon {
+            color: var(--muted);
+            font-size: 19px;
+        }
+
+        .search-box input {
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            border: 0;
+            outline: none;
+            background: transparent;
+            color: var(--text);
             font-size: 13px;
+        }
+
+        .search-box input::placeholder,
+        .field-input::placeholder {
+            color: #777;
+        }
+
+        /* Section headings */
+
+        .section-heading {
+            margin: 0 0 10px;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        /* Inventory product strips */
+
+        .product-list {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .product-item {
+            min-height: 66px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 11px;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            background: var(--surface);
+        }
+
+        .product-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .product-name {
+            overflow: hidden;
+            margin: 0 0 5px;
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 750;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .product-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 7px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .product-price {
+            color: var(--green);
+            font-weight: 750;
+        }
+
+        .product-stock {
+            color: var(--muted);
+        }
+
+        .add-button {
+            flex: 0 0 34px;
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            border: 0;
+            border-radius: 9px;
+            background: var(--green);
+            color: #000;
+            font-size: 23px;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .add-button:disabled {
+            background: #333;
+            color: #888;
+        }
+
+        /* Sale cards */
+
+        .sale-section {
+            margin-top: 21px;
+        }
+
+        .sale-list {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .sale-card {
+            padding: 12px;
+            border: 1px solid var(--green);
+            border-radius: 12px;
+            background: var(--surface);
+            animation: reveal .18s ease;
+        }
+
+        @keyframes reveal {
+            from {
+                opacity: 0;
+                transform: translateY(-4px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .sale-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .sale-product-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .sale-product-name {
+            overflow: hidden;
+            margin: 0 0 4px;
+            font-size: 13px;
+            font-weight: 800;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .sale-product-price {
+            color: var(--green);
+            font-size: 11px;
             font-weight: 700;
         }
 
-        input, select {
-            width: 100%;
-            min-height: 49px;
-            padding: 0 14px;
-            outline: none;
-            border: 1px solid #dce2eb;
-            border-radius: 12px;
-            background: #fff;
-            color: var(--text);
-            font: inherit;
-            font-size: 14px;
-            transition: border-color .18s ease, box-shadow .18s ease;
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 9px;
         }
-        input:focus, select:focus {
-            border-color: var(--gold);
-            box-shadow: 0 0 0 3px rgba(215, 168, 75, .16);
-        }
-        input::placeholder { color: #9aa5b5; }
-        select option { background: #fff; color: var(--text); }
 
-        .product-card {
-            display: none;
-            padding: 20px;
-            margin: 16px 0 23px;
-            border: 1px solid #e8d8b8;
-            border-radius: 16px;
-            background: linear-gradient(125deg, #fffaf0, #fff 75%);
-        }
-        .product-card.visible { display: block; }
-        .product-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-        .product-name { margin: 0; color: var(--navy); font-size: 20px; font-weight: 800; }
-        .stock-label {
-            padding: 6px 10px;
-            border-radius: 20px;
-            background: #eaf6f0;
-            color: var(--green);
-            font-size: 11px;
-            font-weight: 800;
-            white-space: nowrap;
-        }
-        .product-price { margin-top: 15px; color: var(--navy); font-size: 25px; font-weight: 850; }
-        .product-meta { margin-top: 5px; color: var(--muted); font-size: 12px; }
-
-        .section-title {
-            margin: 27px 0 17px;
-            padding-top: 21px;
-            border-top: 1px solid var(--border);
-            color: var(--navy);
-            font-size: 15px;
-            font-weight: 800;
-        }
-        .discount-wrap { display: flex; gap: 10px; align-items: center; }
-        .currency {
-            min-width: 64px;
-            height: 49px;
+        .quantity-button {
+            width: 30px;
+            height: 30px;
             display: grid;
             place-items: center;
             border: 1px solid var(--border);
-            border-radius: 12px;
+            border-radius: 8px;
             background: var(--surface-soft);
-            color: var(--navy);
+            color: var(--green);
+            font-size: 19px;
+            font-weight: 700;
+        }
+
+        .quantity-value {
+            min-width: 20px;
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 800;
+            text-align: center;
+        }
+
+        .discount-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .discount-row label {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 650;
+        }
+
+        .discount-input {
+            width: 125px;
+            height: 35px;
+            padding: 0 9px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            outline: none;
+            background: var(--surface-soft);
+            color: var(--text);
+            font-size: 12px;
+            text-align: right;
+        }
+
+        .discount-input:focus {
+            border-color: var(--green);
+        }
+
+        .sale-total-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 11px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+        }
+
+        .sale-total-row span {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 650;
+        }
+
+        .sale-total-row strong {
+            color: var(--green);
+            font-size: 14px;
+            font-weight: 850;
+        }
+
+        .remove-button {
+            margin-top: 9px;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: var(--red);
+            font-size: 10px;
+            font-weight: 650;
+        }
+
+        /* Customer and payment */
+
+        .customer-section {
+            display: none;
+            margin-top: 17px;
+            padding: 13px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--surface);
+        }
+
+        .customer-section.visible {
+            display: block;
+        }
+
+        .customer-section h3,
+        .payment-section h3 {
+            margin: 0 0 10px;
             font-size: 13px;
             font-weight: 800;
         }
 
-        .summary {
-            padding: 19px;
-            margin-top: 24px;
-            border: 1px solid #dfe5ee;
-            border-radius: 16px;
-            background: #f8f9fc;
+        .compact-field {
+            margin-top: 11px;
         }
-        .summary-row {
-            display: flex;
-            justify-content: space-between;
-            gap: 15px;
-            margin: 11px 0;
+
+        .compact-field label {
+            display: block;
+            margin-bottom: 6px;
             color: var(--muted);
-            font-size: 13px;
+            font-size: 11px;
+            font-weight: 650;
         }
-        .summary-row strong { color: var(--text); font-weight: 700; }
-        .summary-divider { height: 1px; margin: 15px 0; background: #e0e5ed; }
-        .total-row { align-items: center; color: var(--navy); font-size: 15px; font-weight: 800; }
-        .total-row strong { color: var(--navy); font-size: 24px; font-weight: 850; }
-        .balance-row strong { color: var(--amber); }
+
+        .field-input,
+        .field-select {
+            width: 100%;
+            min-height: 39px;
+            padding: 0 10px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            outline: none;
+            background: var(--surface-soft);
+            color: var(--text);
+            font-size: 12px;
+        }
+
+        .field-input:focus,
+        .field-select:focus {
+            border-color: var(--green);
+        }
+
+        .hint {
+            margin-top: 6px;
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.45;
+        }
+
+        .payment-section {
+            margin-top: 13px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .payment-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 9px;
+        }
+
+        .payment-grid .compact-field {
+            margin-top: 0;
+        }
+
+        .reference-field {
+            margin-top: 10px;
+        }
+
+        /* Messages */
 
         .message {
             display: none;
-            padding: 12px 14px;
-            margin: 16px 0;
-            border-radius: 11px;
-            font-size: 13px;
+            padding: 10px 11px;
+            margin-top: 13px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            font-size: 11px;
             line-height: 1.5;
         }
-        .message.show { display: block; }
-        .message.error { border: 1px solid #f1cbd0; background: #fff1f2; color: #a83243; }
-        .message.success { border: 1px solid #c8e8d8; background: #eef9f3; color: #176b4b; }
-        .message.warning { border: 1px solid #f0dfbd; background: #fff8e9; color: #8b5b16; }
+
+        .message.show {
+            display: block;
+        }
+
+        .message.error {
+            border-color: rgba(255, 92, 104, .4);
+            background: rgba(255, 92, 104, .09);
+            color: #ff8b94;
+        }
+
+        .message.success {
+            border-color: rgba(0, 201, 139, .35);
+            background: var(--green-soft);
+            color: var(--green);
+        }
+
+        .message.warning {
+            border-color: rgba(230, 174, 69, .4);
+            background: rgba(230, 174, 69, .08);
+            color: var(--amber);
+        }
+
+        /* Loading and empty states */
+
+        .loading,
+        .empty-state {
+            padding: 22px 12px;
+            color: var(--muted);
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .empty-state {
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            background: var(--surface);
+        }
+
+        /* Fixed checkout */
+
+        .checkout-bar {
+            position: fixed;
+            z-index: 20;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 11px max(14px, calc((100vw - 620px) / 2));
+            padding-bottom: calc(11px + env(safe-area-inset-bottom));
+            border-top: 1px solid var(--border);
+            background: #0c0c0c;
+        }
+
+        .checkout-total {
+            min-width: 0;
+        }
+
+        .checkout-total span {
+            display: block;
+            margin-bottom: 3px;
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .checkout-total strong {
+            color: var(--green);
+            font-size: 17px;
+            font-weight: 850;
+            white-space: nowrap;
+        }
 
         .complete-button {
-            width: 100%;
-            min-height: 55px;
-            margin-top: 20px;
+            min-width: 145px;
+            min-height: 43px;
+            padding: 0 15px;
             border: 0;
-            border-radius: 13px;
-            background: var(--navy);
-            color: #fff;
-            font-size: 15px;
-            font-weight: 800;
-            cursor: pointer;
-            box-shadow: 0 8px 18px rgba(20, 35, 63, .15);
-            transition: background .18s ease, transform .18s ease, box-shadow .18s ease;
+            border-radius: 10px;
+            background: var(--green);
+            color: #000;
+            font-size: 12px;
+            font-weight: 850;
         }
-        .complete-button:hover { background: var(--navy-deep); transform: translateY(-1px); box-shadow: 0 10px 22px rgba(20, 35, 63, .2); }
-        .complete-button:disabled { opacity: .55; cursor: not-allowed; transform: none; }
 
-        .hint { margin-top: 7px; color: var(--muted); font-size: 11px; line-height: 1.55; }
-        .loading { padding: 30px 0; color: var(--muted); text-align: center; font-size: 13px; }
+        [hidden] {
+            display: none !important;
+        }
 
-        @media (max-width: 560px) {
-            .page { width: min(100% - 22px, 720px); padding-top: 15px; }
-            .topbar { margin-bottom: 15px; padding: 14px; border-radius: 15px; }
-            #saleForm { padding: 18px 15px; border-radius: 16px; }
-            .heading h1 { font-size: 21px; }
-            .product-card { padding: 17px; }
+        @media (max-width: 420px) {
+            .page {
+                width: calc(100% - 22px);
+            }
+
+            .payment-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .complete-button {
+                min-width: 135px;
+                padding: 0 10px;
+            }
+
+            .discount-input {
+                width: 112px;
+            }
         }
     </style>
 </head>
@@ -222,180 +562,148 @@
     <main class="page">
 
         <header class="topbar">
-            <a href="/sales.html" class="back" aria-label="Back to Sale Centre">←</a>
-
-            <div class="heading">
-                <h1>Sell Item</h1>
-                <p>Record a sale quickly and easily</p>
-            </div>
+            <a href="/sales.html" class="back" aria-label="Back to Sales">←</a>
+            <h1 class="heading">Add Sale</h1>
         </header>
 
-        <div id="loading" class="loading">Loading your inventory...</div>
-
-        <form id="saleForm" hidden>
-
-            <div class="field">
-                <label for="productSelect">Select product</label>
-                <select id="productSelect" required>
-                    <option value="">Choose a product</option>
-                </select>
-            </div>
-
-            <section id="productCard" class="product-card">
-                <div class="product-top">
-                    <h2 id="productName" class="product-name">Product</h2>
-                    <span id="stockLabel" class="stock-label">In stock</span>
-                </div>
-
-                <div id="productPrice" class="product-price">KSh 0.00</div>
-                <div class="product-meta">Selling price per unit</div>
-            </section>
-
-            <div class="field">
-                <label for="quantity">Quantity to sell</label>
+        <div class="search-wrap">
+            <div class="search-box">
+                <span class="search-icon">⌕</span>
                 <input
-                    id="quantity"
-                    type="number"
-                    min="0.01"
-                    step="any"
-                    placeholder="Enter quantity"
-                    required
-                    disabled
+                    id="productSearch"
+                    type="search"
+                    placeholder="Search product or category..."
+                    autocomplete="off"
                 >
-                <div class="hint" id="quantityHint">Select a product first.</div>
             </div>
+        </div>
 
-            <div class="field">
-                <label for="customerName">Registered customer (optional)</label>
+        <h2 class="section-heading">Products</h2>
+
+        <div id="loading" class="loading">
+            Loading your inventory...
+        </div>
+
+        <div id="productList" class="product-list" hidden></div>
+
+        <div id="emptyState" class="empty-state" hidden>
+            No products found.
+        </div>
+
+        <section id="saleSection" class="sale-section" hidden>
+            <h2 class="section-heading">Selected Products</h2>
+            <div id="saleList" class="sale-list"></div>
+        </section>
+
+        <section id="customerSection" class="customer-section">
+
+            <h3>Customer</h3>
+
+            <div class="compact-field">
+                <label for="customerName">Customer name (optional)</label>
                 <input
                     id="customerName"
+                    class="field-input"
                     type="text"
                     list="customerSuggestions"
                     placeholder="Search registered customers"
                     autocomplete="off"
                 >
                 <datalist id="customerSuggestions"></datalist>
+
                 <div class="hint">
-                    Select a registered debtor to link the sale to their account.
-                    An unpaid balance requires a registered customer with credit enabled.
+                    Select a registered debtor to link this sale to their account.
+                    Unpaid balances require a registered customer with credit enabled.
                 </div>
             </div>
 
-            <h2 class="section-title">Discount</h2>
+            <div class="payment-section">
+                <h3>Payment</h3>
 
-            <div class="field">
-                <label for="discount">Discount amount</label>
-                <div class="discount-wrap">
+                <div class="payment-grid">
+                    <div class="compact-field">
+                        <label for="paymentMethod">Payment method</label>
+                        <select id="paymentMethod" class="field-select">
+                            <option value="cash">Cash</option>
+                            <option value="mpesa">M-Pesa</option>
+                            <option value="bank_transfer">Bank transfer</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="compact-field">
+                        <label for="amountReceived">Amount received (KSh)</label>
+                        <input
+                            id="amountReceived"
+                            class="field-input"
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            value="0"
+                            placeholder="Amount received"
+                        >
+                    </div>
+                </div>
+
+                <div id="referenceField" class="compact-field reference-field" hidden>
+                    <label for="paymentReference">Payment reference (optional)</label>
                     <input
-                        id="discount"
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        value="0"
-                        placeholder="Enter discount"
+                        id="paymentReference"
+                        class="field-input"
+                        type="text"
+                        maxlength="100"
+                        placeholder="Enter M-Pesa or bank reference"
                     >
-                    <span class="currency">KSh</span>
                 </div>
-                <div class="hint">Enter a fixed discount amount in Kenyan shillings.</div>
             </div>
+        </section>
 
-            <h2 class="section-title">Payment</h2>
+        <div id="message" class="message" role="status" aria-live="polite"></div>
 
-            <div class="field">
-                <label for="paymentMethod">Payment method</label>
-                <select id="paymentMethod">
-                    <option value="cash">Cash</option>
-                    <option value="mpesa">M-Pesa</option>
-                    <option value="bank_transfer">Bank transfer</option>
-                    <option value="other">Other</option>
-                </select>
-            </div>
-
-            <div class="field">
-                <label for="amountReceived">Amount received (KSh)</label>
-                <input
-                    id="amountReceived"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    placeholder="Amount received"
-                    value="0"
-                >
-            </div>
-
-            <div class="field" id="referenceField" hidden>
-                <label for="paymentReference">Payment reference (optional)</label>
-                <input
-                    id="paymentReference"
-                    type="text"
-                    maxlength="100"
-                    placeholder="Enter M-Pesa or bank reference"
-                >
-            </div>
-
-            <section class="summary">
-                <div class="summary-row">
-                    <span>Subtotal</span>
-                    <strong id="subtotalDisplay">KSh 0.00</strong>
-                </div>
-
-                <div class="summary-row">
-                    <span>Discount</span>
-                    <strong id="discountDisplay">KSh 0.00</strong>
-                </div>
-
-                <div class="summary-divider"></div>
-
-                <div class="summary-row total-row">
-                    <span>Total</span>
-                    <strong id="totalDisplay">KSh 0.00</strong>
-                </div>
-
-                <div class="summary-row">
-                    <span>Amount received</span>
-                    <strong id="receivedDisplay">KSh 0.00</strong>
-                </div>
-
-                <div class="summary-row balance-row">
-                    <span>Balance due</span>
-                    <strong id="balanceDisplay">KSh 0.00</strong>
-                </div>
-            </section>
-
-            <div id="message" class="message" role="status" aria-live="polite"></div>
-
-            <button id="completeButton" class="complete-button" type="submit">
-                Complete Sale
-            </button>
-
-        </form>
     </main>
 
+    <footer class="checkout-bar">
+        <div class="checkout-total">
+            <span>Total price</span>
+            <strong id="checkoutTotal">KSh 0.00</strong>
+        </div>
+
+        <button
+            id="completeButton"
+            class="complete-button"
+            type="button"
+            disabled
+        >
+            Complete Sale
+        </button>
+    </footer>
+
     <script>
-        const form = document.getElementById("saleForm");
+        const productList = document.getElementById("productList");
         const loading = document.getElementById("loading");
+        const emptyState = document.getElementById("emptyState");
+        const productSearch = document.getElementById("productSearch");
 
-        const productSelect = document.getElementById("productSelect");
-        const productCard = document.getElementById("productCard");
-        const productName = document.getElementById("productName");
-        const productPrice = document.getElementById("productPrice");
-        const stockLabel = document.getElementById("stockLabel");
+        const saleSection = document.getElementById("saleSection");
+        const saleList = document.getElementById("saleList");
 
-        const quantityInput = document.getElementById("quantity");
-        const discountInput = document.getElementById("discount");
+        const customerSection = document.getElementById("customerSection");
         const customerInput = document.getElementById("customerName");
+        const customerSuggestions = document.getElementById("customerSuggestions");
 
         const paymentMethod = document.getElementById("paymentMethod");
         const amountReceivedInput = document.getElementById("amountReceived");
         const paymentReference = document.getElementById("paymentReference");
         const referenceField = document.getElementById("referenceField");
 
-        const messageBox = document.getElementById("message");
+        const checkoutTotal = document.getElementById("checkoutTotal");
         const completeButton = document.getElementById("completeButton");
+        const messageBox = document.getElementById("message");
 
         let products = [];
         let debtors = [];
-        let selectedProduct = null;
+        let cart = new Map();
+
         let paymentAmountEdited = false;
         let submitting = false;
 
@@ -408,6 +716,16 @@
 
         function roundMoney(value) {
             return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
+        }
+
+        function escapeHTML(value) {
+            return String(value ?? "").replace(/[&<>"']/g, character => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[character]);
         }
 
         function showMessage(message, type = "error") {
@@ -464,6 +782,7 @@
             return {
                 id: Number(product.id),
                 name: product.product_name || product.name || "Unnamed product",
+                category: product.category_name || product.category || "",
                 price: Number(product.selling_price ?? product.price ?? 0),
                 stock: Number(product.stock_quantity ?? product.quantity ?? 0)
             };
@@ -479,33 +798,19 @@
                     product.id > 0
                 );
 
-            productSelect.innerHTML = '<option value="">Choose a product</option>';
-
-            products.forEach(product => {
-                const option = document.createElement("option");
-                option.value = product.id;
-                option.textContent = product.name;
-                productSelect.appendChild(option);
-            });
-
-            if (products.length === 0) {
-                throw new Error(
-                    "No inventory products were found. Add a product to Inventory first."
-                );
-            }
+            renderProducts();
         }
 
         async function loadDebtors() {
             const data = await apiRequest("/api/debtors");
             debtors = extractDebtors(data);
 
-            const suggestions = document.getElementById("customerSuggestions");
-            suggestions.innerHTML = "";
+            customerSuggestions.innerHTML = "";
 
             debtors.forEach(debtor => {
                 const option = document.createElement("option");
-                option.value = debtor.full_name;
-                suggestions.appendChild(option);
+                option.value = debtor.full_name || "";
+                customerSuggestions.appendChild(option);
             });
         }
 
@@ -519,207 +824,378 @@
             ) || null;
         }
 
-        function getNumbers() {
-            const quantity = Number(quantityInput.value);
-            const discount = Number(discountInput.value || 0);
-            const received = Number(amountReceivedInput.value || 0);
+        function getCartTotals() {
+            let subtotal = 0;
+            let discount = 0;
 
-            const subtotal = selectedProduct && quantity > 0
-                ? roundMoney(quantity * selectedProduct.price)
-                : 0;
+            for (const item of cart.values()) {
+                subtotal += item.quantity * item.price;
+                discount += item.discount;
+            }
+
+            subtotal = roundMoney(subtotal);
+            discount = roundMoney(discount);
 
             const total = roundMoney(Math.max(0, subtotal - discount));
-
+            const received = roundMoney(Number(amountReceivedInput.value || 0));
             const balance = roundMoney(Math.max(0, total - received));
 
             return {
-                quantity,
-                discount,
-                received,
                 subtotal,
+                discount,
                 total,
+                received,
                 balance
             };
         }
 
-        function updateSummary() {
-            const subtotal = selectedProduct && Number(quantityInput.value) > 0
-                ? roundMoney(Number(quantityInput.value) * selectedProduct.price)
-                : 0;
+        function updateCheckout() {
+            const totals = getCartTotals();
 
-            const discount = Number(discountInput.value || 0);
-            const total = roundMoney(Math.max(0, subtotal - discount));
+            checkoutTotal.textContent = `KSh ${money(totals.total)}`;
 
-            // Keep the received amount aligned with the total until
-            // the user manually changes it.
             if (!paymentAmountEdited) {
-                amountReceivedInput.value = total.toFixed(2);
+                amountReceivedInput.value = totals.total.toFixed(2);
             }
 
-            const values = getNumbers();
-
-            document.getElementById("subtotalDisplay").textContent =
-                `KSh ${money(values.subtotal)}`;
-
-            document.getElementById("discountDisplay").textContent =
-                `KSh ${money(values.discount)}`;
-
-            document.getElementById("totalDisplay").textContent =
-                `KSh ${money(values.total)}`;
-
-            document.getElementById("receivedDisplay").textContent =
-                `KSh ${money(values.received)}`;
-
-            document.getElementById("balanceDisplay").textContent =
-                `KSh ${money(values.balance)}`;
+            completeButton.disabled =
+                cart.size === 0 ||
+                submitting ||
+                totals.total <= 0;
         }
 
-        function selectProduct() {
-            const productId = Number(productSelect.value);
+        function renderProducts() {
+            const search = productSearch.value.trim().toLowerCase();
 
-            selectedProduct = products.find(product =>
-                product.id === productId
-            ) || null;
+            const filteredProducts = products.filter(product => {
+                return product.name.toLowerCase().includes(search) ||
+                    product.category.toLowerCase().includes(search);
+            });
 
-            clearMessage();
+            productList.innerHTML = "";
 
-            if (!selectedProduct) {
-                productCard.classList.remove("visible");
-                quantityInput.value = "";
-                quantityInput.disabled = true;
-                quantityInput.removeAttribute("max");
-                updateSummary();
+            if (filteredProducts.length === 0) {
+                productList.hidden = true;
+                emptyState.hidden = false;
                 return;
             }
 
-            productCard.classList.add("visible");
-            productName.textContent = selectedProduct.name;
-            productPrice.textContent = `KSh ${money(selectedProduct.price)}`;
+            emptyState.hidden = true;
+            productList.hidden = false;
 
-            stockLabel.textContent = `Available: ${selectedProduct.stock}`;
+            filteredProducts.forEach(product => {
+                const alreadyAdded = cart.has(product.id);
+                const item = document.createElement("article");
 
-            quantityInput.disabled = false;
-            quantityInput.max = selectedProduct.stock;
-            quantityInput.value = "";
+                item.className = "product-item";
 
-            document.getElementById("quantityHint").textContent =
-                `Maximum available quantity: ${selectedProduct.stock}`;
+                item.innerHTML = `
+                    <div class="product-info">
+                        <h3 class="product-name">
+                            ${escapeHTML(product.name)}
+                        </h3>
 
-            paymentAmountEdited = false;
-            updateSummary();
+                        <div class="product-meta">
+                            <span class="product-price">
+                                KSh ${money(product.price)}
+                            </span>
+
+                            <span class="product-stock">
+                                Stock: ${escapeHTML(product.stock)}
+                            </span>
+                        </div>
+                    </div>
+
+                    <button
+                        class="add-button"
+                        type="button"
+                        aria-label="Add ${escapeHTML(product.name)}"
+                        ${product.stock <= 0 ? "disabled" : ""}
+                    >
+                        ${alreadyAdded ? "✓" : "+"}
+                    </button>
+                `;
+
+                item.querySelector(".add-button").addEventListener("click", () => {
+                    addProduct(product);
+                });
+
+                productList.appendChild(item);
+            });
         }
 
-        productSelect.addEventListener("change", selectProduct);
-
-        quantityInput.addEventListener("input", () => {
+        function addProduct(product) {
             clearMessage();
-            updateSummary();
-        });
 
-        discountInput.addEventListener("input", () => {
+            if (product.stock <= 0) {
+                showMessage(`${product.name} is out of stock.`);
+                return;
+            }
+
+            if (cart.has(product.id)) {
+                const existing = cart.get(product.id);
+
+                if (existing.quantity + 1 > product.stock) {
+                    showMessage(`Only ${product.stock} units of ${product.name} are available.`);
+                    return;
+                }
+
+                existing.quantity += 1;
+            } else {
+                cart.set(product.id, {
+                    id: product.id,
+                    name: product.name,
+                    category: product.category,
+                    price: product.price,
+                    stock: product.stock,
+                    quantity: 1,
+                    discount: 0
+                });
+            }
+
+            customerSection.classList.add("visible");
+            paymentAmountEdited = false;
+
+            renderCart();
+            renderProducts();
+            updateCheckout();
+        }
+
+        function renderCart() {
+            saleList.innerHTML = "";
+
+            if (cart.size === 0) {
+                saleSection.hidden = true;
+                customerSection.classList.remove("visible");
+                return;
+            }
+
+            saleSection.hidden = false;
+            customerSection.classList.add("visible");
+
+            for (const item of cart.values()) {
+                const subtotal = roundMoney(item.quantity * item.price);
+                const total = roundMoney(Math.max(0, subtotal - item.discount));
+
+                const card = document.createElement("article");
+                card.className = "sale-card";
+                card.dataset.productId = item.id;
+
+                card.innerHTML = `
+                    <div class="sale-card-top">
+                        <div class="sale-product-info">
+                            <h3 class="sale-product-name">
+                                ${escapeHTML(item.name)}
+                            </h3>
+
+                            <div class="sale-product-price">
+                                KSh ${money(item.price)}
+                            </div>
+                        </div>
+
+                        <div class="quantity-control">
+                            <button
+                                class="quantity-button minus-button"
+                                type="button"
+                                aria-label="Decrease quantity"
+                            >−</button>
+
+                            <span class="quantity-value">
+                                ${item.quantity}
+                            </span>
+
+                            <button
+                                class="quantity-button plus-button"
+                                type="button"
+                                aria-label="Increase quantity"
+                                ${item.quantity >= item.stock ? "disabled" : ""}
+                            >+</button>
+                        </div>
+                    </div>
+
+                    <div class="discount-row">
+                        <label for="discount-${item.id}">Discount (KSh)</label>
+
+                        <input
+                            id="discount-${item.id}"
+                            class="discount-input"
+                            type="number"
+                            min="0"
+                            max="${subtotal}"
+                            step="0.01"
+                            value="${item.discount}"
+                            placeholder="0.00"
+                        >
+                    </div>
+
+                    <div class="sale-total-row">
+                        <span>Total</span>
+                        <strong>KSh ${money(total)}</strong>
+                    </div>
+
+                    <button class="remove-button" type="button">
+                        Remove product
+                    </button>
+                `;
+
+                card.querySelector(".minus-button").addEventListener("click", () => {
+                    changeQuantity(item.id, -1);
+                });
+
+                card.querySelector(".plus-button").addEventListener("click", () => {
+                    changeQuantity(item.id, 1);
+                });
+
+                card.querySelector(".discount-input").addEventListener("input", event => {
+                    const currentItem = cart.get(item.id);
+                    const value = Number(event.target.value || 0);
+                    const currentSubtotal = roundMoney(
+                        currentItem.quantity * currentItem.price
+                    );
+
+                    currentItem.discount = Math.max(
+                        0,
+                        Math.min(value, currentSubtotal)
+                    );
+
+                    if (value > currentSubtotal) {
+                        event.target.setCustomValidity(
+                            "Discount cannot exceed the product subtotal."
+                        );
+                    } else {
+                        event.target.setCustomValidity("");
+                    }
+
+                    const total = roundMoney(
+                        Math.max(0, currentSubtotal - currentItem.discount)
+                    );
+
+                    card.querySelector(".sale-total-row strong").textContent =
+                        `KSh ${money(total)}`;
+
+                    paymentAmountEdited = false;
+                    updateCheckout();
+                    clearMessage();
+                });
+
+                card.querySelector(".remove-button").addEventListener("click", () => {
+                    cart.delete(item.id);
+                    paymentAmountEdited = false;
+                    renderCart();
+                    renderProducts();
+                    updateCheckout();
+                    clearMessage();
+                });
+
+                saleList.appendChild(card);
+            }
+
+            updateCheckout();
+        }
+
+        function changeQuantity(productId, change) {
+            const item = cart.get(productId);
+
+            if (!item) return;
+
+            const nextQuantity = item.quantity + change;
+
+            if (nextQuantity < 1) return;
+
+            if (nextQuantity > item.stock) {
+                showMessage(`Only ${item.stock} units of ${item.name} are available.`);
+                return;
+            }
+
+            item.quantity = nextQuantity;
+
+            const subtotal = roundMoney(item.quantity * item.price);
+
+            if (item.discount > subtotal) {
+                item.discount = subtotal;
+            }
+
+            paymentAmountEdited = false;
+            renderCart();
+            renderProducts();
             clearMessage();
-            updateSummary();
-        });
+        }
 
-        amountReceivedInput.addEventListener("input", () => {
-            paymentAmountEdited = true;
-            clearMessage();
-            updateSummary();
-        });
+        function isCreditEnabled(customer) {
+            return customer.credit_enabled === true ||
+                Number(customer.credit_enabled) === 1;
+        }
 
-        paymentMethod.addEventListener("change", () => {
-            referenceField.hidden =
-                paymentMethod.value !== "mpesa" &&
-                paymentMethod.value !== "bank_transfer";
-        });
-
-        function validateSale(values, customer) {
-            if (!selectedProduct) {
-                return "Please select a product.";
+        function validateSale(totals, customer) {
+            if (cart.size === 0) {
+                return "Please add at least one product.";
             }
 
-            if (
-                !Number.isFinite(values.quantity) ||
-                values.quantity <= 0
-            ) {
-                return "Enter a valid quantity.";
+            for (const item of cart.values()) {
+                if (item.quantity <= 0 || item.quantity > item.stock) {
+                    return `Check the quantity for ${item.name}.`;
+                }
+
+                const subtotal = roundMoney(item.quantity * item.price);
+
+                if (
+                    !Number.isFinite(item.discount) ||
+                    item.discount < 0 ||
+                    item.discount > subtotal
+                ) {
+                    return `Enter a valid discount for ${item.name}.`;
+                }
             }
 
-            if (values.quantity > selectedProduct.stock) {
-                return `Only ${selectedProduct.stock} units are available.`;
-            }
-
-            if (
-                !Number.isFinite(values.discount) ||
-                values.discount < 0 ||
-                values.discount > values.subtotal
-            ) {
-                return "Enter a valid discount. It cannot exceed the subtotal.";
-            }
-
-            if (
-                !Number.isFinite(values.received) ||
-                values.received < 0
-            ) {
+            if (!Number.isFinite(totals.received) || totals.received < 0) {
                 return "Enter a valid amount received.";
             }
 
-            if (values.received > values.total) {
+            if (totals.received > totals.total) {
                 return "Amount received cannot exceed the sale total.";
             }
 
-            if (values.total <= 0) {
+            if (totals.total <= 0) {
                 return "The sale total must be greater than zero.";
             }
 
-            if (values.balance > 0 && !customer) {
+            if (totals.balance > 0 && !customer) {
                 return "Select a registered customer before completing a sale with an unpaid balance.";
             }
 
-            if (
-                values.balance > 0 &&
-                Number(customer.credit_enabled) !== 1
-            ) {
+            if (totals.balance > 0 && !isCreditEnabled(customer)) {
                 return "Credit is disabled for this customer. Enable credit in Debtor Management or collect full payment.";
             }
 
             return null;
         }
 
-        function resetSaleForm() {
-            quantityInput.value = "";
-            discountInput.value = "0";
-            customerInput.value = "";
-            amountReceivedInput.value = "0";
-            paymentReference.value = "";
-
-            paymentAmountEdited = false;
-            updateSummary();
-        }
-
-        async function completeSale(event) {
-            event.preventDefault();
-
+        async function completeSale() {
             if (submitting) return;
 
             clearMessage();
 
-            const values = getNumbers();
+            const totals = getCartTotals();
             const customerName = customerInput.value.trim();
             const customer = customerName
                 ? findCustomerByName(customerName)
                 : null;
 
-            const validationError = validateSale(values, customer);
+            const validationError = validateSale(totals, customer);
 
             if (validationError) {
                 showMessage(validationError);
                 return;
             }
 
-            const payments = values.received > 0
+            const items = Array.from(cart.values()).map(item => ({
+                product_id: item.id,
+                quantity: item.quantity
+            }));
+
+            const payments = totals.received > 0
                 ? [{
-                    amount: values.received,
+                    amount: totals.received,
                     payment_method: paymentMethod.value,
                     reference: paymentReference.value.trim()
                 }]
@@ -727,18 +1203,15 @@
 
             const payload = {
                 customer_id: customer ? Number(customer.id) : null,
-                items: [{
-                    product_id: selectedProduct.id,
-                    quantity: values.quantity
-                }],
-                discount_amount: values.discount,
+                items,
+                discount_amount: totals.discount,
                 notes: "",
                 payments
             };
 
             submitting = true;
             completeButton.disabled = true;
-            completeButton.textContent = "Recording sale...";
+            completeButton.textContent = "Recording...";
 
             try {
                 const result = await apiRequest("/api/sales", {
@@ -748,26 +1221,23 @@
 
                 const saleNumber = result.sale?.sale_number || "Recorded";
 
-                resetSaleForm();
+                cart.clear();
+                customerInput.value = "";
+                amountReceivedInput.value = "0";
+                paymentReference.value = "";
+                paymentAmountEdited = false;
+
+                renderCart();
+                renderProducts();
+                updateCheckout();
 
                 showMessage(
                     `Sale completed successfully! Sale number: ${saleNumber}`,
                     "success"
                 );
 
-                // The backend has already deducted the stock.
-                // Refresh the product list without risking a false
-                // failure message for a sale that was already saved.
                 try {
-                    const previousProductId = selectedProduct?.id;
-
                     await loadProducts();
-
-                    if (previousProductId) {
-                        productSelect.value = String(previousProductId);
-                        selectProduct();
-                        resetSaleForm();
-                    }
                 } catch (refreshError) {
                     showMessage(
                         `Sale ${saleNumber} was saved, but inventory could not refresh. Reload the page to see the latest stock.`,
@@ -779,27 +1249,50 @@
                 showMessage(error.message || "Unable to complete the sale.");
             } finally {
                 submitting = false;
-                completeButton.disabled = false;
                 completeButton.textContent = "Complete Sale";
+                updateCheckout();
             }
         }
 
-        form.addEventListener("submit", completeSale);
+        productSearch.addEventListener("input", renderProducts);
+
+        amountReceivedInput.addEventListener("input", () => {
+            paymentAmountEdited = true;
+            clearMessage();
+            updateCheckout();
+        });
+
+        paymentMethod.addEventListener("change", () => {
+            referenceField.hidden =
+                paymentMethod.value !== "mpesa" &&
+                paymentMethod.value !== "bank_transfer";
+        });
+
+        completeButton.addEventListener("click", completeSale);
 
         async function initialize() {
             try {
                 await loadProducts();
-                await loadDebtors();
-
                 loading.hidden = true;
-                form.hidden = false;
 
-                quantityInput.disabled = true;
-                updateSummary();
+                if (products.length === 0) {
+                    productList.hidden = true;
+                    emptyState.hidden = false;
+                    emptyState.textContent =
+                        "No inventory products found. Add a product to Inventory first.";
+                }
+
+                try {
+                    await loadDebtors();
+                } catch (error) {
+                    console.error("Unable to load registered customers:", error);
+                }
+
+                updateCheckout();
 
             } catch (error) {
                 loading.textContent = error.message;
-                loading.style.color = "#ff9aa6";
+                loading.style.color = "#ff7b86";
             }
         }
 

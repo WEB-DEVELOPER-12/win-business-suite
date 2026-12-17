@@ -1,13 +1,15 @@
+
 document.addEventListener("DOMContentLoaded", () => {
+    "use strict";
+
     const API_BASE = "/api";
 
-    // ACCOUNT AND PAGE ELEMENTS
+    // =========================================================
+    // PAGE ELEMENTS
+    // =========================================================
+
     const userName = document.getElementById("userName");
     const logoutButton = document.getElementById("logoutButton");
-
-    const debtorForm = document.getElementById("debtorForm");
-    const saveDebtorButton = document.getElementById("saveDebtorButton");
-    const debtorFormMessage = document.getElementById("debtorFormMessage");
 
     const debtorsTableBody = document.getElementById("debtorsTableBody");
     const debtorListMessage = document.getElementById("debtorListMessage");
@@ -20,7 +22,16 @@ document.addEventListener("DOMContentLoaded", () => {
     const totalPayments = document.getElementById("totalPayments");
     const totalCustomerCredit = document.getElementById("totalCustomerCredit");
 
-    // EXISTING REPORT ELEMENTS - RESERVED FOR V2
+    // PAYMENT MODAL
+    const paymentModal = document.getElementById("paymentModal");
+    const recordPaymentForm = document.getElementById("recordPaymentForm");
+    const paymentDebtId = document.getElementById("paymentDebtId");
+    const paymentAmount = document.getElementById("paymentAmount");
+    const paymentMethod = document.getElementById("paymentMethod");
+    const closePaymentModal = document.getElementById("closePaymentModal");
+    const cancelPaymentButton = document.getElementById("cancelPaymentButton");
+
+    // V2 REPORT ELEMENTS - PRESERVED
     const reportPeriod = document.getElementById("reportPeriod");
     const reportDateGroup = document.getElementById("reportDateGroup");
     const reportDate = document.getElementById("reportDate");
@@ -58,17 +69,20 @@ document.addEventListener("DOMContentLoaded", () => {
     const reportTopDebtorsBody = document.getElementById("reportTopDebtorsBody");
 
     let debtors = [];
+    let debtorTransactions = [];
+    let isLoadingDebtors = false;
 
+    // =========================================================
     // GENERAL HELPERS
-    function formatMoney(amount) {
-        const value = Number(amount) || 0;
+    // =========================================================
 
+    function formatMoney(amount) {
         return new Intl.NumberFormat("en-KE", {
             style: "currency",
             currency: "KES",
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
-        }).format(value);
+        }).format(Number(amount) || 0);
     }
 
     function escapeHTML(value) {
@@ -96,6 +110,31 @@ document.addEventListener("DOMContentLoaded", () => {
         } else if (type === "success") {
             element.classList.add("message-success");
         }
+    }
+
+    function getLocalDate() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, "0");
+        const day = String(now.getDate()).padStart(2, "0");
+
+        return `${year}-${month}-${day}`;
+    }
+
+    function formatDate(value) {
+        if (!value) return "Not available";
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return String(value).slice(0, 10);
+        }
+
+        return new Intl.DateTimeFormat("en-KE", {
+            day: "numeric",
+            month: "short",
+            year: "numeric"
+        }).format(date);
     }
 
     async function apiRequest(endpoint, options = {}) {
@@ -128,7 +167,10 @@ document.addEventListener("DOMContentLoaded", () => {
         return result;
     }
 
+    // =========================================================
     // ACCOUNT
+    // =========================================================
+
     async function loadAccount() {
         if (!userName) return;
 
@@ -145,9 +187,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     async function logout() {
-        if (!confirm("Are you sure you want to log out?")) {
-            return;
-        }
+        if (!confirm("Are you sure you want to log out?")) return;
 
         try {
             await apiRequest("/auth/logout", {
@@ -160,7 +200,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // DEBTOR ACCOUNTS
+    // =========================================================
+    // CUSTOMER HELPERS
+    // =========================================================
+
     function getCreditLimit(debtor) {
         return Math.max(0, Number(debtor.credit_limit) || 0);
     }
@@ -168,9 +211,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function getAvailableCredit(debtor) {
         const limit = getCreditLimit(debtor);
 
-        if (limit === 0) {
-            return null;
-        }
+        if (limit === 0) return null;
 
         const balance = Math.max(0, Number(debtor.balance) || 0);
 
@@ -183,21 +224,20 @@ document.addEventListener("DOMContentLoaded", () => {
         if (limit <= 0) return 0;
 
         const balance = Math.max(0, Number(debtor.balance) || 0);
-        const percentage = (balance / limit) * 100;
 
-        return Math.min(100, Math.max(0, percentage));
+        return Math.min(100, Math.max(0, (balance / limit) * 100));
     }
 
     function getStatusLabel(status) {
         const labels = {
             unpaid: "Unpaid",
             partially_paid: "Partially Paid",
-            paid: "Fully Paid",
+            paid: "Paid",
             customer_credit: "Customer Credit",
             no_activity: "No Activity"
         };
 
-        return labels[status] || "Unknown";
+        return labels[status] || "Unpaid";
     }
 
     function getStatusClass(status) {
@@ -209,6 +249,21 @@ document.addEventListener("DOMContentLoaded", () => {
         };
 
         return classes[status] || "";
+    }
+
+    function getCustomerStatus(debtor) {
+        if (debtor.status) return debtor.status;
+
+        const debt = Number(debtor.total_debt) || 0;
+        const paid = Number(debtor.total_paid) || 0;
+        const balance = debt - paid;
+
+        if (debt === 0 && paid === 0) return "no_activity";
+        if (balance < 0) return "customer_credit";
+        if (balance === 0) return "paid";
+        if (paid > 0) return "partially_paid";
+
+        return "unpaid";
     }
 
     function getInitials(name) {
@@ -236,10 +291,14 @@ document.addEventListener("DOMContentLoaded", () => {
     function getWhatsAppUrl(phone) {
         const normalisedPhone = normaliseKenyanPhone(phone);
 
-        if (!normalisedPhone) return "";
-
-        return `https://wa.me/${normalisedPhone}`;
+        return normalisedPhone
+            ? `https://wa.me/${normalisedPhone}`
+            : "";
     }
+
+    // =========================================================
+    // DASHBOARD TOTALS
+    // =========================================================
 
     function updateDashboardTotals() {
         const totals = debtors.reduce((result, debtor) => {
@@ -271,16 +330,335 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    function closeAllDebtorMenus() {
-        if (!debtorsTableBody) return;
+    // =========================================================
+    // LOAD CUSTOMER TRANSACTION HISTORIES
+    // =========================================================
 
-        debtorsTableBody.querySelectorAll(".debtor-actions-menu").forEach(menu => {
-            menu.hidden = true;
-        });
+    async function loadCustomerTransactions(debtor) {
+        try {
+            const result = await apiRequest(
+                `/debtors/${encodeURIComponent(debtor.id)}/history`
+            );
 
-        debtorsTableBody.querySelectorAll(".more-actions-button").forEach(button => {
-            button.setAttribute("aria-expanded", "false");
-        });
+            const transactions = Array.isArray(result.transactions)
+                ? result.transactions
+                : Array.isArray(result.history?.transactions)
+                    ? result.history.transactions
+                    : [];
+
+            return transactions.map(transaction => ({
+                ...transaction,
+                customer_id: Number(debtor.id),
+                customer_name: debtor.full_name || "Unnamed Customer",
+                customer_phone: debtor.phone || "",
+                customer_balance: Number(debtor.balance) || 0,
+                customer_total_paid: Number(debtor.total_paid) || 0,
+                customer_total_debt: Number(debtor.total_debt) || 0,
+                customer_status: getCustomerStatus(debtor)
+            }));
+        } catch (error) {
+            console.error(
+                `Unable to load transactions for customer ${debtor.id}:`,
+                error
+            );
+
+            return [];
+        }
+    }
+
+    async function loadAllTransactions() {
+        const results = await Promise.all(
+            debtors.map(debtor => loadCustomerTransactions(debtor))
+        );
+
+        debtorTransactions = results.flat();
+    }
+
+    // =========================================================
+    // TRANSACTION CARD HELPERS
+    // =========================================================
+
+    function getTransactionItems(transaction) {
+        if (Array.isArray(transaction.items)) {
+            return transaction.items;
+        }
+
+        if (Array.isArray(transaction.products)) {
+            return transaction.products;
+        }
+
+        return [];
+    }
+
+    function renderTransactionProducts(transaction) {
+        const items = getTransactionItems(transaction);
+
+        if (items.length === 0) {
+            return `
+                <div class="transaction-product-row">
+                    <span>Product details unavailable</span>
+                    <strong>—</strong>
+                </div>
+            `;
+        }
+
+        return items.map(item => {
+            const productName = item.product_name ||
+                item.productName ||
+                item.name ||
+                "Product";
+
+            const quantity = Number(item.quantity) || 0;
+            const lineTotal = Number(
+                item.line_total ??
+                item.lineTotal ??
+                (Number(item.unit_price || item.selling_price || 0) * quantity)
+            ) || 0;
+
+            return `
+                <div class="transaction-product-row">
+                    <div class="transaction-product-info">
+                        <strong>${escapeHTML(productName)}</strong>
+                        <span>Qty: ${quantity}</span>
+                    </div>
+
+                    <strong>${escapeHTML(formatMoney(lineTotal))}</strong>
+                </div>
+            `;
+        }).join("");
+    }
+
+    function getTransactionDate(transaction) {
+        return transaction.transaction_date ||
+            transaction.created_at ||
+            transaction.date ||
+            "";
+    }
+
+    function getTransactionDueDate(transaction) {
+        return transaction.due_date || transaction.dueDate || "";
+    }
+
+    function renderTransactionCard(transaction) {
+        const customerId = Number(transaction.customer_id);
+        const transactionId = Number(transaction.id);
+
+        const customerName = transaction.customer_name || "Unnamed Customer";
+        const customerPhone = transaction.customer_phone || "";
+
+        const transactionTotal = Number(transaction.total_amount) || 0;
+
+        const customerBalance = Math.max(
+            0,
+            Number(transaction.customer_balance) || 0
+        );
+
+        const customerPaid = Number(transaction.customer_total_paid) || 0;
+
+        const status = transaction.customer_status || "unpaid";
+        const statusLabel = getStatusLabel(status);
+        const statusClass = getStatusClass(status);
+
+        const whatsappUrl = getWhatsAppUrl(customerPhone);
+
+        const debtDate = formatDate(getTransactionDate(transaction));
+        const dueDateValue = getTransactionDueDate(transaction);
+        const dueDate = dueDateValue
+            ? formatDate(dueDateValue)
+            : "Not set";
+
+        const whatsappAction = whatsappUrl
+            ? `
+                <a
+                    class="whatsapp-button"
+                    href="${escapeHTML(whatsappUrl)}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    WhatsApp
+                </a>
+            `
+            : `
+                <span class="whatsapp-button action-disabled">
+                    WhatsApp unavailable
+                </span>
+            `;
+
+        const callAction = customerPhone
+            ? `
+                <a
+                    class="call-button"
+                    href="tel:${escapeHTML(customerPhone)}"
+                >
+                    Call
+                </a>
+            `
+            : "";
+
+        const paymentAction = customerBalance > 0
+            ? `
+                <button
+                    type="button"
+                    class="record-payment-button"
+                    data-customer-id="${customerId}"
+                    data-customer-name="${escapeHTML(customerName)}"
+                    data-customer-balance="${customerBalance}"
+                >
+                    Record Payment
+                </button>
+            `
+            : `
+                <button
+                    type="button"
+                    class="record-payment-button"
+                    disabled
+                >
+                    Fully Paid
+                </button>
+            `;
+
+        return `
+            <article
+                class="debtor-card transaction-card"
+                data-transaction-id="${transactionId}"
+                data-customer-id="${customerId}"
+            >
+                <button
+                    type="button"
+                    class="debtor-card-header transaction-card-toggle"
+                    aria-expanded="false"
+                    aria-label="View debt details for ${escapeHTML(customerName)}"
+                >
+                    <div class="debtor-card-identity">
+                        <h3>${escapeHTML(customerName)}</h3>
+                        <p>${escapeHTML(customerPhone || "Phone not provided")}</p>
+                    </div>
+
+                    <div class="transaction-card-summary">
+                        <strong>${escapeHTML(formatMoney(transactionTotal))}</strong>
+
+                        <span class="status-badge ${escapeHTML(statusClass)}">
+                            ${escapeHTML(statusLabel)}
+                        </span>
+                    </div>
+
+                    <span class="transaction-expand-icon" aria-hidden="true">
+                        +
+                    </span>
+                </button>
+
+                <div class="transaction-card-details" hidden>
+                    <div class="transaction-products">
+                        ${renderTransactionProducts(transaction)}
+                    </div>
+
+                    <div class="debtor-card-financials">
+                        <div class="total-field">
+                            <span>Total</span>
+                            <strong>${escapeHTML(formatMoney(transactionTotal))}</strong>
+                        </div>
+
+                        <div class="paid-field">
+                            <span>Customer Paid</span>
+                            <strong>${escapeHTML(formatMoney(customerPaid))}</strong>
+                        </div>
+
+                        <div class="remaining-balance">
+                            <span>Customer Remaining Balance</span>
+                            <strong>${escapeHTML(formatMoney(customerBalance))}</strong>
+                        </div>
+
+                        <div class="debt-date-field">
+                            <span>Debt Date</span>
+                            <strong>${escapeHTML(debtDate)}</strong>
+                        </div>
+
+                        <div class="due-date-field">
+                            <span>Due Date</span>
+                            <strong>${escapeHTML(dueDate)}</strong>
+                        </div>
+                    </div>
+
+                    <p class="customer-balance-note">
+                        Paid and remaining amounts show this customer's overall
+                        account balance, not payment allocation to this individual debt.
+                    </p>
+
+                    <div class="debtor-card-actions">
+                        ${whatsappAction}
+                        ${callAction}
+                        ${paymentAction}
+                    </div>
+
+                    <div class="transaction-delete-action">
+                        <button
+                            type="button"
+                            class="delete-debt-button"
+                            disabled
+                            title="Delete will be available in a future version."
+                        >
+                            Delete
+                        </button>
+                    </div>
+                </div>
+            </article>
+        `;
+    }
+
+    // =========================================================
+    // FILTER AND RENDER TRANSACTIONS
+    // =========================================================
+
+    function getSelectedFilter() {
+        if (!statusFilter) return "all";
+
+        const value = String(statusFilter.value || "all").toLowerCase();
+
+        if (value === "paid") return "paid";
+        if (value === "unpaid") return "unpaid";
+
+        return "all";
+    }
+
+    function transactionMatchesSearch(transaction, searchTerm) {
+        if (!searchTerm) return true;
+
+        const customerName = String(
+            transaction.customer_name || ""
+        ).toLowerCase();
+
+        const phone = String(
+            transaction.customer_phone || ""
+        ).toLowerCase();
+
+        const productNames = getTransactionItems(transaction)
+            .map(item => String(
+                item.product_name ||
+                item.productName ||
+                item.name ||
+                ""
+            ).toLowerCase())
+            .join(" ");
+
+        return customerName.includes(searchTerm) ||
+            phone.includes(searchTerm) ||
+            productNames.includes(searchTerm);
+    }
+
+    function transactionMatchesFilter(transaction, filter) {
+        if (filter === "all") return true;
+
+        const balance = Number(transaction.customer_balance) || 0;
+
+        if (filter === "paid") {
+            return balance <= 0;
+        }
+
+        if (filter === "unpaid") {
+            return balance > 0;
+        }
+
+        return true;
     }
 
     function renderDebtors() {
@@ -290,179 +668,46 @@ document.addEventListener("DOMContentLoaded", () => {
             ? debtorSearch.value.trim().toLowerCase()
             : "";
 
-        const selectedStatus = statusFilter
-            ? statusFilter.value
-            : "";
+        const selectedFilter = getSelectedFilter();
 
-        const filteredDebtors = debtors.filter(debtor => {
-            const name = String(debtor.full_name || "").toLowerCase();
-            const phone = String(debtor.phone || "").toLowerCase();
-
-            const matchesSearch =
-                name.includes(searchTerm) || phone.includes(searchTerm);
-
-            const matchesStatus =
-                !selectedStatus || debtor.status === selectedStatus;
-
-            return matchesSearch && matchesStatus;
+        const filteredTransactions = debtorTransactions.filter(transaction => {
+            return transactionMatchesSearch(transaction, searchTerm) &&
+                transactionMatchesFilter(transaction, selectedFilter);
         });
 
-        closeAllDebtorMenus();
-
-        if (filteredDebtors.length === 0) {
+        if (filteredTransactions.length === 0) {
             debtorsTableBody.innerHTML = `
                 <div class="table-empty">
-                    No debtor accounts found.
+                    No debt transactions found.
                 </div>
             `;
             return;
         }
 
-        debtorsTableBody.innerHTML = filteredDebtors.map(debtor => {
-            const id = Number(debtor.id);
-            const name = String(debtor.full_name || "Unnamed Debtor");
-            const phone = String(debtor.phone || "");
-            const limit = getCreditLimit(debtor);
-            const available = getAvailableCredit(debtor);
-            const balance = Number(debtor.balance) || 0;
-            const totalDebt = Number(debtor.total_debt) || 0;
-            const totalPaid = Number(debtor.total_paid) || 0;
-            const usage = getCreditUsagePercent(debtor);
-            const statusClass = getStatusClass(debtor.status);
-            const statusLabel = getStatusLabel(debtor.status);
-            const whatsappUrl = getWhatsAppUrl(phone);
+        const sortedTransactions = [...filteredTransactions].sort((a, b) => {
+            const dateA = new Date(getTransactionDate(a)).getTime() || 0;
+            const dateB = new Date(getTransactionDate(b)).getTime() || 0;
 
-            const whatsappButton = whatsappUrl
-                ? `
-                    <a
-                        class="whatsapp-button"
-                        href="${escapeHTML(whatsappUrl)}"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label="Contact ${escapeHTML(name)} on WhatsApp"
-                    >
-                        <span aria-hidden="true">●</span>
-                        WhatsApp
-                    </a>
-                `
-                : `
-                    <span class="whatsapp-button action-disabled">
-                        WhatsApp unavailable
-                    </span>
-                `;
+            return dateB - dateA;
+        });
 
-            return `
-                <article class="debtor-card" data-debtor-id="${id}">
-                    <div class="debtor-card-header">
-                        <div class="debtor-avatar" aria-hidden="true">
-                            ${escapeHTML(getInitials(name))}
-                        </div>
-
-                        <div class="debtor-card-identity">
-                            <h3>${escapeHTML(name)}</h3>
-                            <p>${escapeHTML(phone || "Phone not provided")}</p>
-                        </div>
-
-                        <div class="debtor-card-menu">
-                            <button
-                                type="button"
-                                class="more-actions-button"
-                                data-debtor-id="${id}"
-                                aria-label="More actions for ${escapeHTML(name)}"
-                                aria-expanded="false"
-                            >
-                                &#8942;
-                            </button>
-
-                            <div class="debtor-actions-menu" hidden>
-                                <button
-                                    type="button"
-                                    class="view-debtor-button"
-                                    data-debtor-id="${id}"
-                                >
-                                    View Details
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="debtor-card-balance">
-                        <span>Outstanding Balance</span>
-                        <strong>${escapeHTML(formatMoney(balance))}</strong>
-                    </div>
-
-                    <div class="debtor-card-financials">
-                        <div>
-                            <span>Total Debt</span>
-                            <strong>${escapeHTML(formatMoney(totalDebt))}</strong>
-                        </div>
-
-                        <div>
-                            <span>Total Paid</span>
-                            <strong>${escapeHTML(formatMoney(totalPaid))}</strong>
-                        </div>
-                    </div>
-
-                    <div class="debtor-credit-section">
-                        <div class="debtor-credit-details">
-                            <span>Credit Limit</span>
-                            <strong>
-                                ${limit === 0
-                                    ? "No fixed limit"
-                                    : escapeHTML(formatMoney(limit))}
-                            </strong>
-                        </div>
-
-                        ${
-                            available === null
-                                ? ""
-                                : `
-                                    <div class="debtor-credit-details">
-                                        <span>Available Credit</span>
-                                        <strong>${escapeHTML(formatMoney(available))}</strong>
-                                    </div>
-
-                                    <div
-                                        class="debtor-credit-progress"
-                                        role="progressbar"
-                                        aria-label="Credit usage"
-                                        aria-valuemin="0"
-                                        aria-valuemax="100"
-                                        aria-valuenow="${Math.round(usage)}"
-                                    >
-                                        <span style="width:${usage}%"></span>
-                                    </div>
-                                `
-                        }
-                    </div>
-
-                    <div class="debtor-card-status">
-                        <span class="status-badge ${escapeHTML(statusClass)}">
-                            ${escapeHTML(statusLabel)}
-                        </span>
-                    </div>
-
-                    <div class="debtor-card-actions">
-                        ${whatsappButton}
-
-                        <a
-                            class="record-payment-button"
-                            href="/debtor-profile.html?id=${encodeURIComponent(id)}#paymentForm"
-                        >
-                            Record Payment
-                        </a>
-                    </div>
-                </article>
-            `;
-        }).join("");
+        debtorsTableBody.innerHTML = sortedTransactions
+            .map(renderTransactionCard)
+            .join("");
     }
 
+    // =========================================================
+    // LOAD DEBTORS AND TRANSACTIONS
+    // =========================================================
+
     async function loadDebtors() {
-        if (!debtorsTableBody) return;
+        if (!debtorsTableBody || isLoadingDebtors) return;
+
+        isLoadingDebtors = true;
 
         debtorsTableBody.innerHTML = `
             <div class="table-empty">
-                Loading debtor accounts...
+                Loading debt transactions...
             </div>
         `;
 
@@ -476,6 +721,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 : [];
 
             updateDashboardTotals();
+
+            await loadAllTransactions();
+
             renderDebtors();
 
         } catch (error) {
@@ -483,115 +731,222 @@ document.addEventListener("DOMContentLoaded", () => {
 
             debtorsTableBody.innerHTML = `
                 <div class="table-empty">
-                    Unable to load debtor accounts.
+                    Unable to load debt transactions.
                 </div>
             `;
 
             showMessage(debtorListMessage, error.message, "error");
+
+        } finally {
+            isLoadingDebtors = false;
         }
     }
 
-    // REGISTER NEW DEBTOR
-    async function registerDebtor(event) {
+    // =========================================================
+    // EXPAND AND COLLAPSE TRANSACTION CARDS
+    // =========================================================
+
+    function closeAllTransactionCards(exceptCard = null) {
+        if (!debtorsTableBody) return;
+
+        debtorsTableBody.querySelectorAll(".transaction-card").forEach(card => {
+            if (card === exceptCard) return;
+
+            const details = card.querySelector(".transaction-card-details");
+            const toggle = card.querySelector(".transaction-card-toggle");
+
+            if (details) details.hidden = true;
+
+            if (toggle) {
+                toggle.setAttribute("aria-expanded", "false");
+            }
+
+            const icon = card.querySelector(".transaction-expand-icon");
+
+            if (icon) icon.textContent = "+";
+        });
+    }
+
+    function toggleTransactionCard(button) {
+        const card = button.closest(".transaction-card");
+
+        if (!card) return;
+
+        const details = card.querySelector(".transaction-card-details");
+        const icon = card.querySelector(".transaction-expand-icon");
+
+        if (!details) return;
+
+        const shouldOpen = details.hidden;
+
+        closeAllTransactionCards(card);
+
+        details.hidden = !shouldOpen;
+        button.setAttribute("aria-expanded", String(shouldOpen));
+
+        if (icon) {
+            icon.textContent = shouldOpen ? "−" : "+";
+        }
+    }
+
+    // =========================================================
+    // PAYMENT MODAL
+    // =========================================================
+
+    function openPaymentModal(customerId, customerName, balance) {
+        if (!paymentModal || !recordPaymentForm) {
+            alert("The payment form could not be opened.");
+            return;
+        }
+
+        if (paymentDebtId) {
+            paymentDebtId.value = customerId;
+        }
+
+        if (paymentAmount) {
+            paymentAmount.value = "";
+            paymentAmount.max = String(balance);
+        }
+
+        if (paymentMethod) {
+            paymentMethod.value = "cash";
+        }
+
+        const customerNameElement = paymentModal.querySelector(
+            "[data-payment-customer-name]"
+        );
+
+        if (customerNameElement) {
+            customerNameElement.textContent = customerName;
+        }
+
+        const balanceElement = paymentModal.querySelector(
+            "[data-payment-customer-balance]"
+        );
+
+        if (balanceElement) {
+            balanceElement.textContent = formatMoney(balance);
+        }
+
+        paymentModal.hidden = false;
+        paymentModal.classList.add("active");
+
+        if (paymentAmount) {
+            paymentAmount.focus();
+        }
+    }
+
+    function closePaymentDialog() {
+        if (!paymentModal) return;
+
+        paymentModal.classList.remove("active");
+        paymentModal.hidden = true;
+
+        if (recordPaymentForm) {
+            recordPaymentForm.reset();
+        }
+    }
+
+    async function submitPayment(event) {
         event.preventDefault();
 
-        if (!debtorForm || !saveDebtorButton) return;
+        if (!recordPaymentForm || !paymentDebtId) return;
 
-        showMessage(debtorFormMessage, "");
+        const customerId = Number(paymentDebtId.value);
+        const amount = Number(paymentAmount?.value);
+        const method = String(paymentMethod?.value || "").trim();
 
-        const formData = new FormData(debtorForm);
+        if (!Number.isInteger(customerId) || customerId <= 0) {
+            alert("Invalid customer account.");
+            return;
+        }
 
-        const creditLimitValue = String(
-            formData.get("creditLimit") || ""
-        ).trim();
+        if (!Number.isFinite(amount) || amount <= 0) {
+            alert("Please enter a valid payment amount.");
+            return;
+        }
 
-        const debtorData = {
-            full_name: String(formData.get("fullName") || "").trim(),
-            phone: String(formData.get("phone") || "").trim(),
-            email: String(formData.get("email") || "").trim(),
-            address: String(formData.get("address") || "").trim(),
-            credit_limit: creditLimitValue === ""
-                ? 0
-                : Number(creditLimitValue),
-            notes: String(formData.get("notes") || "").trim()
-        };
+        if (!method) {
+            alert("Please select a payment method.");
+            return;
+        }
 
-        if (!debtorData.full_name) {
-            showMessage(
-                debtorFormMessage,
-                "Please enter the customer or institution name.",
-                "error"
+        const debtor = debtors.find(item => Number(item.id) === customerId);
+
+        if (!debtor) {
+            alert("Customer account could not be found.");
+            return;
+        }
+
+        const outstandingBalance = Math.max(
+            0,
+            Number(debtor.balance) || 0
+        );
+
+        if (outstandingBalance <= 0) {
+            alert("This customer has no outstanding balance.");
+            return;
+        }
+
+        if (amount > outstandingBalance) {
+            alert(
+                `The payment cannot exceed the outstanding balance of ${formatMoney(outstandingBalance)}.`
             );
             return;
         }
 
-        if (!debtorData.phone) {
-            showMessage(
-                debtorFormMessage,
-                "Please enter the customer's phone number.",
-                "error"
-            );
-            return;
+        let paymentType = "partial";
+
+        if (amount === outstandingBalance) {
+            paymentType = "full";
         }
 
-        if (
-            !Number.isFinite(debtorData.credit_limit) ||
-            debtorData.credit_limit < 0
-        ) {
-            showMessage(
-                debtorFormMessage,
-                "Please enter a valid credit limit.",
-                "error"
-            );
-            return;
-        }
+        const submitButton = recordPaymentForm.querySelector(
+            'button[type="submit"], button:not([type])'
+        );
 
-        saveDebtorButton.disabled = true;
-        saveDebtorButton.textContent = "Registering...";
+        if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.textContent = "Saving...";
+        }
 
         try {
-            const result = await apiRequest("/debtors", {
+            await apiRequest(`/debtors/${customerId}/payments`, {
                 method: "POST",
-                body: JSON.stringify(debtorData)
+                body: JSON.stringify({
+                    amount,
+                    payment_type: paymentType,
+                    payment_method: method,
+                    payment_date: getLocalDate()
+                })
             });
 
+            closePaymentDialog();
+
             showMessage(
-                debtorFormMessage,
-                result.message || "Debtor registered successfully.",
+                debtorListMessage,
+                "Payment recorded successfully. Customer balance updated.",
                 "success"
             );
 
-            debtorForm.reset();
-            window.location.href = "/debtors.html?registered=1";
+            await loadDebtors();
 
         } catch (error) {
-            console.error("Debtor registration error:", error);
+            console.error("Payment recording error:", error);
+            alert(error.message || "Unable to record payment.");
 
-            showMessage(
-                debtorFormMessage,
-                error.message,
-                "error"
-            );
-
-            saveDebtorButton.disabled = false;
-            saveDebtorButton.textContent = "Register Debtor";
+        } finally {
+            if (submitButton) {
+                submitButton.disabled = false;
+                submitButton.textContent = "Save Payment";
+            }
         }
     }
 
-    function viewDebtor(debtorId) {
-        const debtor = debtors.find(item => Number(item.id) === debtorId);
+    // =========================================================
+    // V2 REPORT CODE - PRESERVED
+    // =========================================================
 
-        if (!debtor) {
-            alert("Debtor account could not be found.");
-            return;
-        }
-
-        window.location.href =
-            `/debtor-profile.html?id=${encodeURIComponent(debtorId)}`;
-    }
-
-    // EXISTING REPORT CODE - RESERVED FOR V2
-    // No new report feature is added to the V1 dashboard.
     function getLocalDateParts() {
         const now = new Date();
 
@@ -611,17 +966,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const current = getLocalDateParts();
 
-        if (reportDate) {
-            reportDate.value = current.date;
-        }
-
-        if (reportMonth) {
-            reportMonth.value = `${current.year}-${current.month}`;
-        }
-
-        if (reportYear) {
-            reportYear.value = current.year;
-        }
+        if (reportDate) reportDate.value = current.date;
+        if (reportMonth) reportMonth.value = `${current.year}-${current.month}`;
+        if (reportYear) reportYear.value = current.year;
 
         updateReportFilterVisibility();
     }
@@ -651,7 +998,7 @@ document.addEventListener("DOMContentLoaded", () => {
         params.set("period", period);
 
         if (period === "daily") {
-            const date = reportDate.value;
+            const date = reportDate?.value;
 
             if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
                 throw new Error("Please select a valid report date.");
@@ -660,8 +1007,7 @@ document.addEventListener("DOMContentLoaded", () => {
             params.set("date", date);
 
         } else if (period === "monthly") {
-            const monthValue = reportMonth.value;
-            const match = /^(\d{4})-(\d{2})$/.exec(monthValue || "");
+            const match = /^(\d{4})-(\d{2})$/.exec(reportMonth?.value || "");
 
             if (!match) {
                 throw new Error("Please select a valid report month.");
@@ -671,7 +1017,7 @@ document.addEventListener("DOMContentLoaded", () => {
             params.set("month", String(Number(match[2])));
 
         } else if (period === "yearly") {
-            const yearValue = String(reportYear.value || "");
+            const yearValue = String(reportYear?.value || "");
 
             if (!/^\d{4}$/.test(yearValue) || Number(yearValue) < 2000) {
                 throw new Error("Please enter a valid report year.");
@@ -711,7 +1057,9 @@ document.addEventListener("DOMContentLoaded", () => {
         reportTopDebtorsBody.innerHTML = topDebtors.map((debtor, index) => {
             const name = escapeHTML(debtor.full_name || debtor.name || "Unnamed");
             const phone = escapeHTML(debtor.phone || "Not provided");
-            const balance = formatMoney(debtor.balance ?? debtor.outstanding ?? 0);
+            const balance = formatMoney(
+                debtor.balance ?? debtor.outstanding ?? 0
+            );
 
             return `
                 <tr>
@@ -769,6 +1117,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!reportPeriod || !loadDebtorReportButton) return;
 
         showMessage(debtorReportMessage, "");
+
         loadDebtorReportButton.disabled = true;
         loadDebtorReportButton.textContent = "Loading Report...";
 
@@ -815,10 +1164,9 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    // =========================================================
     // EVENT LISTENERS
-    if (debtorForm) {
-        debtorForm.addEventListener("submit", registerDebtor);
-    }
+    // =========================================================
 
     if (debtorSearch) {
         debtorSearch.addEventListener("input", renderDebtors);
@@ -828,54 +1176,86 @@ document.addEventListener("DOMContentLoaded", () => {
         statusFilter.addEventListener("change", renderDebtors);
     }
 
+    // Support the visible All / Paid / Unpaid filter tabs.
+    document.querySelectorAll("[data-filter]").forEach(button => {
+        button.addEventListener("click", () => {
+            const filter = button.dataset.filter || "all";
+
+            if (statusFilter) {
+                statusFilter.value = filter;
+                statusFilter.dispatchEvent(new Event("change"));
+            } else {
+                document.querySelectorAll("[data-filter]").forEach(tab => {
+                    tab.classList.toggle("active", tab === button);
+                    tab.setAttribute(
+                        "aria-pressed",
+                        String(tab === button)
+                    );
+                });
+
+                renderDebtors();
+            }
+        });
+    });
+
     if (debtorsTableBody) {
         debtorsTableBody.addEventListener("click", event => {
-            const moreButton = event.target.closest(".more-actions-button");
-            const viewButton = event.target.closest(".view-debtor-button");
+            const toggleButton = event.target.closest(
+                ".transaction-card-toggle"
+            );
 
-            if (viewButton) {
-                const debtorId = Number(viewButton.dataset.debtorId);
+            const paymentButton = event.target.closest(
+                ".record-payment-button"
+            );
 
-                if (Number.isInteger(debtorId) && debtorId > 0) {
-                    viewDebtor(debtorId);
-                }
+            if (paymentButton && !paymentButton.disabled) {
+                event.preventDefault();
 
-                return;
-            }
-
-            if (moreButton) {
-                const currentMenu = moreButton.parentElement.querySelector(
-                    ".debtor-actions-menu"
+                openPaymentModal(
+                    Number(paymentButton.dataset.customerId),
+                    paymentButton.dataset.customerName || "Customer",
+                    Number(paymentButton.dataset.customerBalance) || 0
                 );
 
-                const wasOpen = currentMenu && !currentMenu.hidden;
-
-                closeAllDebtorMenus();
-
-                if (currentMenu && !wasOpen) {
-                    currentMenu.hidden = false;
-                    moreButton.setAttribute("aria-expanded", "true");
-                }
-
                 return;
             }
 
-            if (!event.target.closest(".debtor-card-menu")) {
-                closeAllDebtorMenus();
+            if (toggleButton) {
+                toggleTransactionCard(toggleButton);
             }
         });
     }
 
-    document.addEventListener("click", event => {
-        if (event.target.closest(".debtor-card-menu")) return;
-        closeAllDebtorMenus();
+    if (recordPaymentForm) {
+        recordPaymentForm.addEventListener("submit", submitPayment);
+    }
+
+    if (closePaymentModal) {
+        closePaymentModal.addEventListener("click", closePaymentDialog);
+    }
+
+    if (cancelPaymentButton) {
+        cancelPaymentButton.addEventListener("click", closePaymentDialog);
+    }
+
+    if (paymentModal) {
+        paymentModal.addEventListener("click", event => {
+            if (event.target === paymentModal) {
+                closePaymentDialog();
+            }
+        });
+    }
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            closePaymentDialog();
+        }
     });
 
     if (logoutButton) {
         logoutButton.addEventListener("click", logout);
     }
 
-    // Existing report listeners remain available for V2.
     if (reportPeriod) {
         reportPeriod.addEventListener("change", updateReportFilterVisibility);
     }
@@ -884,10 +1264,14 @@ document.addEventListener("DOMContentLoaded", () => {
         loadDebtorReportButton.addEventListener("click", loadDebtorReport);
     }
 
-    // PULL-TO-REFRESH
+    // =========================================================
+    // PULL TO REFRESH
+    // =========================================================
+
     let refreshStartY = 0;
     let refreshDistance = 0;
     let isRefreshing = false;
+
     let refreshIndicator = document.getElementById("pullRefreshIndicator");
 
     if (!refreshIndicator) {
@@ -902,13 +1286,13 @@ document.addEventListener("DOMContentLoaded", () => {
             left: "50%",
             transform: "translate(-50%, -60px)",
             padding: "9px 16px",
-            border: "1px solid rgba(25,197,237,.45)",
+            border: "1px solid rgba(0,201,139,.45)",
             borderRadius: "24px",
-            background: "#10243e",
+            background: "#101010",
             color: "#ffffff",
             fontSize: "12px",
             fontWeight: "700",
-            boxShadow: "0 4px 14px rgba(0,0,0,.2)",
+            boxShadow: "0 4px 14px rgba(0,0,0,.3)",
             transition: "transform .2s ease"
         });
 
@@ -917,6 +1301,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function updateRefreshIndicator(message, visible) {
         refreshIndicator.textContent = message;
+
         refreshIndicator.style.transform = visible
             ? "translate(-50%, 0)"
             : "translate(-50%, -60px)";
@@ -926,11 +1311,11 @@ document.addEventListener("DOMContentLoaded", () => {
         if (isRefreshing) return;
 
         isRefreshing = true;
-        updateRefreshIndicator("Refreshing debtor accounts...", true);
+        updateRefreshIndicator("Refreshing debt transactions...", true);
 
         try {
             await loadDebtors();
-            updateRefreshIndicator("Debtor accounts updated", true);
+            updateRefreshIndicator("Debt transactions updated", true);
         } finally {
             window.setTimeout(() => {
                 updateRefreshIndicator("↓ Pull to refresh", false);
@@ -960,11 +1345,9 @@ document.addEventListener("DOMContentLoaded", () => {
             refreshIndicator.style.transform =
                 `translate(-50%, ${Math.max(-60, visible - 60)}px)`;
 
-            if (refreshDistance >= 75) {
-                refreshIndicator.textContent = "Release to refresh";
-            } else {
-                refreshIndicator.textContent = "↓ Pull to refresh";
-            }
+            refreshIndicator.textContent = refreshDistance >= 75
+                ? "Release to refresh"
+                : "↓ Pull to refresh";
         }
     }, { passive: true });
 
@@ -979,29 +1362,32 @@ document.addEventListener("DOMContentLoaded", () => {
         refreshDistance = 0;
     }, { passive: true });
 
+    // =========================================================
     // PAGE INITIALISATION
+    // =========================================================
+
     async function initialisePage() {
         initialiseReportFilters();
 
-        if (debtorsTableBody) {
-            await loadAccount();
-            await loadDebtors();
+        if (!debtorsTableBody) return;
 
-            const params = new URLSearchParams(window.location.search);
+        await loadAccount();
+        await loadDebtors();
 
-            if (params.get("registered") === "1") {
-                showMessage(
-                    debtorListMessage,
-                    "Debtor registered successfully.",
-                    "success"
-                );
+        const params = new URLSearchParams(window.location.search);
 
-                window.history.replaceState(
-                    {},
-                    document.title,
-                    window.location.pathname
-                );
-            }
+        if (params.get("registered") === "1") {
+            showMessage(
+                debtorListMessage,
+                "Customer registered successfully.",
+                "success"
+            );
+
+            window.history.replaceState(
+                {},
+                document.title,
+                window.location.pathname
+            );
         }
     }
 

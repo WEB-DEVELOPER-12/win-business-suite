@@ -1,4 +1,10 @@
 ﻿
+"use strict";
+
+/* =========================================
+   DASHBOARD ELEMENTS
+========================================= */
+
 const userName = document.getElementById("userName");
 const businessName = document.getElementById("businessName");
 const logoutButton = document.getElementById("logoutButton");
@@ -9,10 +15,12 @@ const subscriptionDescription = document.getElementById("subscriptionDescription
 const trialCountdown = document.getElementById("trialCountdown");
 const trialExpiry = document.getElementById("trialExpiry");
 const subscriptionNotice = document.getElementById("subscriptionNotice");
+const dismissSubscriptionButton = document.getElementById("dismissSubscriptionButton");
 
 const overviewSales = document.getElementById("overviewSales");
 const overviewExpenses = document.getElementById("overviewExpenses");
 const overviewProfit = document.getElementById("overviewProfit");
+const overviewLoss = document.getElementById("overviewLoss");
 const overviewStock = document.getElementById("overviewStock");
 const overviewStatus = document.getElementById("overviewStatus");
 
@@ -22,9 +30,12 @@ const dashboardLowStockList = document.getElementById(
 
 let countdownInterval = null;
 let remainingSeconds = 0;
-let subscriptionOverlay = null;
 
 const POPUP_DISMISSED_KEY = "winSubscriptionPopupDismissed";
+
+/* =========================================
+   GENERAL HELPERS
+========================================= */
 
 function setOverviewStatus(message) {
     if (overviewStatus) {
@@ -206,7 +217,7 @@ async function loadDashboardLowStock() {
 }
 
 /* =========================================
-   DASHBOARD OVERVIEW
+   DASHBOARD BUSINESS OVERVIEW
 ========================================= */
 
 async function loadOverview() {
@@ -241,6 +252,8 @@ async function loadOverview() {
                     throw new Error("Finance summary is missing.");
                 }
 
+                const netProfit = Number(summary.net_profit);
+
                 setOverviewValue(
                     overviewExpenses,
                     formatMoney(summary.expenses)
@@ -249,6 +262,16 @@ async function loadOverview() {
                 setOverviewValue(
                     overviewProfit,
                     formatMoney(summary.net_profit)
+                );
+
+                // A negative net profit represents a business loss.
+                const businessLoss = Number.isFinite(netProfit)
+                    ? Math.max(0, -netProfit)
+                    : NaN;
+
+                setOverviewValue(
+                    overviewLoss,
+                    formatMoney(businessLoss)
                 );
             }
         },
@@ -299,6 +322,7 @@ async function loadOverview() {
         if (item.task.name === "finance") {
             setOverviewValue(overviewExpenses, "Unavailable");
             setOverviewValue(overviewProfit, "Unavailable");
+            setOverviewValue(overviewLoss, "Unavailable");
         }
 
         if (item.task.name === "inventory") {
@@ -322,146 +346,45 @@ async function loadOverview() {
 }
 
 /* =========================================
-   SUBSCRIPTION POPUP
+   SUBSCRIPTION STRIP
 ========================================= */
 
-function createSubscriptionPopup() {
-    if (!subscriptionCard || subscriptionOverlay) {
+function showSubscriptionStrip() {
+    if (!subscriptionCard) {
         return;
     }
 
-    const style = document.createElement("style");
-
-    style.textContent = `
-        .win-subscription-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 2000;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            background: rgba(3, 12, 28, 0.78);
-            backdrop-filter: blur(5px);
+    try {
+        if (
+            sessionStorage.getItem(POPUP_DISMISSED_KEY) === "true"
+        ) {
+            subscriptionCard.style.display = "none";
+            return;
         }
+    } catch (error) {
+        console.warn("Could not read subscription display setting:", error);
+    }
 
-        .win-subscription-dialog {
-            position: relative;
-            width: min(100%, 520px);
-            max-height: 90vh;
-            overflow-y: auto;
-            border: 1px solid rgba(0, 190, 255, 0.35);
-            border-radius: 18px;
-            background: var(--card-bg, #101d32);
-            color: var(--text-color, #ffffff);
-            padding: 24px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
-        }
+    subscriptionCard.style.display = "flex";
+}
 
-        .win-subscription-close {
-            position: absolute;
-            top: 12px;
-            right: 12px;
-            width: 36px;
-            height: 36px;
-            border: 0;
-            border-radius: 50%;
-            background: rgba(128, 128, 128, 0.18);
-            color: inherit;
-            font-size: 24px;
-            line-height: 1;
-            cursor: pointer;
-        }
+function closeSubscriptionStrip() {
+    if (subscriptionCard) {
+        subscriptionCard.style.display = "none";
+    }
 
-        .win-subscription-dialog .win-subscription-card {
-            margin: 0;
-        }
+    try {
+        sessionStorage.setItem(POPUP_DISMISSED_KEY, "true");
+    } catch (error) {
+        console.warn("Could not save subscription display setting:", error);
+    }
+}
 
-        .win-subscription-dialog #subscriptionCard {
-            margin: 0;
-            width: 100%;
-        }
-
-        .win-subscription-close:hover {
-            background: rgba(0, 190, 255, 0.2);
-        }
-
-        body.win-subscription-popup-open {
-            overflow: hidden;
-        }
-
-        @media (max-width: 480px) {
-            .win-subscription-overlay {
-                padding: 12px;
-            }
-
-            .win-subscription-dialog {
-                padding: 20px 16px;
-                border-radius: 14px;
-            }
-        }
-    `;
-
-    document.head.appendChild(style);
-
-    subscriptionOverlay = document.createElement("div");
-    subscriptionOverlay.className = "win-subscription-overlay";
-    subscriptionOverlay.setAttribute("role", "presentation");
-
-    const dialog = document.createElement("div");
-    dialog.className = "win-subscription-dialog";
-    dialog.setAttribute("role", "dialog");
-    dialog.setAttribute("aria-modal", "true");
-    dialog.setAttribute("aria-label", "Subscription information");
-
-    const closeButton = document.createElement("button");
-    closeButton.className = "win-subscription-close";
-    closeButton.type = "button";
-    closeButton.textContent = "×";
-    closeButton.setAttribute(
-        "aria-label",
-        "Close subscription information"
+if (dismissSubscriptionButton) {
+    dismissSubscriptionButton.addEventListener(
+        "click",
+        closeSubscriptionStrip
     );
-
-    closeButton.addEventListener("click", closeSubscriptionPopup);
-
-    subscriptionOverlay.addEventListener("click", event => {
-        if (event.target === subscriptionOverlay) {
-            closeSubscriptionPopup();
-        }
-    });
-
-    dialog.appendChild(closeButton);
-    dialog.appendChild(subscriptionCard);
-    subscriptionOverlay.appendChild(dialog);
-
-    document.body.appendChild(subscriptionOverlay);
-
-    subscriptionCard.style.display = "";
-}
-
-function showSubscriptionPopup() {
-    if (!subscriptionOverlay) {
-        return;
-    }
-
-    if (sessionStorage.getItem(POPUP_DISMISSED_KEY) === "true") {
-        return;
-    }
-
-    subscriptionOverlay.style.display = "flex";
-    document.body.classList.add("win-subscription-popup-open");
-}
-
-function closeSubscriptionPopup() {
-    if (!subscriptionOverlay) {
-        return;
-    }
-
-    subscriptionOverlay.style.display = "none";
-    document.body.classList.remove("win-subscription-popup-open");
-
-    sessionStorage.setItem(POPUP_DISMISSED_KEY, "true");
 }
 
 /* =========================================
@@ -486,7 +409,8 @@ async function loadDashboard() {
         }
 
         if (userName) {
-            userName.textContent = result.user.full_name || "Account";
+            userName.textContent =
+                result.user.full_name || "Account";
         }
 
         if (businessName) {
@@ -494,15 +418,13 @@ async function loadDashboard() {
                 result.user.business_name || "Your Business";
         }
 
-        createSubscriptionPopup();
-
         await Promise.allSettled([
             loadOverview(),
             loadDashboardLowStock(),
             loadSubscription()
         ]);
 
-        showSubscriptionPopup();
+        showSubscriptionStrip();
 
     } catch (error) {
         console.error("Dashboard error:", error);
@@ -581,7 +503,11 @@ async function loadSubscription() {
                         : "Your subscription is active.";
             }
 
-            startCountdown();
+            if (remainingSeconds > 0) {
+                startCountdown();
+            } else if (trialCountdown) {
+                trialCountdown.textContent = "Active";
+            }
 
         } else {
             if (subscriptionDescription) {
@@ -734,7 +660,12 @@ if (logoutButton) {
             const result = await response.json();
 
             if (response.ok && result.success) {
-                sessionStorage.removeItem(POPUP_DISMISSED_KEY);
+                try {
+                    sessionStorage.removeItem(POPUP_DISMISSED_KEY);
+                } catch (error) {
+                    console.warn("Could not clear subscription setting:", error);
+                }
+
                 window.location.href = "/login.html";
                 return;
             }

@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#000000">
 
     <title>Finance | WIN Business Suite</title>
 
@@ -12,22 +12,15 @@
 
     <style>
         :root {
-            --navy: #071629;
-            --navy-light: #10243e;
+            --bg: #000000;
+            --panel: #101010;
+            --panel-hover: #181818;
+            --text: #ffffff;
+            --muted: #929292;
+            --border: #292929;
+            --green: #00c98b;
+            --red: #f16b6b;
             --blue: #08a9e8;
-            --cyan: #19c5ed;
-            --white: #ffffff;
-
-            --background: #ffffff;
-            --panel: #ffffff;
-            --text: #172b45;
-            --muted: #718096;
-            --border: #e5eaf1;
-
-            --green: #20bd83;
-            --red: #ed6262;
-
-            --shadow: 0 4px 14px rgba(7, 22, 41, 0.07);
         }
 
         * {
@@ -36,17 +29,12 @@
             padding: 0;
         }
 
-        html {
-            min-height: 100%;
-            scroll-behavior: smooth;
-        }
-
         body.win-dashboard {
             min-height: 100vh;
-            font-family: Arial, Helvetica, sans-serif;
-            background: var(--background);
+            background: var(--bg);
             color: var(--text);
-            padding-bottom: 110px;
+            font-family: Arial, Helvetica, sans-serif;
+            padding-bottom: 105px;
         }
 
         button,
@@ -54,334 +42,368 @@
             font: inherit;
         }
 
-        /* PAGE HEADER */
+        /* HEADER */
 
         .top-header {
             width: 100%;
-            background: var(--white);
-            color: var(--navy);
-            padding: 19px 20px;
+            padding: 19px 16px;
+            background: var(--bg);
             border-bottom: 1px solid var(--border);
         }
 
-        .top-header h1 {
-            font-size: 21px;
-            font-weight: 800;
-            color: var(--navy);
+        .header-content {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
         }
 
-        /* MAIN PAGE */
+        .header-content h1 {
+            color: var(--text);
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        .view-reports {
+            color: var(--green);
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        /* MAIN */
 
         .page-container {
             width: 100%;
-            max-width: 1100px;
+            max-width: 900px;
             margin: 0 auto;
-            padding: 22px 18px;
+            padding: 17px 14px 25px;
         }
 
-        .page-heading {
-            margin-bottom: 22px;
-        }
+        /* ACTION BUTTONS */
 
-        .page-heading h2 {
-            color: var(--navy);
-            font-size: 23px;
-            margin-bottom: 7px;
-            font-weight: 800;
-        }
-
-        .page-heading p {
-            color: var(--muted);
-            font-size: 13px;
-            line-height: 1.6;
-        }
-
-        /* GENERATE REPORT */
-
-        .report-panel {
-            background: var(--white);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 18px;
-            margin-bottom: 24px;
-            box-shadow: var(--shadow);
-        }
-
-        .report-panel h2 {
-            color: var(--navy);
-            font-size: 17px;
-            margin-bottom: 16px;
-            font-weight: 800;
-        }
-
-        .report-controls {
+        .action-buttons {
             display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
-            align-items: end;
-            gap: 12px;
-            width: 100%;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 17px;
         }
 
-        .date-field {
-            min-width: 0;
-        }
-
-        .date-field label {
-            display: block;
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--muted);
-            margin-bottom: 7px;
-        }
-
-        .date-field input {
-            width: 100%;
-            min-width: 0;
-            height: 44px;
-            padding: 0 9px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            background: var(--white);
-            color: var(--text);
+        .finance-action {
+            min-height: 47px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 10px 7px;
+            border-radius: 9px;
+            background: var(--green);
+            color: #000000;
             font-size: 13px;
-            color-scheme: light;
+            font-weight: 800;
+            text-decoration: none;
+            transition: transform 0.2s ease, opacity 0.2s ease;
         }
 
-        .date-field input:focus {
-            outline: none;
-            border-color: var(--blue);
-            box-shadow: 0 0 0 3px rgba(8, 169, 232, 0.12);
-        }
-
-        .primary-button {
-            min-height: 44px;
-            padding: 0 17px;
-            border: none;
-            border-radius: 8px;
-            background: var(--blue);
-            color: var(--white);
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            white-space: nowrap;
-            transition: background 0.2s ease, transform 0.2s ease;
-        }
-
-        .primary-button:hover {
-            background: var(--navy);
-            color: var(--white);
-        }
-
-        .primary-button:active {
+        .finance-action:active {
             transform: scale(0.97);
         }
 
-        .primary-button:disabled {
-            opacity: 0.65;
-            cursor: not-allowed;
+        .finance-action.income-action {
+            background: #171717;
+            border: 1px solid var(--green);
+            color: var(--green);
         }
 
-        .report-message {
-            margin-top: 12px;
-            font-size: 12px;
+        .action-plus {
+            font-size: 19px;
+            line-height: 1;
+        }
+
+        /* SUMMARY STRIP */
+
+        .summary-strip {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1px;
+            overflow: hidden;
+            background: var(--border);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            margin-bottom: 14px;
+        }
+
+        .summary-item {
+            min-width: 0;
+            padding: 15px 12px;
+            background: var(--panel);
+        }
+
+        .summary-label {
+            display: block;
             color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .summary-value {
+            display: block;
+            color: var(--text);
+            font-size: 19px;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        /* FINANCIAL STATUS */
+
+        .budget-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            border-radius: 9px;
+            margin-bottom: 20px;
+            background: rgba(0, 201, 139, 0.10);
+            border: 1px solid rgba(0, 201, 139, 0.25);
+        }
+
+        .budget-status.warning {
+            background: rgba(241, 107, 107, 0.10);
+            border-color: rgba(241, 107, 107, 0.28);
+        }
+
+        .status-icon {
+            width: 25px;
+            height: 25px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: rgba(0, 201, 139, 0.16);
+            color: var(--green);
+            font-size: 15px;
+            font-weight: 900;
+        }
+
+        .budget-status.warning .status-icon {
+            background: rgba(241, 107, 107, 0.16);
+            color: var(--red);
+        }
+
+        .status-message {
+            color: var(--green);
+            font-size: 12px;
+            font-weight: 700;
             line-height: 1.5;
         }
 
-        /* SECTION TITLES */
+        .budget-status.warning .status-message {
+            color: var(--red);
+        }
 
-        .section-title {
-            color: var(--navy);
-            font-size: 18px;
-            font-weight: 800;
+        /* SEARCH */
+
+        .search-box {
+            position: relative;
             margin-bottom: 13px;
         }
 
-        /* FINANCIAL SUMMARY */
-
-        .summary-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 13px;
-            margin-bottom: 25px;
-        }
-
-        .summary-card {
-            background: var(--white);
+        .search-box input {
+            width: 100%;
+            height: 45px;
+            padding: 0 14px 0 40px;
             border: 1px solid var(--border);
-            border-radius: 13px;
-            padding: 17px;
-            min-width: 0;
-            box-shadow: var(--shadow);
-            transition: border-color 0.2s ease, transform 0.2s ease;
+            border-radius: 9px;
+            outline: none;
+            background: var(--panel);
+            color: var(--text);
+            font-size: 13px;
         }
 
-        .summary-card:hover {
-            border-color: var(--blue);
-            transform: translateY(-2px);
+        .search-box input::placeholder {
+            color: #777777;
         }
 
-        .summary-card .card-label {
+        .search-box input:focus {
+            border-color: var(--green);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            font-size: 17px;
+            pointer-events: none;
+        }
+
+        /* FILTERS */
+
+        .filter-tabs {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .filter-tab {
+            min-width: 70px;
+            min-height: 34px;
+            padding: 7px 14px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background: var(--panel);
             color: var(--muted);
             font-size: 12px;
-            margin-bottom: 10px;
-            font-weight: 600;
+            font-weight: 700;
+            cursor: pointer;
         }
 
-        .summary-card .card-value {
-            color: var(--navy);
-            font-size: 20px;
-            font-weight: 800;
-            overflow-wrap: anywhere;
+        .filter-tab.active {
+            background: var(--green);
+            border-color: var(--green);
+            color: #000000;
         }
 
-        .card-accent {
-            width: 35px;
-            height: 4px;
-            border-radius: 5px;
-            background: var(--blue);
-            margin-bottom: 12px;
-        }
+        /* TRANSACTION LIST */
 
-        /* QUICK ACTIONS */
-
-        .quick-actions {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 11px;
-            margin-bottom: 25px;
-        }
-
-        .action-link {
+        .transaction-list {
             display: flex;
             flex-direction: column;
-            align-items: center;
-            justify-content: center;
             gap: 9px;
-            min-height: 90px;
-            padding: 12px 7px;
-            background: var(--white);
+        }
+
+        .transaction-card {
+            overflow: hidden;
             border: 1px solid var(--border);
-            border-radius: 12px;
-            color: var(--navy);
-            text-decoration: none;
-            text-align: center;
-            font-size: 11px;
-            font-weight: 700;
-            box-shadow: var(--shadow);
-            transition: border-color 0.2s ease, transform 0.2s ease;
-        }
-
-        .action-link:hover {
-            border-color: var(--blue);
-            transform: translateY(-2px);
-        }
-
-        .action-icon {
-            width: 34px;
-            height: 34px;
             border-radius: 10px;
-            background: rgba(8, 169, 232, 0.12);
-            color: var(--blue);
-            display: grid;
-            place-items: center;
-            font-size: 19px;
+            background: var(--panel);
         }
 
-        /* NET PROFIT */
-
-        .profit-banner {
-            background: var(--navy);
-            color: var(--white);
-            border: 1px solid var(--navy);
-            border-left: 4px solid var(--cyan);
-            border-radius: 15px;
-            padding: 21px;
-            margin-bottom: 24px;
-            box-shadow: var(--shadow);
-        }
-
-        .profit-banner p {
-            font-size: 13px;
-            color: #c4d8ed;
-            margin-bottom: 9px;
-        }
-
-        .profit-banner h2 {
-            font-size: 28px;
-            font-weight: 800;
-            color: var(--white);
-            overflow-wrap: anywhere;
-        }
-
-        /* PROFIT AND LOSS */
-
-        .breakdown-panel {
-            background: var(--white);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 18px;
-            margin-bottom: 24px;
-            box-shadow: var(--shadow);
-        }
-
-        .breakdown-panel h2 {
-            color: var(--navy);
-            font-size: 18px;
-            margin-bottom: 15px;
-            font-weight: 800;
-        }
-
-        .breakdown-row {
+        .transaction-main {
+            width: 100%;
+            min-height: 66px;
             display: flex;
-            justify-content: space-between;
             align-items: center;
+            justify-content: space-between;
             gap: 12px;
-            padding: 13px 0;
-            border-bottom: 1px solid var(--border);
+            padding: 12px;
+            background: transparent;
+            border: none;
+            color: var(--text);
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .transaction-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .transaction-name {
+            display: block;
+            color: var(--text);
             font-size: 13px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+            margin-bottom: 5px;
         }
 
-        .breakdown-row span:first-child {
+        .transaction-category {
+            display: block;
             color: var(--muted);
+            font-size: 11px;
         }
 
-        .breakdown-row strong {
-            color: var(--navy);
+        .transaction-amount {
+            flex-shrink: 0;
+            font-size: 14px;
+            font-weight: 800;
             text-align: right;
             overflow-wrap: anywhere;
         }
 
-        .breakdown-row.total {
-            border-bottom: none;
-            border-top: 2px solid var(--blue);
-            margin-top: 5px;
-            padding-top: 16px;
-            font-size: 15px;
+        .transaction-amount.expense {
+            color: var(--red);
         }
 
-        .breakdown-row.total span,
-        .breakdown-row.total strong {
-            color: var(--navy);
-            font-weight: 800;
+        .transaction-amount.income {
+            color: var(--green);
         }
 
-        /* WIN AI — DISABLED UNTIL V2 */
+        .transaction-details {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 11px 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .transaction-card.expanded .transaction-details {
+            display: flex;
+        }
+
+        .added-date {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .delete-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            min-height: 32px;
+            padding: 6px 10px;
+            border: 1px solid rgba(241, 107, 107, 0.25);
+            border-radius: 7px;
+            background: rgba(241, 107, 107, 0.08);
+            color: var(--red);
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .delete-button:active {
+            transform: scale(0.97);
+        }
+
+        .empty-state {
+            padding: 30px 15px;
+            border: 1px dashed var(--border);
+            border-radius: 10px;
+            color: var(--muted);
+            text-align: center;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .finance-message {
+            min-height: 18px;
+            margin-top: 10px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        /* WIN AI */
 
         .win-ai-placeholder {
             position: fixed;
-            right: 16px;
+            right: 15px;
             bottom: 88px;
             z-index: 90;
             width: 42px;
             height: 42px;
             display: grid;
             place-items: center;
-            background: var(--white);
-            color: var(--white);
-            border: 1px solid var(--blue);
+            border: 1px solid var(--green);
             border-radius: 50%;
-            box-shadow: 0 4px 14px rgba(7, 22, 41, 0.18);
+            background: #101010;
             pointer-events: none;
             user-select: none;
         }
@@ -392,8 +414,8 @@
             display: grid;
             place-items: center;
             border-radius: 50%;
-            background: var(--blue);
-            color: var(--white);
+            background: var(--green);
+            color: #000000;
             font-size: 20px;
             font-weight: 900;
         }
@@ -408,10 +430,9 @@
             z-index: 100;
             display: grid;
             grid-template-columns: repeat(5, minmax(0, 1fr));
-            background: var(--white);
-            border-top: 1px solid var(--border);
             padding: 9px 4px calc(9px + env(safe-area-inset-bottom));
-            box-shadow: 0 -3px 12px rgba(7, 22, 41, 0.05);
+            background: #080808;
+            border-top: 1px solid var(--border);
         }
 
         .bottom-nav a {
@@ -421,14 +442,13 @@
             align-items: center;
             justify-content: center;
             gap: 4px;
-            color: var(--muted);
+            padding: 5px 1px;
+            border-radius: 8px;
+            color: #888888;
             text-decoration: none;
             text-align: center;
             font-size: 10px;
             font-weight: 600;
-            padding: 5px 1px;
-            border-radius: 8px;
-            transition: color 0.25s ease, background 0.25s ease;
         }
 
         .bottom-nav a svg {
@@ -444,9 +464,8 @@
         }
 
         .bottom-nav a.active {
-            color: var(--blue);
-            background: rgba(8, 169, 232, 0.08);
-            animation: navActiveIn 0.3s ease;
+            color: var(--green);
+            background: rgba(0, 201, 139, 0.08);
         }
 
         .bottom-nav a.active::after {
@@ -457,113 +476,63 @@
             width: 50%;
             height: 3px;
             border-radius: 0 0 5px 5px;
-            background: var(--blue);
+            background: var(--green);
         }
 
-        @keyframes navActiveIn {
-            from {
-                opacity: 0.65;
-                transform: translateY(3px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        /* FOOTER */
-
-        .page-footer {
-            width: 100%;
-            max-width: 1100px;
-            margin: 0 auto;
-            padding: 12px 18px 22px;
-            color: var(--muted);
-            text-align: center;
-            font-size: 11px;
-            line-height: 1.6;
-        }
-
-        /* ACCESSIBILITY */
-
-        .bottom-nav a:focus-visible,
-        .action-link:focus-visible,
-        .primary-button:focus-visible {
-            outline: 2px solid var(--blue);
-            outline-offset: 3px;
-        }
-
-        /* TABLET AND DESKTOP */
+        /* RESPONSIVE */
 
         @media (min-width: 700px) {
             .page-container {
-                padding: 30px 25px;
+                padding: 22px 24px 30px;
             }
 
-            .summary-grid {
-                grid-template-columns: repeat(4, minmax(0, 1fr));
+            .summary-item {
+                padding: 18px;
             }
 
-            .quick-actions {
-                grid-template-columns: repeat(4, minmax(0, 1fr));
+            .summary-value {
+                font-size: 22px;
             }
 
-            .summary-card .card-value {
-                font-size: 23px;
+            .transaction-main {
+                min-height: 72px;
+                padding: 14px 16px;
             }
         }
 
-        /* SMALL MOBILE SCREENS */
-
         @media (max-width: 380px) {
             .page-container {
-                padding: 16px 10px;
+                padding: 14px 10px 22px;
             }
 
             .top-header {
-                padding: 16px 12px;
+                padding: 17px 12px;
             }
 
-            .report-panel {
-                padding: 12px 9px;
+            .header-content h1 {
+                font-size: 20px;
             }
 
-            .report-controls {
+            .view-reports {
+                font-size: 12px;
+            }
+
+            .summary-item {
+                padding: 13px 9px;
+            }
+
+            .summary-value {
+                font-size: 16px;
+            }
+
+            .filter-tabs {
                 gap: 6px;
             }
 
-            .date-field label {
-                font-size: 11px;
-            }
-
-            .date-field input {
-                height: 40px;
-                padding: 0 4px;
-                font-size: 11px;
-            }
-
-            .primary-button {
-                min-height: 40px;
-                padding: 0 7px;
-                font-size: 10px;
-            }
-
-            .summary-card {
-                padding: 13px 10px;
-            }
-
-            .summary-card .card-value {
-                font-size: 17px;
-            }
-
-            .quick-actions {
-                gap: 7px;
-            }
-
-            .action-link {
-                font-size: 10px;
-                padding: 10px 3px;
+            .filter-tab {
+                min-width: 0;
+                flex: 1;
+                padding: 7px 9px;
             }
 
             .bottom-nav a {
@@ -574,20 +543,12 @@
                 width: 19px;
                 height: 19px;
             }
-
-            .win-ai-placeholder {
-                right: 12px;
-                bottom: 84px;
-                width: 39px;
-                height: 39px;
-            }
         }
 
         @media (prefers-reduced-motion: reduce) {
             *,
             *::before,
             *::after {
-                scroll-behavior: auto !important;
                 animation-duration: 0.01ms !important;
                 transition-duration: 0.01ms !important;
             }
@@ -597,153 +558,124 @@
 
 <body class="win-dashboard">
 
-    <!-- PAGE HEADER -->
+    <!-- HEADER -->
     <header class="top-header">
-        <h1>Finance</h1>
+        <div class="header-content">
+            <h1>Finance</h1>
+            <a href="/finance-overview.html" class="view-reports">
+                View Reports
+            </a>
+        </div>
     </header>
 
     <main class="page-container">
 
-        <section class="page-heading">
-            <h2>Finance</h2>
-            <p>
-                Monitor your business income, expenses and profitability.
-            </p>
-        </section>
+        <!-- ADD ACTIONS -->
+        <section class="action-buttons" aria-label="Finance actions">
 
-        <!-- GENERATE REPORT -->
-        <section class="report-panel">
-            <h2>Generate Report</h2>
-
-            <div class="report-controls">
-
-                <div class="date-field">
-                    <label for="startDate">From</label>
-                    <input type="date" id="startDate">
-                </div>
-
-                <div class="date-field">
-                    <label for="endDate">To</label>
-                    <input type="date" id="endDate">
-                </div>
-
-                <button
-                    class="primary-button"
-                    id="generateReportButton"
-                    type="button">
-                    Generate Report
-                </button>
-
-            </div>
-
-            <p
-                class="report-message"
-                id="reportMessage"
-                role="status"
-                aria-live="polite">
-            </p>
-        </section>
-
-        <!-- FINANCIAL SUMMARY -->
-        <h2 class="section-title">Financial Summary</h2>
-
-        <section class="summary-grid">
-
-            <article class="summary-card">
-                <div class="card-accent"></div>
-                <p class="card-label">Sales Revenue</p>
-                <h3 class="card-value" id="salesRevenue">KSh 0.00</h3>
-            </article>
-
-            <article class="summary-card">
-                <div class="card-accent"></div>
-                <p class="card-label">Gross Profit</p>
-                <h3 class="card-value" id="grossProfit">KSh 0.00</h3>
-            </article>
-
-            <article class="summary-card">
-                <div class="card-accent"></div>
-                <p class="card-label">Expenses</p>
-                <h3 class="card-value" id="totalExpenses">KSh 0.00</h3>
-            </article>
-
-            <article class="summary-card">
-                <div class="card-accent"></div>
-                <p class="card-label">Other Income</p>
-                <h3 class="card-value" id="otherIncome">KSh 0.00</h3>
-            </article>
-
-        </section>
-
-        <!-- QUICK ACTIONS -->
-        <h2 class="section-title">Quick Actions</h2>
-
-        <section class="quick-actions">
-
-            <a href="/expenses.html" class="action-link">
-                <span class="action-icon">＋</span>
+            <a href="/expenses.html" class="finance-action">
+                <span class="action-plus">+</span>
                 <span>Add Expense</span>
             </a>
 
-            <a href="/other-income.html" class="action-link">
-                <span class="action-icon">＋</span>
+            <a href="/other-income.html" class="finance-action income-action">
+                <span class="action-plus">+</span>
                 <span>Add Income</span>
             </a>
 
-            <a href="/finance-overview.html" class="action-link">
-                <span class="action-icon">▤</span>
-                <span>View Report</span>
-            </a>
+        </section>
 
-            <a href="/finance-transactions.html" class="action-link">
-                <span class="action-icon">↔</span>
-                <span>Transactions</span>
-            </a>
+        <!-- SUMMARY -->
+        <section class="summary-strip" aria-label="Financial summary">
+
+            <article class="summary-item">
+                <span class="summary-label">Expense</span>
+                <strong class="summary-value" id="totalExpenses">
+                    KSh 0.00
+                </strong>
+            </article>
+
+            <article class="summary-item">
+                <span class="summary-label">Gross Profit</span>
+                <strong class="summary-value" id="grossProfit">
+                    KSh 0.00
+                </strong>
+            </article>
 
         </section>
 
-        <!-- NET PROFIT -->
-        <section class="profit-banner">
-            <p>Net Profit</p>
-            <h2 id="netProfit">KSh 0.00</h2>
-        </section>
+        <!-- BUDGET STATUS -->
+        <section
+            class="budget-status"
+            id="budgetStatus"
+            aria-live="polite">
 
-        <!-- PROFIT AND LOSS -->
-        <section class="breakdown-panel">
+            <span class="status-icon" id="budgetStatusIcon">✓</span>
 
-            <h2>Profit &amp; Loss Breakdown</h2>
-
-            <div class="breakdown-row">
-                <span>Sales Revenue</span>
-                <strong id="reportSalesRevenue">KSh 0.00</strong>
-            </div>
-
-            <div class="breakdown-row">
-                <span>Cost of Sales</span>
-                <strong id="costOfSales">KSh 0.00</strong>
-            </div>
-
-            <div class="breakdown-row">
-                <span>Gross Profit</span>
-                <strong id="reportGrossProfit">KSh 0.00</strong>
-            </div>
-
-            <div class="breakdown-row">
-                <span>Operating Expenses</span>
-                <strong id="reportExpenses">KSh 0.00</strong>
-            </div>
-
-            <div class="breakdown-row">
-                <span>Other Income</span>
-                <strong id="reportOtherIncome">KSh 0.00</strong>
-            </div>
-
-            <div class="breakdown-row total">
-                <span>Net Profit</span>
-                <strong id="reportNetProfit">KSh 0.00</strong>
-            </div>
+            <p class="status-message" id="budgetStatusMessage">
+                Your budget is good
+            </p>
 
         </section>
+
+        <!-- SEARCH -->
+        <div class="search-box">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+
+            <input
+                type="search"
+                id="transactionSearch"
+                placeholder="Search expenses or income..."
+                aria-label="Search expenses or income">
+        </div>
+
+        <!-- FILTERS -->
+        <div class="filter-tabs" role="group" aria-label="Filter transactions">
+
+            <button
+                type="button"
+                class="filter-tab active"
+                data-filter="expense"
+                aria-pressed="true">
+                Expense
+            </button>
+
+            <button
+                type="button"
+                class="filter-tab"
+                data-filter="income"
+                aria-pressed="false">
+                Income
+            </button>
+
+            <button
+                type="button"
+                class="filter-tab"
+                data-filter="all"
+                aria-pressed="false">
+                All
+            </button>
+
+        </div>
+
+        <!-- TRANSACTIONS -->
+        <section
+            class="transaction-list"
+            id="transactionList"
+            aria-label="Finance transactions">
+
+            <div class="empty-state" id="transactionEmptyState">
+                Your expenses and income will appear here.
+            </div>
+
+        </section>
+
+        <p
+            class="finance-message"
+            id="financeMessage"
+            role="status"
+            aria-live="polite">
+        </p>
 
     </main>
 
@@ -753,13 +685,14 @@
         aria-label="WIN AI disabled until Version 2"
         aria-disabled="true"
         title="WIN AI — Coming in V2">
+
         <span class="win-ai-icon">✦</span>
+
     </div>
 
     <!-- FIVE-MODULE NAVIGATION -->
     <nav class="bottom-nav" aria-label="Main navigation">
 
-        <!-- OVERVIEW -->
         <a href="/dashboard.html" aria-label="Overview">
             <svg viewBox="0 0 24 24" aria-hidden="true">
                 <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
@@ -770,7 +703,6 @@
             <span>Overview</span>
         </a>
 
-        <!-- SALES -->
         <a href="/sales.html" aria-label="Sales and POS">
             <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M3 7.5 12 3l9 4.5-9 4.5-9-4.5Z"></path>
@@ -781,7 +713,6 @@
             <span>Sales</span>
         </a>
 
-        <!-- INVENTORY -->
         <a href="/inventory.html" aria-label="Inventory">
             <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M3 21h18"></path>
@@ -798,7 +729,6 @@
             <span>Inventory</span>
         </a>
 
-        <!-- DEBTORS -->
         <a href="/debtors.html" aria-label="Debtors">
             <svg viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="9" cy="8" r="3.5"></circle>
@@ -809,187 +739,29 @@
             <span>Debtors</span>
         </a>
 
-        <!-- FINANCE -->
         <a
             href="/finance.html"
             class="active"
             aria-current="page"
             aria-label="Finance">
+
             <svg viewBox="0 0 24 24" aria-hidden="true">
                 <rect x="2.5" y="5" width="19" height="14" rx="2"></rect>
                 <path d="M2.5 9h19"></path>
                 <path d="M6 15h4"></path>
                 <path d="M17 14h.01"></path>
             </svg>
+
             <span>Finance</span>
         </a>
 
     </nav>
 
-    <!-- FOOTER -->
-    <footer class="page-footer">
-        WIN Business Suite 2026 — Manage Everything. Grow Smarter.
-    </footer>
+    <!-- FINANCE FUNCTIONALITY -->
+    <script src="/js/finance.js"></script>
 
-    <script>
-        const API_BASE = "/api";
-
-        const money = value => {
-            const amount = Number(value || 0);
-
-            return new Intl.NumberFormat("en-KE", {
-                style: "currency",
-                currency: "KES",
-                minimumFractionDigits: 2
-            }).format(amount);
-        };
-
-        function getKenyaDate() {
-            return new Intl.DateTimeFormat("en-CA", {
-                timeZone: "Africa/Nairobi",
-                year: "numeric",
-                month: "2-digit",
-                day: "2-digit"
-            }).format(new Date());
-        }
-
-        async function requestJson(url) {
-            const response = await fetch(url, {
-                method: "GET",
-                credentials: "include",
-                headers: {
-                    "Accept": "application/json"
-                }
-            });
-
-            if (response.status === 401) {
-                window.location.href = "/login.html";
-
-                throw new Error(
-                    "Your session has expired. Please log in again."
-                );
-            }
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(
-                    data.message || "Unable to load finance information."
-                );
-            }
-
-            return data;
-        }
-
-        function setText(id, value) {
-            const element = document.getElementById(id);
-
-            if (element) {
-                element.textContent = money(value);
-            }
-        }
-
-        async function loadFinanceSummary() {
-            const data = await requestJson(
-                `${API_BASE}/finance/summary`
-            );
-
-            const summary = data.summary || data;
-
-            setText(
-                "salesRevenue",
-                summary.sales_revenue ?? summary.total_sales
-            );
-
-            setText("grossProfit", summary.gross_profit);
-            setText("totalExpenses", summary.expenses);
-            setText("otherIncome", summary.other_income);
-            setText("netProfit", summary.net_profit);
-        }
-
-        async function generateProfitLossReport() {
-            const from = document.getElementById("startDate").value;
-            const to = document.getElementById("endDate").value;
-
-            const message = document.getElementById("reportMessage");
-            const button = document.getElementById("generateReportButton");
-
-            if (!from || !to) {
-                message.textContent = "Please select both dates.";
-                return;
-            }
-
-            if (from > to) {
-                message.textContent =
-                    "The From date cannot be after the To date.";
-
-                return;
-            }
-
-            button.disabled = true;
-            button.textContent = "Loading...";
-            message.textContent = "Generating your report...";
-
-            try {
-                const params = new URLSearchParams({
-                    start_date: from,
-                    end_date: to
-                });
-
-                const data = await requestJson(
-                    `${API_BASE}/finance/profit-loss?${params.toString()}`
-                );
-
-                const report = data.report || data;
-
-                setText("reportSalesRevenue", report.sales_revenue);
-                setText("costOfSales", report.cost_of_goods);
-                setText("reportGrossProfit", report.gross_profit);
-                setText("reportExpenses", report.expenses);
-                setText("reportOtherIncome", report.other_income);
-                setText("reportNetProfit", report.net_profit);
-
-                setText("salesRevenue", report.sales_revenue);
-                setText("grossProfit", report.gross_profit);
-                setText("totalExpenses", report.expenses);
-                setText("otherIncome", report.other_income);
-                setText("netProfit", report.net_profit);
-
-                message.textContent =
-                    "Report generated successfully.";
-
-            } catch (error) {
-                message.textContent =
-                    error.message || "Unable to generate report.";
-
-            } finally {
-                button.disabled = false;
-                button.textContent = "Generate Report";
-            }
-        }
-
-        document
-            .getElementById("generateReportButton")
-            .addEventListener("click", generateProfitLossReport);
-
-        async function initializeFinance() {
-            const today = getKenyaDate();
-
-            document.getElementById("startDate").value = today;
-            document.getElementById("endDate").value = today;
-
-            try {
-                await loadFinanceSummary();
-                await generateProfitLossReport();
-
-            } catch (error) {
-                document.getElementById("reportMessage").textContent =
-                    error.message || "Unable to load finance information.";
-            }
-        }
-
-        initializeFinance();
-    </script>
+    <!-- MODULE SWIPE NAVIGATION -->
+    <script src="/js/module-swipe.js" defer></script>
 
 </body>
 </html>
