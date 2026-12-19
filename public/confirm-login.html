@@ -1,224 +1,164 @@
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#101d3a">
-    <title>Confirm Login - WIN Business Suite</title>
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
-            background: #f3f6fb;
-            color: #17233c;
-            font-family: Arial, sans-serif;
-        }
-
-        .confirmation-card {
-            width: 100%;
-            max-width: 460px;
-            padding: 36px 30px;
-            background: #ffffff;
-            border: 1px solid #e4eaf2;
-            border-radius: 16px;
-            text-align: center;
-            box-shadow: 0 12px 35px rgba(16, 29, 58, 0.08);
-        }
-
-        .brand {
-            margin-bottom: 28px;
-            color: #101d3a;
-            font-size: 25px;
-            font-weight: 800;
-        }
-
-        .brand span {
-            color: #13b9df;
-        }
-
-        .icon {
-            width: 72px;
-            height: 72px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 22px;
-            border-radius: 50%;
-            background: #e8f8fc;
-            color: #0795b7;
-            font-size: 34px;
-        }
-
-        h1 {
-            margin: 0 0 14px;
-            color: #101d3a;
-            font-size: 25px;
-        }
-
-        p {
-            color: #68758a;
-            line-height: 1.6;
-            font-size: 15px;
-        }
-
-        .email-display {
-            margin: 18px 0;
-            padding: 12px;
-            border-radius: 8px;
-            background: #f3f6fb;
-            color: #17233c;
-            font-size: 14px;
-            overflow-wrap: anywhere;
-        }
-
-        label {
-            display: block;
-            margin: 20px 0 8px;
-            text-align: left;
-            color: #17233c;
-            font-size: 14px;
-            font-weight: bold;
-        }
-
-        input {
-            width: 100%;
-            padding: 15px;
-            border: 1px solid #cbd5e1;
-            border-radius: 9px;
-            font-size: 25px;
-            font-weight: bold;
-            letter-spacing: 9px;
-            text-align: center;
-        }
-
-        input:focus {
-            outline: 2px solid #13b9df;
-            border-color: #13b9df;
-        }
-
-        button {
-            width: 100%;
-            margin-top: 18px;
-            padding: 15px 20px;
-            border: none;
-            border-radius: 9px;
-            background: #13b9df;
-            color: #ffffff;
-            font-size: 15px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        button:hover:not(:disabled) {
-            background: #079fc2;
-        }
-
-        button:disabled {
-            cursor: not-allowed;
-            opacity: 0.65;
-        }
-
-        #resendLoginCodeButton {
-            margin-top: 10px;
-            background: #101d3a;
-        }
-
-        #resendLoginCodeButton:hover:not(:disabled) {
-            background: #20365f;
-        }
-
-        #confirmationMessage {
-            margin-top: 18px;
-            font-size: 14px;
-            overflow-wrap: anywhere;
-        }
-
-        .back-link {
-            display: inline-block;
-            margin-top: 24px;
-            color: #0786a7;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: bold;
-        }
-
-        .back-link:hover {
-            text-decoration: underline;
-        }
-
-        .footer {
-            margin-top: 28px;
-            color: #8994a6;
-            font-size: 12px;
-        }
-    </style>
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
+  <title>Confirm Login — WIN Business Suite</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#000000',
+        'on-background': '#FFFFFF',
+        'surface': '#101010',
+        'on-surface': '#FFFFFF',
+        'surface-elevated': '#1C1B1B',
+        'on-surface-elevated': '#E5E2E1',
+        'surface-inactive': '#161616',
+        'on-surface-muted': '#929090',
+        'on-surface-subtle': '#787776',
+        'win-green': '#00C98B',
+        'on-win-green': '#002113',
+        'win-green-tint': '#003824',
+        'outline': '#313030',
+        'outline-subtle': '#1C1B1B',
+        'warning': '#FFB693',
+        'on-warning': '#351000',
+        'error': '#FF5449',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'metric': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'metric-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'metric-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
 </head>
+<body class="bg-background text-on-background font-body antialiased selection:bg-win-green-tint selection:text-win-green">
+  <div class="min-h-[884px] max-w-[390px] mx-auto px-page-margin py-gutter-xl flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Bar -->
+    <header class="flex items-center justify-between pt-gutter-sm">
+      <a href="/login.html" aria-label="Back to login" class="w-9 h-9 rounded-DEFAULT bg-surface border border-outline-subtle flex items-center justify-center text-on-surface-muted hover:text-on-background transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+      </a>
+      <span class="font-mono text-mono-sm text-win-green tracking-wider uppercase">WIN Business Suite</span>
+    </header>
 
-<body>
-    <main class="confirmation-card">
-        <div class="brand">WIN <span>Business Suite</span></div>
-
-        <div class="icon" aria-hidden="true">🔐</div>
-
-        <h1>Confirm Your Login</h1>
-
-        <p>
-            Enter the six-digit confirmation code sent to your email
-            address to complete your login.
-        </p>
-
-        <div class="email-display" id="confirmationEmail">
-            Loading email address...
+    <!-- Main Confirm Login Area -->
+    <main class="flex-1 flex flex-col justify-center py-gutter-xl gap-gutter-lg">
+      <!-- Brand / Lock Header -->
+      <div class="flex flex-col items-center text-center gap-gutter-md">
+        <div class="w-14 h-14 rounded-md bg-win-green-tint border border-win-green/30 flex items-center justify-center">
+          <span class="material-symbols-outlined text-win-green text-[28px]" aria-hidden="true">verified_user</span>
         </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-headline text-headline-lg text-on-background">Confirm Your Login</h1>
+          <p class="font-body text-body-md text-on-surface-muted text-balance">
+            Enter the six-digit confirmation code sent to your email address to complete your login.
+          </p>
+        </div>
+      </div>
 
-        <form id="confirmLoginForm">
-            <label for="confirmationCode">Six-Digit Confirmation Code</label>
+      <!-- Email Display Pill -->
+      <div id="confirmationEmail" class="bg-surface border border-outline-subtle rounded-md px-gutter-md py-gutter-sm text-center font-mono text-mono-sm text-on-surface break-all">
+        Loading email address...
+      </div>
 
-            <input
-                type="text"
-                id="confirmationCode"
-                name="code"
-                inputmode="numeric"
-                autocomplete="one-time-code"
-                pattern="[0-9]{6}"
-                minlength="6"
-                maxlength="6"
-                placeholder="000000"
-                aria-label="Six-digit confirmation code"
-                required
-            >
+      <!-- Confirmation Form Card -->
+      <div class="bg-surface border border-outline-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+        <form id="confirmLoginForm" class="flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="confirmationCode" class="font-label text-label-md text-on-surface">
+              Six-Digit Confirmation Code
+            </label>
+            <input type="text" id="confirmationCode" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" placeholder="000000" aria-label="Six-digit confirmation code" required class="w-full h-14 px-gutter-md rounded-DEFAULT bg-background border border-outline text-on-surface placeholder:text-on-surface-subtle font-mono text-metric-lg tracking-widest text-center tabular-nums focus:border-win-green focus:ring-1 focus:ring-win-green focus:outline-none transition-colors duration-state-change ease-state-change">
+          </div>
 
-            <button id="confirmLoginButton" type="submit">
-                Confirm Login
-            </button>
+          <button id="confirmLoginButton" type="submit" class="w-full h-12 rounded-md bg-win-green text-on-win-green font-label text-label-lg flex items-center justify-center gap-gutter-sm hover:opacity-95 active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed transition-all duration-state-change ease-state-change">
+            <span>Confirm Login</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </button>
         </form>
 
-        <button id="resendLoginCodeButton" type="button">
-            Resend Code
+        <button id="resendLoginCodeButton" type="button" class="w-full h-11 rounded-md bg-background border border-outline hover:border-win-green/50 text-on-surface font-label text-label-lg flex items-center justify-center gap-gutter-sm disabled:opacity-60 disabled:cursor-not-allowed transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px] text-win-green" aria-hidden="true">refresh</span>
+          <span>Resend Code</span>
         </button>
 
-        <p id="confirmationMessage" role="status" aria-live="polite">
-            Your code expires after 10 minutes and can only be used once.
+        <p id="confirmationMessage" role="status" aria-live="polite" class="font-body text-label-md text-on-surface-muted text-center text-balance">
+          Your code expires after 10 minutes and can only be used once.
         </p>
-
-        <a class="back-link" href="/login.html">Back to Login</a>
-
-        <div class="footer">
-            WIN Business Suite Team<br>
-            Manage Everything. Grow Smarter.
-        </div>
+      </div>
     </main>
 
-    <script src="/js/confirm-login.js"></script>
-</body>
-</html>
+    <!-- Footer -->
+    <footer class="flex flex-col items-center gap-gutter-xs text-center pb-gutter-sm">
+      <a href="/login.html" class="font-label text-label-md text-win-green hover:underline">
+        Back to Login
+      </a>
+      <p class="font-label text-label-sm text-on-surface-muted">
+        WIN Business Suite Team · Manage Everything. Grow Smarter.
+      </p>
+    </footer>
+  </div>
+
+  <script src="/js/confirm-login.js"></script>
+
+
+</body></html>

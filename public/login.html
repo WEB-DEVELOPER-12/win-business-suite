@@ -1,71 +1,190 @@
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#101d3a">
-    <title>Login | WIN Business Suite</title>
-    <link rel="stylesheet" href="/css/style.css">
-    <link rel="stylesheet" href="/css/app-pages.css">
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
+  <title>Login — WIN Business Suite</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#000000',
+        'on-background': '#FFFFFF',
+        'surface': '#101010',
+        'on-surface': '#FFFFFF',
+        'surface-elevated': '#1C1B1B',
+        'on-surface-elevated': '#E5E2E1',
+        'surface-inactive': '#161616',
+        'on-surface-muted': '#929090',
+        'on-surface-subtle': '#787776',
+        'win-green': '#00C98B',
+        'on-win-green': '#002113',
+        'win-green-tint': '#003824',
+        'outline': '#313030',
+        'outline-subtle': '#1C1B1B',
+        'warning': '#FFB693',
+        'on-warning': '#351000',
+        'error': '#FF5449',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'metric': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'metric-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'metric-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
 </head>
-<body>
-
-    <header class="navbar">
-        <a href="/" class="logo">WIN BUSINESS SUITE</a>
+<body class="bg-background text-on-background font-body antialiased selection:bg-win-green-tint selection:text-win-green">
+  <div class="min-h-[884px] max-w-[390px] mx-auto px-page-margin py-gutter-xl flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Bar -->
+    <header class="flex items-center justify-center pt-gutter-sm">
+      <span class="font-mono text-mono-sm text-win-green tracking-wider uppercase">WIN Business Suite</span>
     </header>
 
-    <main class="auth-container">
-        <section class="auth-card">
-            <h1>Welcome Back</h1>
-            <p>Log in to manage your business.</p>
+    <!-- Main Login Area -->
+    <main class="flex-1 flex flex-col justify-center py-gutter-xl gap-gutter-xl">
+      <!-- Brand Header -->
+      <div class="flex flex-col items-center text-center gap-gutter-md">
+        <div class="w-14 h-14 rounded-md bg-win-green-tint border border-win-green/30 flex items-center justify-center">
+          <span class="material-symbols-outlined text-win-green text-[28px]" aria-hidden="true">storefront</span>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-headline text-headline-lg text-on-background">Sign in</h1>
+          <p class="font-body text-body-md text-on-surface-muted text-balance">
+            Access your shop dashboard, sales, and daily records.
+          </p>
+        </div>
+      </div>
 
-            <form id="loginForm">
-                <label for="email">Email Address</label>
-                <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    placeholder="Enter your email"
-                    autocomplete="username"
-                    required
-                >
+      <!-- Login Form Card -->
+      <form id="loginForm" class="bg-surface border border-outline-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-lg">
+        <!-- Email -->
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="email" class="font-label text-label-md text-on-surface">Email</label>
+          <div class="relative">
+            <span class="material-symbols-outlined text-on-surface-muted text-[20px] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">mail</span>
+            <input id="email" name="email" type="email" autocomplete="email" required placeholder="e.g. name@example.com" class="w-full h-11 pl-10 pr-gutter-md rounded-DEFAULT bg-background border border-outline text-on-surface placeholder:text-on-surface-subtle font-body text-body-md focus:border-win-green focus:ring-1 focus:ring-win-green focus:outline-none transition-colors duration-state-change ease-state-change">
+          </div>
+        </div>
 
-                <label for="password">Password</label>
-                <input
-                    type="password"
-                    id="password"
-                    name="password"
-                    placeholder="Enter your password"
-                    autocomplete="current-password"
-                    required
-                >
+        <!-- Password / PIN -->
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <label for="password" class="font-label text-label-md text-on-surface">Password or PIN</label>
+            <a href="/password-reset.html" class="font-label text-label-sm text-win-green hover:underline">Forgot PIN?</a>
+          </div>
+          <div class="relative">
+            <span class="material-symbols-outlined text-on-surface-muted text-[20px] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">lock</span>
+            <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Enter password or PIN" class="w-full h-11 pl-10 pr-11 rounded-DEFAULT bg-background border border-outline text-on-surface placeholder:text-on-surface-subtle font-body text-body-md focus:border-win-green focus:ring-1 focus:ring-win-green focus:outline-none transition-colors duration-state-change ease-state-change">
+            <button type="button" id="toggle-password" aria-label="Show password" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-sm flex items-center justify-center text-on-surface-muted hover:text-on-surface transition-colors duration-state-change ease-state-change">
+              <span id="toggle-password-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>
+            </button>
+          </div>
+        </div>
 
-                <p style="text-align:right; margin:8px 0 18px;">
-                    <a href="/password-reset.html">Forgot Password?</a>
-                </p>
+        <!-- Remember Me -->
+        <label class="flex items-center gap-gutter-sm cursor-pointer select-none">
+          <input type="checkbox" id="remember-me" checked class="w-4 h-4 rounded-sm bg-background border-outline text-win-green focus:ring-win-green focus:ring-offset-0">
+          <span class="font-label text-label-md text-on-surface-muted">Keep me signed in on this device</span>
+        </label>
 
-                <button type="submit" class="btn-primary" id="loginButton">
-                    Log In
-                </button>
+        <!-- Submit Button -->
+        <button id="loginButton" type="submit" class="w-full h-12 rounded-md bg-win-green text-on-win-green font-label text-label-lg flex items-center justify-center gap-gutter-sm hover:opacity-95 active:scale-[0.99] transition-all duration-state-change ease-state-change">
+          <span>Sign In</span>
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+        </button>
 
-                <p id="loginMessage" role="status" aria-live="polite"></p>
-            </form>
+        <p id="loginMessage" role="status" aria-live="polite" class="font-body text-label-md text-center empty:hidden"></p>
+      </form>
 
-            <p style="text-align:center; margin-top:18px;">
-                Didn't receive your verification email?
-                <a href="/resend-verification.html">Resend Verification Email</a>
-            </p>
-
-            <p class="auth-switch">
-                Don't have an account?
-                <a href="/register.html">Create Account</a>
-            </p>
-
-            <a href="/" class="back-link">← Back to Home</a>
-        </section>
+      <p class="text-center font-body text-label-md text-on-surface-muted text-balance">
+        Didn&#39;t receive your verification email?
+        <a href="/resend-verification.html" class="font-label text-win-green hover:underline">Resend Verification Email</a>
+      </p>
     </main>
 
-    <script src="/js/login.js"></script>
-</body>
-</html>
+    <!-- Footer -->
+    <footer class="text-center pb-gutter-sm">
+      <p class="font-body text-label-md text-on-surface-muted">
+        Don&#39;t have an account?
+        <a href="/register.html" class="font-label text-label-md text-win-green hover:underline ml-1">Create account</a>
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const toggleBtn = document.getElementById('toggle-password');
+      const passwordInput = document.getElementById('password');
+      const toggleIcon = document.getElementById('toggle-password-icon');
+
+      if (toggleBtn && passwordInput && toggleIcon) {
+        toggleBtn.addEventListener('click', function () {
+          const isHidden = passwordInput.type === 'password';
+          passwordInput.type = isHidden ? 'text' : 'password';
+          toggleIcon.textContent = isHidden ? 'visibility_off' : 'visibility';
+          toggleBtn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+        });
+      }
+    })();
+  </script>
+  <script src="/js/login.js"></script>
+
+
+</body></html>

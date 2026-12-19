@@ -1,711 +1,345 @@
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#071629">
-
-    <meta
-        name="description"
-        content="Read the WIN Business Suite Privacy Policy to understand how Bori Technologies Group handles personal and business information."
-    >
-
-    <title>Privacy Policy | WIN Business Suite</title>
-
-    <style>
-        :root {
-            color-scheme: dark;
-            --background: #061326;
-            --surface: #0b1d34;
-            --surface-light: #102640;
-            --border: rgba(126, 173, 219, 0.16);
-            --text: #edf5ff;
-            --muted: #a8bad0;
-            --cyan: #22c5f5;
-            --blue: #1689e8;
-            --content-width: 920px;
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            margin: 0;
-            min-height: 100vh;
-            background:
-                radial-gradient(
-                    circle at 15% 0%,
-                    rgba(22, 137, 232, 0.13),
-                    transparent 32rem
-                ),
-                var(--background);
-            color: var(--text);
-            font-family: Arial, Helvetica, sans-serif;
-            line-height: 1.75;
-        }
-
-        a {
-            color: var(--cyan);
-            text-decoration: none;
-        }
-
-        a:hover {
-            text-decoration: underline;
-        }
-
-        .policy-header {
-            border-bottom: 1px solid var(--border);
-            background: rgba(6, 19, 38, 0.94);
-        }
-
-        .header-inner {
-            width: min(100% - 40px, var(--content-width));
-            min-height: 76px;
-            margin: 0 auto;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            color: var(--text);
-            font-weight: 800;
-            letter-spacing: 0.3px;
-        }
-
-        .brand-mark {
-            width: 42px;
-            height: 42px;
-            display: grid;
-            place-items: center;
-            border-radius: 12px;
-            background: linear-gradient(135deg, var(--blue), var(--cyan));
-            color: #031426;
-            font-size: 16px;
-            font-weight: 900;
-        }
-
-        .back-link {
-            padding: 9px 15px;
-            border: 1px solid var(--border);
-            border-radius: 9px;
-            color: var(--text);
-            font-size: 13px;
-            font-weight: 700;
-        }
-
-        .back-link:hover {
-            border-color: var(--cyan);
-            text-decoration: none;
-        }
-
-        .policy-container {
-            width: min(100% - 40px, var(--content-width));
-            margin: 48px auto 80px;
-        }
-
-        .policy-hero {
-            padding: 34px;
-            border: 1px solid var(--border);
-            border-radius: 18px;
-            background: linear-gradient(
-                135deg,
-                rgba(16, 38, 64, 0.98),
-                rgba(8, 27, 48, 0.96)
-            );
-            margin-bottom: 24px;
-        }
-
-        .eyebrow {
-            margin: 0 0 8px;
-            color: var(--cyan);
-            font-size: 11px;
-            font-weight: 800;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-        }
-
-        h1 {
-            margin: 0;
-            font-size: clamp(30px, 5vw, 43px);
-            line-height: 1.2;
-        }
-
-        .hero-description {
-            max-width: 680px;
-            margin: 14px 0 0;
-            color: var(--muted);
-        }
-
-        .policy-meta {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px 22px;
-            margin-top: 22px;
-            color: var(--muted);
-            font-size: 12px;
-        }
-
-        .policy-meta strong {
-            color: var(--text);
-        }
-
-        .notice {
-            padding: 17px 19px;
-            margin-bottom: 24px;
-            border: 1px solid rgba(34, 197, 245, 0.25);
-            border-left: 3px solid var(--cyan);
-            border-radius: 10px;
-            background: rgba(34, 197, 245, 0.055);
-            color: var(--muted);
-            font-size: 13px;
-        }
-
-        .policy-content {
-            padding: 30px;
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            background: var(--surface);
-        }
-
-        .policy-content section + section {
-            margin-top: 30px;
-            padding-top: 25px;
-            border-top: 1px solid var(--border);
-        }
-
-        h2 {
-            margin: 0 0 12px;
-            color: var(--text);
-            font-size: 20px;
-            line-height: 1.4;
-        }
-
-        h3 {
-            margin: 20px 0 8px;
-            color: var(--text);
-            font-size: 15px;
-        }
-
-        p {
-            margin: 9px 0;
-            color: var(--muted);
-            font-size: 14px;
-        }
-
-        ul {
-            padding-left: 22px;
-            margin: 10px 0;
-            color: var(--muted);
-            font-size: 14px;
-        }
-
-        li {
-            padding: 3px 0;
-        }
-
-        .policy-footer {
-            padding: 25px 10px 0;
-            text-align: center;
-            color: var(--muted);
-            font-size: 12px;
-        }
-
-        .footer-links {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 18px;
-            margin-bottom: 12px;
-        }
-
-        @media (max-width: 600px) {
-            .header-inner {
-                width: min(100% - 28px, var(--content-width));
-                min-height: 68px;
-            }
-
-            .brand {
-                font-size: 13px;
-            }
-
-            .brand-mark {
-                width: 37px;
-                height: 37px;
-            }
-
-            .back-link {
-                padding: 8px 10px;
-                font-size: 11px;
-            }
-
-            .policy-container {
-                width: min(100% - 26px, var(--content-width));
-                margin: 25px auto 50px;
-            }
-
-            .policy-hero {
-                padding: 24px 20px;
-            }
-
-            .policy-content {
-                padding: 22px 19px;
-            }
-
-            h2 {
-                font-size: 18px;
-            }
-        }
-    </style>
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
+  <title>Privacy Policy — WIN Business Suite</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#000000',
+        'on-background': '#FFFFFF',
+        'surface': '#101010',
+        'on-surface': '#FFFFFF',
+        'surface-elevated': '#1C1B1B',
+        'on-surface-elevated': '#E5E2E1',
+        'surface-inactive': '#161616',
+        'on-surface-muted': '#929090',
+        'on-surface-subtle': '#787776',
+        'win-green': '#00C98B',
+        'on-win-green': '#002113',
+        'win-green-tint': '#003824',
+        'outline': '#313030',
+        'outline-subtle': '#1C1B1B',
+        'warning': '#FFB693',
+        'on-warning': '#351000',
+        'error': '#FF5449',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'metric': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'metric-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'metric-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
 </head>
+<body class="bg-background text-on-background font-body antialiased">
 
-<body>
+  <div class="min-h-[884px] bg-background text-on-background flex flex-col pb-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
 
-    <header class="policy-header">
-        <div class="header-inner">
-
-            <a href="/dashboard.html" class="brand">
-                <span class="brand-mark">WIN</span>
-                <span>WIN Business Suite</span>
-            </a>
-
-            <a href="/dashboard.html" class="back-link">
-                Back to WIN
-            </a>
-
-        </div>
+    <!-- Contextual Header -->
+    <header class="px-page-margin pt-gutter-lg pb-gutter-md flex items-center gap-gutter-md">
+      <a href="/settings.html" aria-label="Back to Settings" class="inline-flex items-center justify-center w-10 h-10 rounded-DEFAULT bg-surface border border-outline-subtle text-on-surface hover:border-outline transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      </a>
+      <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-background">Privacy Policy</h1>
     </header>
 
-    <main class="policy-container">
+    <!-- Main Privacy Content -->
+    <main class="px-page-margin flex-1 flex flex-col gap-gutter-lg">
 
-        <section class="policy-hero">
-            <p class="eyebrow">WIN BUSINESS SUITE · LEGAL INFORMATION</p>
-
-            <h1>Privacy Policy</h1>
-
-            <p class="hero-description">
-                This Privacy Policy explains how Bori Technologies Group
-                handles personal information and business information
-                when people use WIN Business Suite.
-            </p>
-
-            <div class="policy-meta">
-                <span><strong>Application:</strong> WIN Business Suite</span>
-                <span><strong>Version:</strong> 1.0.0</span>
-                <span><strong>Last updated:</strong> 9 December 2026</span>
+      <!-- Policy Header Card -->
+      <section aria-label="Policy metadata">
+        <div class="bg-surface border border-outline-subtle rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-start gap-gutter-md">
+            <div class="w-10 h-10 rounded-DEFAULT bg-win-green-tint text-win-green flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined" aria-hidden="true">shield</span>
             </div>
-        </section>
+            <div class="flex flex-col gap-gutter-xs min-w-0">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">WIN Business Suite — Privacy Policy</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-win-green">Operated by Bori Technologies Group</span>
+            </div>
+          </div>
 
-        <div class="notice">
-            <strong>Important:</strong>
-            This policy describes the intended handling of information
-            in WIN Business Suite Version 1.0.0. It must be checked against
-            the application's actual hosting, email, security, retention
-            and data-handling arrangements before final publication.
+          <div class="grid grid-cols-1 gap-gutter-xs pt-gutter-sm border-t border-outline-subtle">
+            <div class="flex items-center justify-between gap-gutter-md">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Effective Date</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">19 December 2026</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-md">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Contact</span>
+              <a href="mailto:winbusinesssuite@gmail.com" data-design-text-token="label-md" class="font-label text-label-md text-win-green hover:underline truncate">winbusinesssuite@gmail.com</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Policy Sections -->
+      <section aria-label="Privacy policy sections" class="bg-surface border border-outline-subtle rounded-md divide-y divide-outline-subtle">
+
+        <!-- 1. Introduction -->
+        <div class="p-gutter-lg flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">info</span>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">1. Introduction</h2>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+            WIN Business Suite (&#34;WIN&#34;, &#34;we&#34;, &#34;our&#34;) provides tools for managing sales, inventory, debtors and business finances. We are committed to protecting personal information in accordance with Kenya&#39;s Data Protection Act, 2019 and applicable regulations.
+          </p>
         </div>
 
-        <article class="policy-content">
-
-            <section>
-                <h2>1. Introduction</h2>
-
-                <p>
-                    WIN Business Suite is a business management platform
-                    developed and operated by Bori Technologies Group
-                    ("we", "us" or "our").
-                </p>
-
-                <p>
-                    We respect the privacy of people who use the application.
-                    This policy explains what information may be collected,
-                    why it is used, how it may be handled and the choices
-                    available to individuals.
-                </p>
-
-                <p>
-                    This policy should be read together with the WIN Business
-                    Suite Terms and Conditions.
-                </p>
-            </section>
-
-            <section>
-                <h2>2. Information We May Collect</h2>
-
-                <p>
-                    The information collected depends on the features used
-                    and the information entered by an account holder.
-                </p>
-
-                <h3>2.1 Account information</h3>
-
-                <ul>
-                    <li>Full name.</li>
-                    <li>Email address.</li>
-                    <li>Phone number, where provided.</li>
-                    <li>Account and login information.</li>
-                    <li>Email verification and account security information.</li>
-                </ul>
-
-                <h3>2.2 Business information</h3>
-
-                <ul>
-                    <li>Business name and business type.</li>
-                    <li>Business email address and phone number.</li>
-                    <li>Business country and address.</li>
-                    <li>Business currency.</li>
-                    <li>Business registration information, where provided.</li>
-                </ul>
-
-                <h3>2.3 Business records entered into WIN</h3>
-
-                <p>
-                    Depending on the modules used, an account holder may
-                    enter business records such as:
-                </p>
-
-                <ul>
-                    <li>Sales and point-of-sale records.</li>
-                    <li>Inventory and product information.</li>
-                    <li>Debtor and payment records.</li>
-                    <li>Expenses and financial records.</li>
-                    <li>Other information entered to manage business operations.</li>
-                </ul>
-
-                <p>
-                    Business records may contain information about other
-                    individuals, such as customers, suppliers or employees.
-                    The business account holder is responsible for ensuring
-                    that they have an appropriate reason and authority to
-                    enter and use that information.
-                </p>
-
-                <h3>2.4 Technical and session information</h3>
-
-                <p>
-                    Information necessary to operate and protect the
-                    application may include session identifiers, login
-                    activity, browser or device information and technical
-                    information generated when the application is used.
-                </p>
-            </section>
-
-            <section>
-                <h2>3. How We Use Information</h2>
-
-                <p>Information may be used for purposes such as:</p>
-
-                <ul>
-                    <li>Creating and managing user accounts.</li>
-                    <li>Verifying email addresses and supporting account security.</li>
-                    <li>Providing access to WIN Business Suite features.</li>
-                    <li>Storing and displaying business records entered by users.</li>
-                    <li>Calculating and presenting business figures based on entered records.</li>
-                    <li>Managing subscriptions and upgrade requests.</li>
-                    <li>Responding to support requests.</li>
-                    <li>Maintaining, troubleshooting and improving the application.</li>
-                    <li>Protecting the application and addressing misuse.</li>
-                    <li>Meeting applicable legal obligations.</li>
-                </ul>
-
-                <p>
-                    We aim to use information only for purposes that are
-                    relevant to operating and supporting WIN Business Suite
-                    and as otherwise permitted by applicable law.
-                </p>
-            </section>
-
-            <section>
-                <h2>4. Business Records and Responsibility</h2>
-
-                <p>
-                    WIN Business Suite allows businesses to manage records
-                    relating to their operations. Those records may include
-                    information about the business's customers, suppliers
-                    and employees.
-                </p>
-
-                <p>
-                    The business account holder should provide appropriate
-                    information to people whose personal information is
-                    entered into the application and should only enter
-                    information they are authorised to use.
-                </p>
-
-                <p>
-                    Depending on the circumstances, the business account
-                    holder may determine why information about its customers
-                    or employees is collected, while Bori Technologies Group
-                    may handle that information to provide the application.
-                    The responsibilities of each party depend on the
-                    applicable data protection law and the specific use.
-                </p>
-            </section>
-
-            <section>
-                <h2>5. Sharing and Service Providers</h2>
-
-                <p>
-                    We do not intend to make business records publicly
-                    available through WIN Business Suite.
-                </p>
-
-                <p>
-                    Information may be handled by service providers where
-                    necessary to operate the application. These may include
-                    providers supporting application hosting, database
-                    infrastructure, email delivery and technical operations.
-                </p>
-
-                <p>
-                    Information may also be shared where required by law,
-                    where necessary to protect the application or its users,
-                    or where an account holder chooses to share information
-                    through an external service.
-                </p>
-
-                <p>
-                    For example, if a user chooses to contact WIN through
-                    WhatsApp, the information included in that message will
-                    also be handled by WhatsApp under its own terms and
-                    privacy practices.
-                </p>
-
-                <p>
-                    The specific service providers, their roles and the
-                    locations where information is processed should be
-                    confirmed and documented by Bori Technologies Group.
-                </p>
-            </section>
-
-            <section>
-                <h2>6. Data Storage and Retention</h2>
-
-                <p>
-                    WIN Business Suite uses application and database
-                    infrastructure to store information required to provide
-                    its features.
-                </p>
-
-                <p>
-                    Information should be retained only for as long as
-                    reasonably necessary for the purposes for which it
-                    was collected, or as required or permitted by applicable
-                    law.
-                </p>
-
-                <p>
-                    The exact retention periods may depend on the type of
-                    information, account status, operational requirements
-                    and legal obligations.
-                </p>
-
-                <p>
-                    Closing an account or requesting deletion does not
-                    necessarily mean that every record can be erased
-                    immediately. Some information may need to be retained
-                    where required by law or for legitimate record-keeping
-                    purposes.
-                </p>
-            </section>
-
-            <section>
-                <h2>7. Data Security</h2>
-
-                <p>
-                    We recognise the importance of protecting personal
-                    information and business records. Appropriate technical
-                    and organisational safeguards should be maintained
-                    to protect information against unauthorised access,
-                    loss, alteration or disclosure.
-                </p>
-
-                <p>
-                    No internet-based application or storage system can
-                    be guaranteed to be completely secure. Users should
-                    protect their passwords, avoid sharing account access
-                    and contact support if they suspect unauthorised use.
-                </p>
-            </section>
-
-            <section>
-                <h2>8. Cookies and Session Information</h2>
-
-                <p>
-                    WIN Business Suite may use essential session information
-                    to keep users authenticated and support account access.
-                    This information helps the application recognise an
-                    active login session.
-                </p>
-
-                <p>
-                    Users should log out when using a device they do not
-                    control and should keep their login details confidential.
-                </p>
-            </section>
-
-            <section>
-                <h2>9. Your Data Protection Rights</h2>
-
-                <p>
-                    Subject to applicable law, individuals may have rights
-                    relating to their personal information, including the
-                    right to:
-                </p>
-
-                <ul>
-                    <li>Be informed about how their personal information is used.</li>
-                    <li>Request access to personal information held about them.</li>
-                    <li>Object to certain processing of their personal information.</li>
-                    <li>Request correction of inaccurate or misleading information.</li>
-                    <li>Request deletion where the law provides that right.</li>
-                </ul>
-
-                <p>
-                    Requests can be sent using the contact details in
-                    Section 13. We may need to verify the identity and
-                    authority of the person making a request before
-                    responding.
-                </p>
-
-                <p>
-                    Some requests may be limited where information must
-                    be retained or processed for a lawful reason.
-                </p>
-            </section>
-
-            <section>
-                <h2>10. International Data Processing</h2>
-
-                <p>
-                    Some service providers supporting an online application
-                    may operate infrastructure in different countries.
-                    Where personal information is transferred outside
-                    Kenya, the transfer must be handled in accordance
-                    with applicable data protection requirements and
-                    appropriate safeguards.
-                </p>
-
-                <p>
-                    The actual locations and safeguards used for WIN
-                    Business Suite should be confirmed with its service
-                    providers.
-                </p>
-            </section>
-
-            <section>
-                <h2>11. Children's Privacy</h2>
-
-                <p>
-                    WIN Business Suite is designed for business management.
-                    A person who is under 18 should use the application
-                    only with appropriate parent or guardian involvement
-                    and permission.
-                </p>
-
-                <p>
-                    Where personal information relating to a child is
-                    involved, it must be handled in accordance with
-                    applicable child-protection and data-protection
-                    requirements.
-                </p>
-            </section>
-
-            <section>
-                <h2>12. Changes to This Privacy Policy</h2>
-
-                <p>
-                    We may update this policy when the application,
-                    its features, its service providers or applicable
-                    legal requirements change.
-                </p>
-
-                <p>
-                    The latest version will be made available through
-                    the WIN Business Suite application or its official
-                    policy page. The date at the top of this page indicates
-                    when this version was last updated.
-                </p>
-            </section>
-
-            <section>
-                <h2>13. Contact Information</h2>
-
-                <p>
-                    For privacy questions, information requests or
-                    concerns about personal information handled through
-                    WIN Business Suite, contact:
-                </p>
-
-                <p>
-                    <strong>Organisation:</strong> Bori Technologies Group
-                </p>
-
-                <p>
-                    <strong>Product:</strong> WIN Business Suite
-                </p>
-
-                <p>
-                    <strong>Country:</strong> Kenya
-                </p>
-
-                <p>
-                    <strong>Email:</strong>
-                    <a href="mailto:winbusinesssuite@gmail.com">
-                        winbusinesssuite@gmail.com
-                    </a>
-                </p>
-
-                <p>
-                    You may also have the right to raise a complaint with
-                    the Office of the Data Protection Commissioner in Kenya.
-                    More information is available at
-                    <a
-                        href="https://www.odpc.go.ke/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >the ODPC website</a>.
-                </p>
-            </section>
-
-        </article>
-
-        <footer class="policy-footer">
-
-            <div class="footer-links">
-                <a href="/terms-and-conditions.html">
-                    Terms and Conditions
-                </a>
-
-                <a href="/privacy-policy.html">
-                    Privacy Policy
-                </a>
-
-                <a href="/dashboard.html">
-                    WIN Business Suite
-                </a>
-            </div>
-
-            <p>
-                WIN Business Suite · Manage Everything. Grow Smarter.
-            </p>
-
-            <p>
-                © 2026 Bori Technologies Group. All rights reserved.
-            </p>
-
-        </footer>
+        <!-- 2. Information We Collect -->
+        <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">database</span>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">2. Information We Collect</h2>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+            Depending on your use of WIN, we may collect:
+          </p>
+          <ul class="flex flex-col gap-gutter-xs">
+            <li class="flex items-start gap-gutter-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-win-green mt-2 shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Account details, including your name and email address.</span>
+            </li>
+            <li class="flex items-start gap-gutter-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-win-green mt-2 shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Business details and settings.</span>
+            </li>
+            <li class="flex items-start gap-gutter-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-win-green mt-2 shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Products, sales, inventory and financial records.</span>
+            </li>
+            <li class="flex items-start gap-gutter-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-win-green mt-2 shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Customer and debtor information entered by you.</span>
+            </li>
+            <li class="flex items-start gap-gutter-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-win-green mt-2 shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Subscription and payment status.</span>
+            </li>
+            <li class="flex items-start gap-gutter-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-win-green mt-2 shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Technical, device, login and security information necessary to operate and protect the service.</span>
+            </li>
+          </ul>
+          <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface pt-gutter-xs">
+            Please do not enter personal information that is unnecessary for your business operations.
+          </p>
+        </div>
+
+        <!-- 3. How We Use Information -->
+        <div class="p-gutter-lg flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">tune</span>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">3. How We Use Information</h2>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+            We use information to create and secure accounts, provide business features, maintain records, manage subscriptions, provide support, prevent misuse and improve the service.
+          </p>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+            We process information only for lawful and specified purposes, and on an appropriate legal basis, such as providing the service, complying with legal obligations or obtaining consent where required.
+          </p>
+        </div>
+
+        <!-- 4. Customer Information -->
+        <div class="p-gutter-lg flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">group</span>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">4. Customer Information</h2>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+            You are responsible for having a lawful reason and appropriate authority to enter information about your customers, employees or suppliers into WIN.
+          </p>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+            We process business records to provide the service. Depending on the circumstances, your business may be the data controller and WIN may act as a data processor for information you enter about other people.
+          </p>
+        </div>
+
+        <!-- 5. Sharing and Transfers -->
+        <div class="p-gutter-lg flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">swap_horiz</span>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">5. Sharing and Transfers</h2>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+            We do not sell personal information or business records.
+          </p>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+            We may share necessary information with hosting, database, email and security service providers, or disclose it where required by law. Information may also be shared with payment service providers when payment services become available and are used.
+          </p>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+            Where information is processed outside Kenya, we will use the safeguards required by applicable Kenyan data protection law.
+          </p>
+        </div>
+
+        <!-- 6. Security and Retention -->
+        <div class="p-gutter-lg flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">lock</span>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">6. Security and Retention</h2>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+            We use reasonable technical and organizational safeguards to protect information. No electronic system can guarantee absolute security.
+          </p>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+            We retain information only as long as reasonably necessary for the purposes collected, legal obligations, security and dispute resolution. When an account is deleted, active business, staff and associated records are removed from the application, subject to lawful retention requirements and standard hosting backup cycles.
+          </p>
+        </div>
+
+        <!-- 7. Your Rights -->
+        <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">verified_user</span>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">7. Your Rights</h2>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+            Under applicable law, you may request to:
+          </p>
+          <ul class="flex flex-col gap-gutter-xs">
+            <li class="flex items-start gap-gutter-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-win-green mt-2 shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Be informed about how your information is used.</span>
+            </li>
+            <li class="flex items-start gap-gutter-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-win-green mt-2 shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Access your personal information.</span>
+            </li>
+            <li class="flex items-start gap-gutter-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-win-green mt-2 shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Correct inaccurate information.</span>
+            </li>
+            <li class="flex items-start gap-gutter-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-win-green mt-2 shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Object to certain processing.</span>
+            </li>
+            <li class="flex items-start gap-gutter-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-win-green mt-2 shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Request deletion of personal information where legally applicable.</span>
+            </li>
+            <li class="flex items-start gap-gutter-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-win-green mt-2 shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Exercise applicable data portability rights.</span>
+            </li>
+          </ul>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+            You may contact us at <a href="mailto:winbusinesssuite@gmail.com" class="text-win-green hover:underline">winbusinesssuite@gmail.com</a>. We may verify your identity before responding and will handle requests within the time required by law.
+          </p>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+            You may also lodge a complaint with Kenya&#39;s <a href="https://www.odpc.go.ke/" target="_blank" rel="noopener noreferrer" class="text-win-green hover:underline">Office of the Data Protection Commissioner (ODPC)</a>.
+          </p>
+        </div>
+
+        <!-- 8. Account and Data Deletion -->
+        <div class="p-gutter-lg flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">delete_forever</span>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">8. Account and Data Deletion</h2>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+            The business owner may permanently delete the WIN Business Suite account through the account deletion option in the application. Deletion removes the business account, linked staff accounts and associated business records. This action cannot be reversed.
+          </p>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+            Some information may be retained where required by law or necessary for legitimate legal claims. Any retained information will be restricted to that purpose.
+          </p>
+        </div>
+
+        <!-- 9. Changes and Contact -->
+        <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">mail</span>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">9. Changes and Contact</h2>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+            We may update this policy and publish the latest version in the app and on our website.
+          </p>
+          <div class="bg-surface-elevated border border-outline-subtle rounded-DEFAULT p-gutter-md flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Bori Technologies Group</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">
+              Email: <a href="mailto:winbusinesssuite@gmail.com" class="text-win-green hover:underline">winbusinesssuite@gmail.com</a>
+            </span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">
+              Website: <a href="https://win-business-suite.hostless.app" target="_blank" rel="noopener noreferrer" class="text-win-green hover:underline break-all">https://win-business-suite.hostless.app</a>
+            </span>
+          </div>
+          <p data-design-text-token="label-md" class="font-label text-label-md text-win-green">
+            Your privacy matters to us.
+          </p>
+        </div>
+
+      </section>
 
     </main>
 
-</body>
-</html>
+  </div>
+
+
+
+</body></html>

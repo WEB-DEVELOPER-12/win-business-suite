@@ -1,3 +1,4 @@
+
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const pool = require("../config/postgresDatabase");
@@ -237,7 +238,6 @@ router.post("/register", async (req, res) => {
             });
         }
 
-        // Password must contain 6 to 128 characters.
         if (password.length < 6 || password.length > 128) {
             return res.status(400).json({
                 success: false,
@@ -287,7 +287,6 @@ router.post("/register", async (req, res) => {
 
             userId = Number(userResult.rows[0].id);
 
-            // Automatically start the 7-day trial at registration.
             await client.query(
                 `INSERT INTO subscriptions (
                     business_id,
@@ -638,10 +637,6 @@ router.post("/login", async (req, res) => {
             });
         }
 
-        // Do not destroy the existing session or clear its cookie here.
-        // The existing device remains logged in until explicit logout.
-        // A new authenticated session is created after code verification.
-
         try {
             await sendLoginConfirmationEmail({
                 id: Number(user.id),
@@ -691,7 +686,6 @@ router.post("/login", async (req, res) => {
 });
 
 // RESEND LOGIN CONFIRMATION CODE
-// This endpoint is separate from registration email verification.
 router.post("/resend-login-code", async (req, res) => {
     try {
         const { email } = req.body;
@@ -925,6 +919,203 @@ router.get("/me", async (req, res) => {
             message: "Could not load account information."
         });
     }
+});
+
+// DELETE BUSINESS ACCOUNT
+// Only the authenticated business owner can permanently delete the business.
+// All linked staff accounts and business records are deleted as well.
+router.post("/delete-account", async (req, res) => {
+    if (!req.session || !req.session.user) {
+        return res.status(401).json({
+            success: false,
+            message: "Please log in before deleting your account."
+        });
+    }
+
+    const { confirmation, password } = req.body || {};
+
+    if (confirmation !== "DELETE") {
+        return res.status(400).json({
+            success: false,
+            message: 'Type DELETE exactly to confirm account deletion.'
+        });
+    }
+
+    if (typeof password !== "string" || password.length === 0) {
+        return res.status(400).json({
+            success: false,
+            message: "Your current password is required."
+        });
+    }
+
+    const userId = Number(req.session.user.id);
+    const businessId = Number(req.session.user.business_id);
+
+    if (
+        !Number.isSafeInteger(userId) ||
+        userId <= 0 ||
+        !Number.isSafeInteger(businessId) ||
+        businessId <= 0
+    ) {
+        return res.status(401).json({
+            success: false,
+            message: "Your login session is invalid. Please log in again."
+        });
+    }
+
+    let client;
+    let transactionOpen = false;
+    let deletionCommitted = false;
+
+    try {
+        client = await pool.connect();
+
+        await client.query("BEGIN");
+        transactionOpen = true;
+
+        // Lock the owner and business while deletion is being processed.
+        // The database role, not the session role, determines permission.
+        const ownerResult = await client.query(
+            `SELECT
+                users.id,
+                users.business_id,
+                users.password_hash,
+                users.role
+             FROM users
+             INNER JOIN businesses
+                ON businesses.id = users.business_id
+             WHERE users.id = $1
+             AND users.business_id = $2
+             FOR UPDATE OF users, businesses`,
+            [userId, businessId]
+        );
+
+        const owner = ownerResult.rows[0];
+
+        if (!owner) {
+            await client.query("ROLLBACK");
+            transactionOpen = false;
+
+            return res.status(401).json({
+                success: false,
+                message: "Your account could not be verified. Please log in again."
+            });
+        }
+
+        if (
+            typeof owner.role !== "string" ||
+            owner.role.toLowerCase() !== "owner"
+        ) {
+            await client.query("ROLLBACK");
+            transactionOpen = false;
+
+            return res.status(403).json({
+                success: false,
+                message: "Only the business owner can delete this business account."
+            });
+        }
+
+        const passwordMatches = await bcrypt.compare(
+            password,
+            owner.password_hash
+        );
+
+        if (!passwordMatches) {
+            await client.query("ROLLBACK");
+            transactionOpen = false;
+
+            await recordSecurityEvent(
+                userId,
+                req.session.user.email,
+                "account_deletion_failed_password",
+                req
+            );
+
+            return res.status(401).json({
+                success: false,
+                message: "Your current password is incorrect."
+            });
+        }
+
+        // These finance tables do not have business_id cascade constraints.
+        await client.query(
+            `DELETE FROM finance_expenses
+             WHERE business_id = $1`,
+            [businessId]
+        );
+
+        await client.query(
+            `DELETE FROM finance_other_income
+             WHERE business_id = $1`,
+            [businessId]
+        );
+
+        // Other linked business records are removed through their
+        // existing ON DELETE CASCADE foreign-key relationships.
+        const businessDeleteResult = await client.query(
+            `DELETE FROM businesses
+             WHERE id = $1`,
+            [businessId]
+        );
+
+        if (businessDeleteResult.rowCount !== 1) {
+            throw new Error("Business account deletion did not complete.");
+        }
+
+        await client.query("COMMIT");
+        transactionOpen = false;
+        deletionCommitted = true;
+
+    } catch (error) {
+        if (client && transactionOpen) {
+            try {
+                await client.query("ROLLBACK");
+                transactionOpen = false;
+            } catch (rollbackError) {
+                console.error(
+                    "Account deletion rollback failed:",
+                    rollbackError.message
+                );
+            }
+        }
+
+        console.error(
+            "Account deletion error:",
+            error.message
+        );
+
+        if (!deletionCommitted) {
+            return res.status(500).json({
+                success: false,
+                message: "Account deletion could not be completed. Your account has not been intentionally removed. Please try again or contact support."
+            });
+        }
+    } finally {
+        if (client) {
+            client.release();
+        }
+    }
+
+    // The database deletion has committed. Destroy the current session.
+    try {
+        await destroySession(req);
+    } catch (sessionError) {
+        console.error(
+            "Session cleanup after account deletion failed:",
+            sessionError.message
+        );
+    }
+
+    res.clearCookie("win.sid", {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax"
+    });
+
+    return res.json({
+        success: true,
+        message: "Your business account and all linked data have been permanently deleted."
+    });
 });
 
 // LOGOUT

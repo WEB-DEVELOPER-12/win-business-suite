@@ -1,790 +1,930 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#000000">
-
-    <title>Settings | WIN Business Suite</title>
-
-    <link rel="stylesheet" href="/css/app-pages.css">
-    <link rel="stylesheet" href="/css/settings.css">
-
-    <style>
-        /* LOG OUT STRIP AFTER ABOUT WIN */
-        .settings-logout-area {
-            width: 100%;
-            margin: 35px auto 0;
-            padding: 0;
-        }
-
-        .settings-logout-strip {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            min-height: 58px;
-            padding: 14px 24px;
-            background: #111111;
-            color: #ff6666;
-            border: 1px solid #5c2929;
-            border-radius: 12px;
-            font-size: 15px;
-            font-weight: 700;
-            letter-spacing: 0.5px;
-            cursor: pointer;
-            transition: background 0.2s ease,
-                        border-color 0.2s ease,
-                        transform 0.2s ease;
-        }
-
-        .settings-logout-strip:hover {
-            background: #211010;
-            border-color: #ff5555;
-            transform: translateY(-1px);
-        }
-
-        .settings-app-version {
-            width: 100%;
-            margin: 15px auto 25px;
-            text-align: center;
-            color: #888888;
-            font-size: 12px;
-            font-weight: 500;
-            letter-spacing: 0.5px;
-        }
-
-        @media (max-width: 768px) {
-            .settings-logout-area {
-                margin-top: 25px;
-            }
-
-            .settings-logout-strip {
-                min-height: 54px;
-            }
-
-            .settings-app-version {
-                margin-top: 13px;
-            }
-        }
-    </style>
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings — WIN Business Suite</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#000000',
+        'on-background': '#FFFFFF',
+        'surface': '#101010',
+        'on-surface': '#FFFFFF',
+        'surface-elevated': '#1C1B1B',
+        'on-surface-elevated': '#E5E2E1',
+        'surface-inactive': '#161616',
+        'on-surface-muted': '#929090',
+        'on-surface-subtle': '#787776',
+        'win-green': '#00C98B',
+        'on-win-green': '#002113',
+        'win-green-tint': '#003824',
+        'outline': '#313030',
+        'outline-subtle': '#1C1B1B',
+        'warning': '#FFB693',
+        'on-warning': '#351000',
+        'error': '#FF5449',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'metric': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'metric-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'metric-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
 </head>
+<body class="bg-background text-on-background font-body antialiased">
 
-<body class="win-settings-page">
+  <div class="min-h-[884px] bg-background text-on-background flex flex-col pb-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
 
-    <div class="settings-layout">
+    <!-- Contextual Settings Header -->
+    <header class="px-page-margin pt-gutter-lg pb-gutter-md flex items-center gap-gutter-md">
+      <a href="/dashboard.html" aria-label="Back to Overview" class="p-gutter-xs text-on-surface-muted hover:text-on-surface transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      </a>
+      <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-background">Settings</h1>
+    </header>
 
-        <!-- SIDEBAR -->
-        <aside class="settings-sidebar">
+    <!-- Main Settings Content -->
+    <main class="px-page-margin flex-1 flex flex-col gap-gutter-lg">
 
-            <a href="/dashboard.html" class="settings-brand">
-                <span class="settings-brand-icon">W</span>
-                <span>
-                    <strong>WIN</strong>
-                    <small>Business Suite</small>
-                </span>
-            </a>
+      <!-- Account Section -->
+      <section aria-label="Account" class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-muted">Account</h2>
 
-            <div class="settings-sidebar-heading">
-                SETTINGS
+        <div class="bg-surface border border-outline-subtle rounded-md divide-y divide-outline-subtle">
+          <div class="w-full p-gutter-lg flex flex-col gap-gutter-md text-left">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div id="profileAvatar" class="w-10 h-10 rounded-DEFAULT bg-win-green-tint text-win-green font-title text-title-md flex items-center justify-center shrink-0"></div>
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <span id="profileDisplayName" data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate"></span>
+                  <span id="profileDisplayRole" data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-win-green-tint text-win-green shrink-0"></span>
+                </div>
+                <span id="profileEmail" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted truncate"></span>
+              </div>
             </div>
 
-            <nav class="settings-navigation">
+            <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-sm border-t border-outline-subtle">
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Full Name</span>
+                <span id="profileFullName" data-design-text-token="body-md" class="font-body text-body-md text-on-surface truncate"></span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Member Since</span>
+                <span id="profileCreatedAt" data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums truncate"></span>
+              </div>
+            </div>
+          </div>
 
-                <button class="settings-nav-item active" data-settings-page="account">
-                    <span>01</span>
-                    <span>Account</span>
+          <!-- Security Row & Inline Panel -->
+          <div>
+            <button type="button" data-settings-toggle="panel-security" aria-expanded="false" class="w-full p-gutter-lg flex items-center justify-between gap-gutter-md text-left hover:bg-surface-elevated transition-colors duration-state-change ease-state-change">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <span class="material-symbols-outlined text-on-surface-muted shrink-0" aria-hidden="true">lock</span>
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Security</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Change password</span>
+                </div>
+              </div>
+              <span data-settings-chevron class="material-symbols-outlined text-on-surface-muted shrink-0 transition-transform duration-state-change ease-state-change" aria-hidden="true">expand_more</span>
+            </button>
+
+            <div id="panel-security" hidden class="px-gutter-lg pb-gutter-lg pt-gutter-xs border-t border-outline-subtle">
+              <form id="passwordForm" class="flex flex-col gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="currentPassword" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Current Password</label>
+                  <input id="currentPassword" name="currentPassword" type="password" required minlength="6" maxlength="128" placeholder="Enter current password" data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-subtle focus:border-win-green focus:ring-0 focus:outline-none">
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="newPassword" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">New Password</label>
+                  <input id="newPassword" name="newPassword" type="password" required minlength="6" maxlength="128" placeholder="6 to 128 characters" data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-subtle focus:border-win-green focus:ring-0 focus:outline-none">
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="confirmPassword" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Confirm New Password</label>
+                  <input id="confirmPassword" name="confirmPassword" type="password" required minlength="6" maxlength="128" placeholder="Re-enter new password" data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-subtle focus:border-win-green focus:ring-0 focus:outline-none">
+                </div>
+
+                <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-win-green text-on-win-green px-gutter-lg py-gutter-md rounded-md transition-opacity duration-state-change ease-state-change hover:opacity-90">
+                  <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Update Password</span>
                 </button>
+              </form>
+            </div>
+          </div>
 
-                <button class="settings-nav-item" data-settings-page="business">
-                    <span>02</span>
-                    <span>Business Details</span>
-                </button>
-
-                <button class="settings-nav-item" data-settings-page="appearance">
-                    <span>03</span>
-                    <span>Appearance</span>
-                </button>
-
-                <button class="settings-nav-item" data-settings-page="security">
-                    <span>04</span>
-                    <span>Security</span>
-                </button>
-
-                <button class="settings-nav-item" data-settings-page="subscription">
-                    <span>05</span>
-                    <span>Subscription</span>
-                </button>
-
-                <button class="settings-nav-item" data-settings-page="data">
-                    <span>06</span>
-                    <span>Business Data</span>
-                </button>
-
-                <button class="settings-nav-item" data-settings-page="about">
-                    <span>07</span>
-                    <span>About WIN</span>
-                </button>
-
-            </nav>
-
-            <!-- BACK TO DASHBOARD ONLY -->
-            <div class="settings-sidebar-bottom">
-
-                <a href="/dashboard.html" class="back-dashboard-link">
-                    ← Back to Dashboard
-                </a>
-
+          <!-- Subscription Information (displayed inside Settings) -->
+          <div class="p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="w-full flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">workspace_premium</span>
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Subscription</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">7-day auto trial · WIN Pro Monthly KSh 1,000 / Yearly KSh 10,000</span>
+                </div>
+              </div>
+              <span class="material-symbols-outlined text-on-surface-muted shrink-0" aria-hidden="true">chevron_right</span>
             </div>
 
-        </aside>
+            <div id="subscriptionInformation" data-design-text-token="body-md" class="bg-surface-elevated border border-outline-subtle rounded-DEFAULT p-gutter-md font-body text-body-md text-on-surface-muted flex flex-col gap-gutter-xs"></div>
+          </div>
+        </div>
+      </section>
 
+      <!-- Business Section -->
+      <section aria-label="Business" class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-muted">Business</h2>
 
-        <!-- MAIN CONTENT -->
-        <main class="settings-main">
+        <div class="bg-surface border border-outline-subtle rounded-md divide-y divide-outline-subtle">
+          <!-- Business Details Row & Inline Panel -->
+          <div>
+            <button type="button" data-settings-toggle="panel-business-details" aria-expanded="false" class="w-full p-gutter-lg flex items-center justify-between gap-gutter-md text-left hover:bg-surface-elevated transition-colors duration-state-change ease-state-change">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <span class="material-symbols-outlined text-on-surface-muted shrink-0" aria-hidden="true">storefront</span>
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Business Details</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Business name &amp; type</span>
+                </div>
+              </div>
+              <span data-settings-chevron class="material-symbols-outlined text-on-surface-muted shrink-0 transition-transform duration-state-change ease-state-change" aria-hidden="true">expand_more</span>
+            </button>
 
-            <header class="settings-topbar">
-
-                <div>
-                    <p class="settings-breadcrumb">
-                        WIN BUSINESS SUITE / SETTINGS
-                    </p>
-
-                    <h1>Settings</h1>
-
-                    <p class="settings-top-description">
-                        Manage your account, business and preferences.
-                    </p>
+            <div id="panel-business-details" hidden class="px-gutter-lg pb-gutter-lg pt-gutter-xs border-t border-outline-subtle">
+              <form id="businessSettingsForm" class="flex flex-col gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="businessName" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Business Name</label>
+                  <input id="businessName" name="businessName" type="text" required placeholder="Enter business name" data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-subtle focus:border-win-green focus:ring-0 focus:outline-none">
                 </div>
 
-                <a href="/dashboard.html" class="settings-back-button">
-                    Back to Dashboard
-                </a>
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="businessType" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Business Type</label>
+                  <select id="businessType" name="businessType" data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-win-green focus:ring-0 focus:outline-none">
+                    <option value="Retail &amp; Wholesale">Retail &amp; Wholesale</option>
+                    <option value="Mini Supermarket">Mini Supermarket</option>
+                    <option value="Pharmacy &amp; Agrovet">Pharmacy &amp; Agrovet</option>
+                    <option value="Restaurant &amp; Catering">Restaurant &amp; Catering</option>
+                    <option value="Hardware &amp; Supplies">Hardware &amp; Supplies</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
 
-            </header>
-
-
-            <div id="settingsMessage"
-                class="settings-message"
-                role="status"
-                aria-live="polite"
-                hidden>
+                <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-win-green text-on-win-green px-gutter-lg py-gutter-md rounded-md transition-opacity duration-state-change ease-state-change hover:opacity-90">
+                  <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Save Details</span>
+                </button>
+              </form>
             </div>
+          </div>
 
-
-            <!-- 01. ACCOUNT -->
-            <section class="settings-section active" id="settings-account">
-
-                <div class="settings-section-heading">
-                    <span>YOUR ACCOUNT</span>
-                    <h2>Account</h2>
-                    <p>Your WIN Business Suite account information.</p>
+          <!-- Business Data Row & Inline Panel -->
+          <div>
+            <button type="button" data-settings-toggle="panel-business-data" aria-expanded="false" class="w-full p-gutter-lg flex items-center justify-between gap-gutter-md text-left hover:bg-surface-elevated transition-colors duration-state-change ease-state-change">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <span class="material-symbols-outlined text-on-surface-muted shrink-0" aria-hidden="true">cloud_done</span>
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Business Data</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Backups, export &amp; server status</span>
                 </div>
+              </div>
+              <span data-settings-chevron class="material-symbols-outlined text-on-surface-muted shrink-0 transition-transform duration-state-change ease-state-change" aria-hidden="true">expand_more</span>
+            </button>
 
-                <div class="settings-card">
-
-                    <div class="settings-profile-header">
-
-                        <div class="settings-avatar" id="profileAvatar">
-                            W
-                        </div>
-
-                        <div>
-                            <h3 id="profileDisplayName">
-                                Loading account...
-                            </h3>
-
-                            <p id="profileDisplayRole">
-                                Account information
-                            </p>
-                        </div>
-
-                    </div>
-
-                    <div class="settings-information">
-
-                        <div class="settings-field">
-                            <label>Account Name</label>
-                            <p id="profileFullName">Loading...</p>
-                        </div>
-
-                        <div class="settings-field">
-                            <label>Email Address</label>
-                            <p id="profileEmail">Loading...</p>
-                        </div>
-
-                    </div>
-
-                    <div class="settings-information">
-                        <p>
-                            Account created:
-                            <strong id="profileCreatedAt">Loading...</strong>
-                        </p>
-                    </div>
-
-                </div>
-
-            </section>
-
-
-            <!-- 02. BUSINESS DETAILS -->
-            <section class="settings-section" id="settings-business">
-
-                <div class="settings-section-heading">
-                    <span>YOUR BUSINESS</span>
-                    <h2>Business Details</h2>
-                    <p>Manage the basic information of your business.</p>
-                </div>
-
-                <div class="settings-card">
-
-                    <form id="businessSettingsForm">
-
-                        <div class="settings-form-grid">
-
-                            <div class="settings-field">
-                                <label for="businessName">
-                                    Business Name
-                                </label>
-
-                                <input type="text"
-                                    id="businessName"
-                                    name="business_name"
-                                    maxlength="150"
-                                    required>
-                            </div>
-
-                            <div class="settings-field">
-                                <label for="businessType">
-                                    Business Type
-                                </label>
-
-                                <input type="text"
-                                    id="businessType"
-                                    name="business_type"
-                                    maxlength="100">
-                            </div>
-
-                        </div>
-
-                        <button type="submit" class="settings-primary-button">
-                            Save Changes
-                        </button>
-
-                    </form>
-
-                </div>
-
-            </section>
-
-
-            <!-- 03. APPEARANCE -->
-            <section class="settings-section" id="settings-appearance">
-
-                <div class="settings-section-heading">
-                    <span>PERSONALIZATION</span>
-                    <h2>Appearance</h2>
-                    <p>Customize how WIN looks on your device.</p>
-                </div>
-
-                <div class="settings-card">
-
-                    <div class="settings-data-item">
-
-                        <div>
-                            <h3>Dark Mode</h3>
-                            <p>Use a dark appearance across WIN Business Suite.</p>
-                        </div>
-
-                        <label class="settings-theme-switch" for="darkModeToggle">
-                            <input type="checkbox"
-                                id="darkModeToggle"
-                                name="theme"
-                                value="dark"
-                                checked>
-
-                            <span class="settings-theme-slider"></span>
-                        </label>
-
-                    </div>
-
-                    <!-- Compatibility controls for existing settings.js -->
-                    <input type="radio"
-                        name="theme"
-                        value="light"
-                        id="lightThemeOption"
-                        hidden>
-
-                    <input type="radio"
-                        name="theme"
-                        value="system"
-                        id="systemThemeOption"
-                        hidden>
-
-                    <button type="button"
-                        id="saveThemeButton"
-                        class="settings-primary-button">
-                        Save Appearance
+            <div id="panel-business-data" hidden class="px-gutter-lg pb-gutter-lg pt-gutter-md border-t border-outline-subtle flex flex-col gap-gutter-md">
+              <!-- Server & Storage Status -->
+              <div class="bg-surface-elevated border border-outline-subtle rounded-md divide-y divide-outline-subtle">
+                <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between gap-gutter-md">
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Server Status</span>
+                    <button type="button" id="refreshDataStatusButton" class="px-gutter-sm py-gutter-xs rounded-DEFAULT bg-surface border border-outline text-on-surface">
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">Refresh</span>
                     </button>
-
+                  </div>
+                  <p id="dataServerDescription" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted"></p>
+                  <div id="dataServerStatus" data-design-text-token="body-md" class="font-body text-body-md text-on-surface"></div>
                 </div>
 
-            </section>
+                <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between gap-gutter-md">
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Storage Status</span>
+                    <button type="button" id="refreshStorageButton" class="px-gutter-sm py-gutter-xs rounded-DEFAULT bg-surface border border-outline text-on-surface">
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">Refresh</span>
+                    </button>
+                  </div>
+                  <p id="dataStorageDescription" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted"></p>
+                  <div id="dataStorageStatus" data-design-text-token="body-md" class="font-body text-body-md text-on-surface"></div>
+                  <div id="dataStorageDetails" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted"></div>
+                </div>
+              </div>
 
-
-            <!-- 04. SECURITY -->
-            <section class="settings-section" id="settings-security">
-
-                <div class="settings-section-heading">
-                    <span>ACCOUNT PROTECTION</span>
-                    <h2>Security</h2>
-                    <p>Protect your account and manage access.</p>
+              <!-- Export & Backup Actions -->
+              <div class="bg-surface-elevated border border-outline-subtle rounded-md divide-y divide-outline-subtle">
+                <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                  <button type="button" id="exportBusinessDataButton" class="w-full flex items-center justify-between gap-gutter-md text-left">
+                    <div class="flex items-center gap-gutter-md min-w-0">
+                      <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">table_view</span>
+                      <div class="flex flex-col gap-gutter-xs min-w-0">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Export Records</span>
+                        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Download business records</span>
+                      </div>
+                    </div>
+                    <span class="material-symbols-outlined text-on-surface-muted shrink-0" aria-hidden="true">chevron_right</span>
+                  </button>
+                  <div id="dataExportMessage" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted"></div>
                 </div>
 
-                <div class="settings-card">
-
-                    <h3>Change Password</h3>
-
-                    <form id="passwordForm">
-
-                        <div class="settings-form-grid">
-
-                            <div class="settings-field full-width">
-                                <label for="currentPassword">
-                                    Current Password
-                                </label>
-
-                                <input type="password"
-                                    id="currentPassword"
-                                    name="current_password"
-                                    autocomplete="current-password"
-                                    required>
-                            </div>
-
-                            <div class="settings-field">
-                                <label for="newPassword">
-                                    New Password
-                                </label>
-
-                                <input type="password"
-                                    id="newPassword"
-                                    name="new_password"
-                                    minlength="6"
-                                    maxlength="128"
-                                    autocomplete="new-password"
-                                    required>
-                            </div>
-
-                            <div class="settings-field">
-                                <label for="confirmPassword">
-                                    Confirm New Password
-                                </label>
-
-                                <input type="password"
-                                    id="confirmPassword"
-                                    minlength="6"
-                                    maxlength="128"
-                                    autocomplete="new-password"
-                                    required>
-                            </div>
-
-                        </div>
-
-                        <p class="settings-help-text">
-                            Use 6–128 characters for your new password.
-                        </p>
-
-                        <button type="submit" class="settings-primary-button">
-                            Change Password
-                        </button>
-
-                    </form>
-
+                <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                  <button type="button" id="createBusinessBackupButton" class="w-full flex items-center justify-between gap-gutter-md text-left">
+                    <div class="flex items-center gap-gutter-md min-w-0">
+                      <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">backup</span>
+                      <div class="flex flex-col gap-gutter-xs min-w-0">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Back Up Data</span>
+                        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Create server backup</span>
+                      </div>
+                    </div>
+                    <span class="material-symbols-outlined text-on-surface-muted shrink-0" aria-hidden="true">chevron_right</span>
+                  </button>
+                  <div id="backupManagementMessage" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted"></div>
                 </div>
 
-                <div class="settings-card">
-
-                    <h3>Devices & Sessions</h3>
-
-                    <div class="settings-coming-soon">
-                        <strong>Coming Soon</strong>
-
-                        <p>
-                            Active device management, login history
-                            and remote logout are not yet available.
-                        </p>
+                <div class="p-gutter-md flex items-center justify-between gap-gutter-md opacity-60">
+                  <div class="flex items-center gap-gutter-md min-w-0">
+                    <span class="material-symbols-outlined text-on-surface-muted shrink-0" aria-hidden="true">restore</span>
+                    <div class="flex flex-col gap-gutter-xs min-w-0">
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Restore Backup</span>
+                      <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Coming Soon</span>
                     </div>
-
+                  </div>
+                  <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-surface text-on-surface-muted shrink-0">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Soon</span>
+                  </span>
                 </div>
+              </div>
 
-            </section>
-
-
-            <!-- 05. SUBSCRIPTION -->
-            <section class="settings-section" id="settings-subscription">
-
-                <div class="settings-section-heading">
-                    <span>YOUR PLAN</span>
-                    <h2>Subscription</h2>
-                    <p>View your plan and choose your WIN Pro subscription.</p>
+              <!-- Backup History -->
+              <div class="bg-surface-elevated border border-outline-subtle rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-md">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Backup History</span>
+                  <button type="button" id="refreshBackupListButton" class="px-gutter-sm py-gutter-xs rounded-DEFAULT bg-surface border border-outline text-on-surface">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Refresh</span>
+                  </button>
                 </div>
-
-                <div class="settings-card">
-
-                    <div id="subscriptionInformation">
-                        <p>Loading subscription information...</p>
-                    </div>
-
-                    <div class="settings-plan-grid">
-
-                        <div class="settings-plan-card">
-                            <h3>WIN Pro Monthly</h3>
-                            <strong>KSh 1,000</strong>
-                            <p>Per month</p>
-                        </div>
-
-                        <div class="settings-plan-card">
-                            <h3>WIN Pro Yearly</h3>
-                            <strong>KSh 10,000</strong>
-                            <p>Per year · Save KSh 2,000</p>
-                        </div>
-
-                    </div>
-
-                    <div class="settings-information">
-
-                        <h3>Subscribe to WIN Pro</h3>
-
-                        <p>
-                            Contact the WIN team through WhatsApp
-                            for subscription upgrades and renewals.
-                        </p>
-
-                        <a class="settings-primary-button"
-                            href="https://wa.me/254788819909?text=Hello%20WIN%20Business%20Suite%2C%20I%20would%20like%20to%20subscribe%20to%20WIN%20Pro."
-                            target="_blank"
-                            rel="noopener noreferrer">
-                            Subscribe through WhatsApp
-                        </a>
-
-                    </div>
-
-                    <p class="settings-help-text">
-                        M-Pesa and card payments — Coming Soon.
-                    </p>
-
-                </div>
-
-            </section>
-
-
-            <!-- 06. BUSINESS DATA -->
-            <section class="settings-section" id="settings-data">
-
-                <div class="settings-section-heading">
-                    <span>YOUR BUSINESS RECORDS</span>
-                    <h2>Business Data</h2>
-                    <p>
-                        Export your records, manage backups and
-                        monitor your business data.
-                    </p>
-                </div>
-
-                <div class="settings-card">
-
-                    <!-- EXPORT BUSINESS DATA -->
-                    <div class="settings-information">
-
-                        <h3>Export Business Data</h3>
-
-                        <p>
-                            Create a business-specific export of supported
-                            records. Export files should be stored securely.
-                        </p>
-
-                        <strong>Export format: JSON</strong>
-
-                        <p>
-                            JSON exports preserve structured business
-                            records for data review.
-                        </p>
-
-                        <button type="button"
-                            id="exportBusinessDataButton"
-                            class="settings-primary-button">
-                            Export Business Data
-                        </button>
-
-                        <p class="settings-help-text"
-                            id="dataExportMessage"
-                            aria-live="polite">
-                        </p>
-
-                    </div>
-
-
-                    <!-- BACKUPS & RECOVERY -->
-                    <div class="settings-information">
-
-                        <h3>Backups & Recovery</h3>
-
-                        <p>
-                            Create a separate business-data backup
-                            and review backups available to your account.
-                        </p>
-
-                        <button type="button"
-                            id="createBusinessBackupButton"
-                            class="settings-primary-button">
-                            Create Business Backup
-                        </button>
-
-                        <div class="settings-information">
-
-                            <h3>Available Backups</h3>
-
-                            <p id="backupListDescription">
-                                Backup information has not been loaded yet.
-                            </p>
-
-                            <div id="businessBackupList" aria-live="polite">
-                            </div>
-
-                            <button type="button"
-                                id="refreshBackupListButton"
-                                class="settings-secondary-button">
-                                Refresh Backup List
-                            </button>
-
-                        </div>
-
-                        <div class="settings-coming-soon">
-
-                            <strong>Restore & Recovery — Coming Soon</strong>
-
-                            <p>
-                                Restoring a backup requires additional
-                                validation and recovery safeguards.
-                                It is not available yet.
-                            </p>
-
-                        </div>
-
-                        <p class="settings-help-text"
-                            id="backupManagementMessage"
-                            aria-live="polite">
-                        </p>
-
-                    </div>
-
-
-                    <!-- STORAGE & SERVER -->
-                    <div class="settings-information">
-
-                        <h3>Storage & Server</h3>
-
-                        <div class="settings-data-item">
-
-                            <div>
-                                <h3>WIN Server</h3>
-
-                                <p id="dataServerDescription">
-                                    Checking your server connection...
-                                </p>
-                            </div>
-
-                            <span class="settings-status" id="dataServerStatus">
-                                Checking...
-                            </span>
-
-                        </div>
-
-                        <button type="button"
-                            id="refreshDataStatusButton"
-                            class="settings-primary-button">
-                            Refresh Connection
-                        </button>
-
-                        <div class="settings-data-item">
-
-                            <div>
-                                <h3>Business Database Storage</h3>
-
-                                <p id="dataStorageDescription">
-                                    Waiting for storage measurement...
-                                </p>
-                            </div>
-
-                            <span class="settings-status" id="dataStorageStatus">
-                                Checking...
-                            </span>
-
-                        </div>
-
-                        <div class="settings-information" id="dataStorageDetails">
-                            Storage information will appear here.
-                        </div>
-
-                        <button type="button"
-                            id="refreshStorageButton"
-                            class="settings-secondary-button">
-                            Refresh Storage Information
-                        </button>
-
-                        <p class="settings-help-text">
-                            Connection status checks the current WIN server.
-                            It does not mean your account is automatically backed up.
-                        </p>
-
-                    </div>
-
-                </div>
-
-            </section>
-
-
-            <!-- 07. ABOUT WIN -->
-            <section class="settings-section" id="settings-about">
-
-                <div class="settings-section-heading">
-                    <span>ABOUT THE PRODUCT</span>
-                    <h2>About WIN</h2>
-                    <p>Learn about WIN Business Suite and the company behind it.</p>
-                </div>
-
-                <div class="settings-card">
-
-                    <div class="settings-about-brand">
-
-                        <h2>WIN Business Suite</h2>
-
-                        <p>Manage Everything. Grow Smarter.</p>
-
-                        <p>
-                            <strong>
-                                A product of Bori Technologies Group
-                            </strong>
-                        </p>
-
-                    </div>
-
-                    <div class="settings-information">
-
-                        <h3>About WIN Business Suite</h3>
-
-                        <p>
-                            WIN Business Suite is a business management platform
-                            designed to help businesses manage their daily operations,
-                            monitor performance, organize records and make smarter
-                            business decisions.
-                        </p>
-
-                    </div>
-
-                    <div class="settings-information">
-
-                        <h3>Our Mission</h3>
-
-                        <p>
-                            To empower businesses across Africa with accessible,
-                            reliable and intelligent digital management tools that
-                            support growth and productivity.
-                        </p>
-
-                    </div>
-
-                    <div class="settings-information">
-
-                        <h3>Company & Contact Information</h3>
-
-                        <p>
-                            <strong>Company:</strong>
-                            Bori Technologies Group
-                        </p>
-
-                        <p>
-                            <strong>Country:</strong>
-                            Kenya
-                        </p>
-
-                        <p>
-                            <strong>Email:</strong>
-                            <a href="mailto:winbusinesssuite@gmail.com">
-                                winbusinesssuite@gmail.com
-                            </a>
-                        </p>
-
-                        <p>
-                            <strong>Website:</strong>
-                            Coming Soon
-                        </p>
-
-                        <p>
-                            <strong>Official Support Channel:</strong>
-                            <a href="https://wa.me/254788819909?text=Hello%20WIN%20Business%20Suite%20Support%2C%20I%20need%20assistance."
-                                target="_blank"
-                                rel="noopener noreferrer">
-                                Contact WhatsApp Support
-                            </a>
-                        </p>
-
-                    </div>
-
-                    <div class="settings-information">
-
-                        <h3>Application Information</h3>
-
-                        <p>
-                            <strong>Application:</strong>
-                            WIN Business Suite
-                        </p>
-
-                        <p>
-                            <strong>Terms and Conditions:</strong>
-                            <a href="/terms-and-conditions.html">
-                                Read Terms and Conditions
-                            </a>
-                        </p>
-
-                        <p>
-                            <strong>Privacy Policy:</strong>
-                            <a href="/privacy-policy.html">
-                                Read Privacy Policy
-                            </a>
-                        </p>
-
-                    </div>
-
-                    <p class="settings-copyright">
-                        © 2026 WIN Business Suite. All rights reserved.
-                    </p>
-
-                </div>
-
-            </section>
-
-
-            <!-- LOG OUT: FULL-WIDTH STRIP AFTER ABOUT WIN -->
-            <div class="settings-logout-area">
-
-                <button type="button"
-                    id="settingsLogoutButton"
-                    class="settings-logout-strip">
-                    Log Out
-                </button>
-
+                <p id="backupListDescription" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted"></p>
+                <div id="businessBackupList" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted flex flex-col gap-gutter-xs"></div>
+              </div>
             </div>
+          </div>
+        </div>
+      </section>
 
-            <!-- VERSION: CENTRED UNDER LOG OUT -->
-            <div class="settings-app-version">
-                Version 1.2.0
+      <!-- Preferences Section -->
+      <section aria-label="Preferences" class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-muted">Preferences</h2>
+
+        <div class="bg-surface border border-outline-subtle rounded-md overflow-hidden">
+          <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-9 h-9 rounded-DEFAULT bg-surface-elevated text-on-surface-muted flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Theme</span>
+                <span id="appearance-label" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Dark mode</span>
+              </div>
             </div>
+            <button id="darkModeToggle" type="button" role="switch" aria-checked="true" aria-label="Toggle dark mode" class="w-11 h-6 rounded-full bg-win-green p-0.5 flex items-center justify-end shrink-0 transition-colors duration-state-change ease-state-change">
+              <span id="appearance-knob" class="w-5 h-5 rounded-full bg-on-win-green block"></span>
+            </button>
+          </div>
+        </div>
+      </section>
 
-        </main>
+      <!-- Legal Section -->
+      <section aria-label="Legal" class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-muted">Legal</h2>
 
-    </div>
+        <div class="bg-surface border border-outline-subtle rounded-md divide-y divide-outline-subtle">
+          <!-- Privacy Policy Row & Inline Panel -->
+          <div>
+            <button type="button" data-settings-toggle="panel-privacy-policy" aria-expanded="false" class="w-full p-gutter-lg flex items-center justify-between gap-gutter-md text-left hover:bg-surface-elevated transition-colors duration-state-change ease-state-change">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <div class="w-9 h-9 rounded-DEFAULT bg-surface-elevated text-on-surface-muted flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined" aria-hidden="true">shield</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Privacy Policy</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Data protection &amp; privacy</span>
+                </div>
+              </div>
+              <span data-settings-chevron class="material-symbols-outlined text-on-surface-muted shrink-0 transition-transform duration-state-change ease-state-change" aria-hidden="true">expand_more</span>
+            </button>
 
-    <script src="/js/settings.js"></script>
+            <div id="panel-privacy-policy" hidden class="px-gutter-lg pb-gutter-lg pt-gutter-md border-t border-outline-subtle flex flex-col gap-gutter-md">
+              <!-- Policy Header Card -->
+              <div class="bg-surface-elevated border border-outline-subtle rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+                <div class="flex items-start gap-gutter-md">
+                  <div class="w-10 h-10 rounded-DEFAULT bg-win-green-tint text-win-green flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined" aria-hidden="true">shield</span>
+                  </div>
+                  <div class="flex flex-col gap-gutter-xs min-w-0">
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">WIN Business Suite — Privacy Policy</span>
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-win-green">Operated by Bori Technologies Group</span>
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 gap-gutter-xs pt-gutter-sm border-t border-outline-subtle">
+                  <div class="flex items-center justify-between gap-gutter-md">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Effective Date</span>
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">19 December 2026</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-gutter-md">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Contact</span>
+                    <a href="mailto:winbusinesssuite@gmail.com" data-design-text-token="label-md" class="font-label text-label-md text-win-green hover:underline truncate">winbusinesssuite@gmail.com</a>
+                  </div>
+                </div>
+              </div>
 
-</body>
-</html>
+              <!-- Policy Sections -->
+              <div class="bg-surface-elevated border border-outline-subtle rounded-md divide-y divide-outline-subtle">
+                <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">info</span>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">1. Introduction</h3>
+                  </div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+                    WIN Business Suite (&#34;WIN&#34;, &#34;we&#34;, &#34;our&#34;) provides tools for managing sales, inventory, debtors and business finances. We are committed to protecting personal information in accordance with Kenya&#39;s Data Protection Act, 2019 and applicable regulations.
+                  </p>
+                </div>
+
+                <div class="p-gutter-md flex flex-col gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">database</span>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">2. Information We Collect</h3>
+                  </div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Depending on your use of WIN, we may collect:</p>
+                  <ul class="flex flex-col gap-gutter-xs">
+                    <li class="flex items-start gap-gutter-sm"><span class="w-1.5 h-1.5 rounded-full bg-win-green mt-2 shrink-0" aria-hidden="true"></span><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Account details, including your name and email address.</span></li>
+                    <li class="flex items-start gap-gutter-sm"><span class="w-1.5 h-1.5 rounded-full bg-win-green mt-2 shrink-0" aria-hidden="true"></span><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Business details and settings.</span></li>
+                    <li class="flex items-start gap-gutter-sm"><span class="w-1.5 h-1.5 rounded-full bg-win-green mt-2 shrink-0" aria-hidden="true"></span><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Products, sales, inventory and financial records.</span></li>
+                    <li class="flex items-start gap-gutter-sm"><span class="w-1.5 h-1.5 rounded-full bg-win-green mt-2 shrink-0" aria-hidden="true"></span><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Customer and debtor information entered by you.</span></li>
+                    <li class="flex items-start gap-gutter-sm"><span class="w-1.5 h-1.5 rounded-full bg-win-green mt-2 shrink-0" aria-hidden="true"></span><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Subscription and payment status.</span></li>
+                    <li class="flex items-start gap-gutter-sm"><span class="w-1.5 h-1.5 rounded-full bg-win-green mt-2 shrink-0" aria-hidden="true"></span><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Technical, device, login and security information necessary to operate and protect the service.</span></li>
+                  </ul>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface pt-gutter-xs">Please do not enter personal information that is unnecessary for your business operations.</p>
+                </div>
+
+                <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">tune</span>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">3. How We Use Information</h3>
+                  </div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">We use information to create and secure accounts, provide business features, maintain records, manage subscriptions, provide support, prevent misuse and improve the service.</p>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">We process information only for lawful and specified purposes, and on an appropriate legal basis, such as providing the service, complying with legal obligations or obtaining consent where required.</p>
+                </div>
+
+                <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">group</span>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">4. Customer Information</h3>
+                  </div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">You are responsible for having a lawful reason and appropriate authority to enter information about your customers, employees or suppliers into WIN.</p>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">We process business records to provide the service. Depending on the circumstances, your business may be the data controller and WIN may act as a data processor for information you enter about other people.</p>
+                </div>
+
+                <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">swap_horiz</span>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">5. Sharing and Transfers</h3>
+                  </div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">We do not sell personal information or business records.</p>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">We may share necessary information with hosting, database, email and security service providers, or disclose it where required by law. Information may also be shared with payment service providers when payment services become available and are used.</p>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Where information is processed outside Kenya, we will use the safeguards required by applicable Kenyan data protection law.</p>
+                </div>
+
+                <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">lock</span>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">6. Security and Retention</h3>
+                  </div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">We use reasonable technical and organizational safeguards to protect information. No electronic system can guarantee absolute security.</p>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">We retain information only as long as reasonably necessary for the purposes collected, legal obligations, security and dispute resolution. When an account is deleted, active business, staff and associated records are removed from the application, subject to lawful retention requirements and standard hosting backup cycles.</p>
+                </div>
+
+                <div class="p-gutter-md flex flex-col gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">verified_user</span>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">7. Your Rights</h3>
+                  </div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Under applicable law, you may request to:</p>
+                  <ul class="flex flex-col gap-gutter-xs">
+                    <li class="flex items-start gap-gutter-sm"><span class="w-1.5 h-1.5 rounded-full bg-win-green mt-2 shrink-0" aria-hidden="true"></span><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Be informed about how your information is used.</span></li>
+                    <li class="flex items-start gap-gutter-sm"><span class="w-1.5 h-1.5 rounded-full bg-win-green mt-2 shrink-0" aria-hidden="true"></span><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Access your personal information.</span></li>
+                    <li class="flex items-start gap-gutter-sm"><span class="w-1.5 h-1.5 rounded-full bg-win-green mt-2 shrink-0" aria-hidden="true"></span><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Correct inaccurate information.</span></li>
+                    <li class="flex items-start gap-gutter-sm"><span class="w-1.5 h-1.5 rounded-full bg-win-green mt-2 shrink-0" aria-hidden="true"></span><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Object to certain processing.</span></li>
+                    <li class="flex items-start gap-gutter-sm"><span class="w-1.5 h-1.5 rounded-full bg-win-green mt-2 shrink-0" aria-hidden="true"></span><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Request deletion of personal information where legally applicable.</span></li>
+                    <li class="flex items-start gap-gutter-sm"><span class="w-1.5 h-1.5 rounded-full bg-win-green mt-2 shrink-0" aria-hidden="true"></span><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Exercise applicable data portability rights.</span></li>
+                  </ul>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+                    You may contact us at <a href="mailto:winbusinesssuite@gmail.com" class="text-win-green hover:underline">winbusinesssuite@gmail.com</a>. We may verify your identity before responding and will handle requests within the time required by law.
+                  </p>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+                    You may also lodge a complaint with Kenya&#39;s <a href="https://www.odpc.go.ke/" target="_blank" rel="noopener noreferrer" class="text-win-green hover:underline">Office of the Data Protection Commissioner (ODPC)</a>.
+                  </p>
+                </div>
+
+                <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">delete_forever</span>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">8. Account and Data Deletion</h3>
+                  </div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+                    The business owner may permanently delete the WIN Business Suite account through the account deletion option in the application. Deletion removes the business account, linked staff accounts and associated business records. This action cannot be reversed.
+                  </p>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+                    Some information may be retained where required by law or necessary for legitimate legal claims. Any retained information will be restricted to that purpose.
+                  </p>
+                </div>
+
+                <div class="p-gutter-md flex flex-col gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">mail</span>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">9. Changes and Contact</h3>
+                  </div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">We may update this policy and publish the latest version in the app and on our website.</p>
+                  <div class="bg-surface border border-outline-subtle rounded-DEFAULT p-gutter-md flex flex-col gap-gutter-xs">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Bori Technologies Group</span>
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Email: <a href="mailto:winbusinesssuite@gmail.com" class="text-win-green hover:underline">winbusinesssuite@gmail.com</a></span>
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Website: <a href="https://win-business-suite.hostless.app" target="_blank" rel="noopener noreferrer" class="text-win-green hover:underline break-all">https://win-business-suite.hostless.app</a></span>
+                  </div>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-win-green">Manage Everything. Grow Smarter.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Terms & Conditions Row & Inline Panel -->
+          <div>
+            <button type="button" data-settings-toggle="panel-terms-of-service" aria-expanded="false" class="w-full p-gutter-lg flex items-center justify-between gap-gutter-md text-left hover:bg-surface-elevated transition-colors duration-state-change ease-state-change">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <div class="w-9 h-9 rounded-DEFAULT bg-surface-elevated text-on-surface-muted flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined" aria-hidden="true">description</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Terms &amp; Conditions</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Rules &amp; subscription terms</span>
+                </div>
+              </div>
+              <span data-settings-chevron class="material-symbols-outlined text-on-surface-muted shrink-0 transition-transform duration-state-change ease-state-change" aria-hidden="true">expand_more</span>
+            </button>
+
+            <div id="panel-terms-of-service" hidden class="px-gutter-lg pb-gutter-lg pt-gutter-md border-t border-outline-subtle flex flex-col gap-gutter-md">
+              <!-- Terms Header Card -->
+              <div class="bg-surface-elevated border border-outline-subtle rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+                <div class="flex items-start gap-gutter-md">
+                  <div class="w-10 h-10 rounded-DEFAULT bg-win-green-tint text-win-green flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined" aria-hidden="true">description</span>
+                  </div>
+                  <div class="flex flex-col gap-gutter-xs min-w-0">
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">WIN Business Suite — Terms and Conditions</span>
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-win-green">Operated by Bori Technologies Group</span>
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 gap-gutter-xs pt-gutter-sm border-t border-outline-subtle">
+                  <div class="flex items-center justify-between gap-gutter-md">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Effective Date</span>
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">19 December 2026</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-gutter-md">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Contact</span>
+                    <a href="mailto:winbusinesssuite@gmail.com" data-design-text-token="label-md" class="font-label text-label-md text-win-green hover:underline truncate">winbusinesssuite@gmail.com</a>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Terms Sections -->
+              <div class="bg-surface-elevated border border-outline-subtle rounded-md divide-y divide-outline-subtle">
+                <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">check_circle</span>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">1. Acceptance</h3>
+                  </div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">By registering for or using WIN Business Suite (&#34;WIN&#34;), you agree to these Terms and Conditions.</p>
+                </div>
+
+                <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">storefront</span>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">2. Our Service</h3>
+                  </div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">WIN provides business management tools for sales, inventory, debtors, payments, income, expenses and financial records. Features may change as the platform develops.</p>
+                </div>
+
+                <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">person</span>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">3. Accounts</h3>
+                  </div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">You must provide accurate registration information, keep your login details secure and use your account lawfully. You are responsible for activity through your account, subject to applicable law.</p>
+                </div>
+
+                <div class="p-gutter-md flex flex-col gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">workspace_premium</span>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">4. Free Trial and Subscription</h3>
+                  </div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Every new user automatically receives a 7-day free trial upon successful registration. No manual activation is required. The trial begins automatically and expires after 7 days. Continued access to paid features requires an active WIN Pro subscription.</p>
+                  <div class="bg-surface border border-outline-subtle rounded-DEFAULT p-gutter-md flex flex-col gap-gutter-xs">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">WIN Pro prices:</span>
+                    <ul class="flex flex-col gap-gutter-xs">
+                      <li class="flex items-center gap-gutter-sm"><span class="w-1.5 h-1.5 rounded-full bg-win-green shrink-0" aria-hidden="true"></span><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted tabular-nums">Monthly: KSh 1,000.</span></li>
+                      <li class="flex items-center gap-gutter-sm"><span class="w-1.5 h-1.5 rounded-full bg-win-green shrink-0" aria-hidden="true"></span><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted tabular-nums">Yearly: KSh 10,000.</span></li>
+                    </ul>
+                  </div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+                    Subscriptions are subject to the displayed activation and renewal terms. Paid features may be restricted when a trial or subscription expires. Subscription activation and renewal are currently handled through the available WIN administration process, while M-Pesa and card payment methods are coming soon.
+                  </p>
+                </div>
+
+                <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">receipt_long</span>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">5. Your Business Records</h3>
+                  </div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">You are responsible for the accuracy and lawful use of information entered into WIN, including customer details, sales, stock, debts and financial records.</p>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">WIN&#39;s in-app backup and recovery functionality is currently limited, so you should regularly review and maintain your own copies of important business records.</p>
+                </div>
+
+                <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">rule</span>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">6. Acceptable Use</h3>
+                  </div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">You must not use WIN for unlawful activities, fraud, unauthorized access, harmful software or actions that interfere with the service or other users.</p>
+                </div>
+
+                <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">cloud_done</span>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">7. Availability and Updates</h3>
+                  </div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">We aim to provide reliable service but cannot guarantee uninterrupted access. Maintenance, technical issues and third-party failures may affect availability. Features may be updated, changed or discontinued.</p>
+                </div>
+
+                <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">copyright</span>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">8. Ownership</h3>
+                  </div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">WIN&#39;s software, branding, design and original content belong to Bori Technologies Group or their respective owners. You retain your rights to business information you provide.</p>
+                </div>
+
+                <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">block</span>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">9. Suspension and Account Deletion</h3>
+                  </div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">We may restrict accounts involved in unlawful activity, serious misuse or security threats, subject to applicable law.</p>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">The business owner can permanently delete the business account, linked staff accounts and associated business records directly through the in-app deletion option. Data handling following deletion is explained in our Privacy Policy.</p>
+                </div>
+
+                <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">account_balance_wallet</span>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">10. Financial Disclaimer</h3>
+                  </div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">WIN is a business management tool, not a bank, tax authority, accounting firm or financial adviser. Figures and reports depend on the information entered. You remain responsible for verifying records, meeting legal obligations and making business decisions.</p>
+                </div>
+
+                <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">gavel</span>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">11. Liability</h3>
+                  </div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">To the extent permitted by Kenyan law, we are not liable for indirect losses arising from use of the service. Nothing in these Terms excludes liability or consumer rights that cannot legally be excluded.</p>
+                </div>
+
+                <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">shield</span>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">12. Privacy</h3>
+                  </div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+                    Your use of WIN is also governed by our <a href="#panel-privacy-policy" data-open-settings-panel="panel-privacy-policy" class="text-win-green hover:underline">Privacy Policy</a>, which explains how personal information is collected, used, protected and deleted.
+                  </p>
+                </div>
+
+                <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">balance</span>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">13. Governing Law</h3>
+                  </div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">These Terms are governed by the laws of the Republic of Kenya. Disputes will be handled by the competent Kenyan courts, subject to applicable law.</p>
+                </div>
+
+                <div class="p-gutter-md flex flex-col gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">mail</span>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">14. Changes and Contact</h3>
+                  </div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">We may update these Terms as WIN develops. Updated versions will be made available through the platform.</p>
+                  <div class="bg-surface border border-outline-subtle rounded-DEFAULT p-gutter-md flex flex-col gap-gutter-xs">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Bori Technologies Group</span>
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Email: <a href="mailto:winbusinesssuite@gmail.com" class="text-win-green hover:underline">winbusinesssuite@gmail.com</a></span>
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Website: <a href="https://win-business-suite.hostless.app" target="_blank" rel="noopener noreferrer" class="text-win-green hover:underline break-all">https://win-business-suite.hostless.app</a></span>
+                  </div>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-win-green">Manage Everything. Grow Smarter.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Session & Danger Zone -->
+      <section aria-label="Session" class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-muted">Session</h2>
+
+        <div class="bg-surface border border-outline-subtle rounded-md divide-y divide-outline-subtle">
+          <button type="button" id="settingsLogoutButton" class="w-full p-gutter-lg flex items-center justify-between gap-gutter-md text-left hover:bg-surface-elevated transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-9 h-9 rounded-DEFAULT bg-error/10 text-error flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+              </div>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-error">Sign Out</span>
+            </div>
+          </button>
+
+          <!-- Delete Account Row & Inline Panel -->
+          <div>
+            <button type="button" data-settings-toggle="panel-delete-account" aria-expanded="false" class="w-full p-gutter-lg flex items-center justify-between gap-gutter-md text-left hover:bg-surface-elevated transition-colors duration-state-change ease-state-change">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <div class="w-9 h-9 rounded-DEFAULT bg-error/10 text-error flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined" aria-hidden="true">delete_forever</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-error">Delete Account</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Permanently remove account &amp; data</span>
+                </div>
+              </div>
+              <span data-settings-chevron class="material-symbols-outlined text-on-surface-muted shrink-0 transition-transform duration-state-change ease-state-change" aria-hidden="true">expand_more</span>
+            </button>
+
+            <div id="panel-delete-account" hidden class="px-gutter-lg pb-gutter-lg pt-gutter-md border-t border-outline-subtle flex flex-col gap-gutter-md">
+              <!-- Permanent Action Warning -->
+              <div class="bg-surface-elevated border border-error/40 rounded-md p-gutter-md flex items-start gap-gutter-md">
+                <div class="w-10 h-10 rounded-DEFAULT bg-error/15 text-error flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-error">This Action Is Permanent</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Deleting your account permanently removes your business profile and all records. This cannot be undone.</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">This also deletes all staff accounts linked to this business.</span>
+                </div>
+              </div>
+
+              <!-- What Will Be Removed -->
+              <div class="bg-surface-elevated border border-outline-subtle rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-muted">What Will Be Removed</span>
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-error shrink-0" aria-hidden="true">remove_circle_outline</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">All sales &amp; POS transaction records</span>
+                </div>
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-error shrink-0" aria-hidden="true">remove_circle_outline</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Inventory products &amp; stock quantities</span>
+                </div>
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-error shrink-0" aria-hidden="true">remove_circle_outline</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Debtor balances &amp; payment history</span>
+                </div>
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-error shrink-0" aria-hidden="true">remove_circle_outline</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Income, expense &amp; finance summaries</span>
+                </div>
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-error shrink-0" aria-hidden="true">remove_circle_outline</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Your login credentials &amp; active plan</span>
+                </div>
+              </div>
+
+              <!-- Confirmation Form -->
+              <form id="delete-account-form" class="bg-surface-elevated border border-outline-subtle rounded-md p-gutter-md flex flex-col gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="delete-confirm-input" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Type DELETE to confirm</label>
+                  <input id="delete-confirm-input" type="text" placeholder="DELETE" autocomplete="off" data-design-text-token="body-md" class="w-full bg-surface border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-mono text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-error focus:ring-0 focus:outline-none">
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="delete-password-input" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Current Password</label>
+                  <input id="delete-password-input" type="password" placeholder="Enter your password" data-design-text-token="body-md" class="w-full bg-surface border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-error focus:ring-0 focus:outline-none">
+                </div>
+
+                <div id="delete-feedback-banner" hidden class="bg-surface border border-error/40 rounded-DEFAULT px-gutter-md py-gutter-sm flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-error shrink-0" aria-hidden="true">info</span>
+                  <span id="delete-feedback-text" data-design-text-token="label-md" class="font-label text-label-md text-error">Type DELETE and enter your password to continue.</span>
+                </div>
+
+                <div class="flex flex-col gap-gutter-sm pt-gutter-xs">
+                  <button id="delete-account-btn" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-error text-on-error px-gutter-lg py-gutter-md rounded-md transition-opacity duration-state-change ease-state-change hover:opacity-90">
+                    <span class="material-symbols-outlined" aria-hidden="true">delete_forever</span>
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg">Delete Account Permanently</span>
+                  </button>
+
+                  <button type="button" id="delete-cancel-btn" class="w-full inline-flex items-center justify-center bg-surface border border-outline text-on-surface px-gutter-lg py-gutter-md rounded-md transition-opacity duration-state-change ease-state-change hover:opacity-90">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg">Cancel</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-subtle text-center tabular-nums">Version 1.2.0</p>
+
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      // Accordion toggles for inline Settings sections
+      document.querySelectorAll('[data-settings-toggle]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var targetId = btn.getAttribute('data-settings-toggle');
+          var panel = document.getElementById(targetId);
+          if (!panel) return;
+          var isOpen = !panel.hidden;
+          panel.hidden = isOpen;
+          btn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+          var chevron = btn.querySelector('[data-settings-chevron]');
+          if (chevron) {
+            chevron.classList.toggle('rotate-180', !isOpen);
+          }
+        });
+      });
+
+      // Open inline Settings panel from internal links (e.g. Privacy Policy link in Terms)
+      document.querySelectorAll('[data-open-settings-panel]').forEach(function (link) {
+        link.addEventListener('click', function (e) {
+          var targetId = link.getAttribute('data-open-settings-panel');
+          var panel = document.getElementById(targetId);
+          var toggleBtn = document.querySelector('[data-settings-toggle="' + targetId + '"]');
+          if (!panel || !toggleBtn) return;
+          e.preventDefault();
+          panel.hidden = false;
+          toggleBtn.setAttribute('aria-expanded', 'true');
+          var chevron = toggleBtn.querySelector('[data-settings-chevron]');
+          if (chevron) chevron.classList.add('rotate-180');
+          toggleBtn.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      // Delete Account: Cancel button & live API submission
+      var deleteCancelBtn = document.getElementById('delete-cancel-btn');
+      if (deleteCancelBtn) {
+        deleteCancelBtn.addEventListener('click', function () {
+          var panel = document.getElementById('panel-delete-account');
+          var toggleBtn = document.querySelector('[data-settings-toggle="panel-delete-account"]');
+          if (panel) panel.hidden = true;
+          if (toggleBtn) {
+            toggleBtn.setAttribute('aria-expanded', 'false');
+            var chevron = toggleBtn.querySelector('[data-settings-chevron]');
+            if (chevron) chevron.classList.remove('rotate-180');
+          }
+        });
+      }
+
+      var deleteForm = document.getElementById('delete-account-form');
+      var deleteConfirmInput = document.getElementById('delete-confirm-input');
+      var deletePasswordInput = document.getElementById('delete-password-input');
+      var deleteBanner = document.getElementById('delete-feedback-banner');
+      var deleteBannerText = document.getElementById('delete-feedback-text');
+      var deleteBtn = document.getElementById('delete-account-btn');
+
+      function showDeleteMessage(message) {
+        if (deleteBannerText) deleteBannerText.textContent = message;
+        if (deleteBanner) deleteBanner.hidden = false;
+      }
+
+      if (deleteForm) {
+        deleteForm.addEventListener('submit', async function (e) {
+          e.preventDefault();
+
+          if (deleteConfirmInput.value !== 'DELETE' || !deletePasswordInput.value) {
+            showDeleteMessage('Type DELETE and enter your current password.');
+            return;
+          }
+
+          if (!confirm('Permanently delete this business and all its data? This cannot be undone.')) {
+            return;
+          }
+
+          deleteBtn.disabled = true;
+          deleteBtn.style.opacity = '0.5';
+          deleteBtn.querySelector('span:last-child').textContent = 'Deleting Account...';
+
+          try {
+            var response = await fetch('/api/auth/delete-account', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              credentials: 'same-origin',
+              body: JSON.stringify({
+                confirmation: deleteConfirmInput.value,
+                password: deletePasswordInput.value
+              })
+            });
+
+            var data = await response.json().catch(function () { return {}; });
+
+            if (!response.ok || data.success === false) {
+              showDeleteMessage(data.error || data.message || 'Could not delete account. Please check your password.');
+              deleteBtn.disabled = false;
+              deleteBtn.style.opacity = '1';
+              deleteBtn.querySelector('span:last-child').textContent = 'Delete Account Permanently';
+              return;
+            }
+
+            window.location.href = '/login.html';
+          } catch (err) {
+            showDeleteMessage('Network error. Please try again.');
+            deleteBtn.disabled = false;
+            deleteBtn.style.opacity = '1';
+            deleteBtn.querySelector('span:last-child').textContent = 'Delete Account Permanently';
+          }
+        });
+      }
+    })();
+  </script>
+
+  <script src="/js/settings.js" defer></script>
+
+
+
+</body></html>

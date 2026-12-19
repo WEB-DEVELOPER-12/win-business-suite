@@ -1,155 +1,153 @@
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#101d3a">
-    <title>Resend Verification - WIN Business Suite</title>
-    <style>
-        * { box-sizing: border-box; }
-
-        body {
-            margin: 0;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
-            background: #f3f6fb;
-            font-family: Arial, sans-serif;
-            color: #17233c;
-        }
-
-        .card {
-            width: 100%;
-            max-width: 460px;
-            padding: 36px 30px;
-            background: #fff;
-            border: 1px solid #e4eaf2;
-            border-radius: 16px;
-            box-shadow: 0 12px 35px rgba(16, 29, 58, .08);
-        }
-
-        .brand {
-            text-align: center;
-            color: #101d3a;
-            font-size: 25px;
-            font-weight: 800;
-            margin-bottom: 28px;
-        }
-
-        .brand span { color: #13b9df; }
-
-        h1 {
-            text-align: center;
-            font-size: 24px;
-            color: #101d3a;
-        }
-
-        .description {
-            text-align: center;
-            color: #68758a;
-            font-size: 14px;
-            line-height: 1.6;
-            margin-bottom: 25px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-size: 14px;
-            font-weight: bold;
-        }
-
-        input {
-            width: 100%;
-            padding: 14px;
-            border: 1px solid #d8e0eb;
-            border-radius: 8px;
-            font-size: 15px;
-        }
-
-        button {
-            width: 100%;
-            margin-top: 20px;
-            padding: 15px;
-            border: 0;
-            border-radius: 9px;
-            background: #13b9df;
-            color: #fff;
-            font-size: 15px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        button:disabled {
-            opacity: .65;
-            cursor: not-allowed;
-        }
-
-        #resendMessage {
-            margin-top: 18px;
-            line-height: 1.5;
-            font-size: 14px;
-            overflow-wrap: anywhere;
-        }
-
-        .back-link {
-            display: block;
-            margin-top: 24px;
-            text-align: center;
-            color: #0786a7;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: bold;
-        }
-
-        .footer {
-            margin-top: 28px;
-            text-align: center;
-            color: #8994a6;
-            font-size: 12px;
-        }
-    </style>
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
+  <title>Resend Verification — WIN Business Suite</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#000000',
+        'on-background': '#FFFFFF',
+        'surface': '#101010',
+        'on-surface': '#FFFFFF',
+        'surface-elevated': '#1C1B1B',
+        'on-surface-elevated': '#E5E2E1',
+        'surface-inactive': '#161616',
+        'on-surface-muted': '#929090',
+        'on-surface-subtle': '#787776',
+        'win-green': '#00C98B',
+        'on-win-green': '#002113',
+        'win-green-tint': '#003824',
+        'outline': '#313030',
+        'outline-subtle': '#1C1B1B',
+        'warning': '#FFB693',
+        'on-warning': '#351000',
+        'error': '#FF5449',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'metric': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'metric-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'metric-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
 </head>
-<body>
-    <main class="card">
-        <div class="brand">WIN <span>Business Suite</span></div>
+<body class="bg-background text-on-background font-body antialiased selection:bg-win-green-tint selection:text-win-green">
+  <div class="min-h-[884px] max-w-[390px] mx-auto px-page-margin py-gutter-xl flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Bar -->
+    <header class="flex items-center justify-between pt-gutter-sm">
+      <a href="/login.html" aria-label="Back to login" class="w-9 h-9 rounded-DEFAULT bg-surface border border-outline-subtle flex items-center justify-center text-on-surface-muted hover:text-on-background transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+      </a>
+      <span class="font-mono text-mono-sm text-win-green tracking-wider uppercase">WIN Business Suite</span>
+    </header>
 
-        <h1>Resend Verification Email</h1>
+    <!-- Main Resend Verification Area -->
+    <main class="flex-1 flex flex-col justify-center py-gutter-xl gap-gutter-xl">
+      <!-- Header -->
+      <div class="flex flex-col items-center text-center gap-gutter-md">
+        <div class="w-14 h-14 rounded-md bg-win-green-tint border border-win-green/30 flex items-center justify-center">
+          <span class="material-symbols-outlined text-win-green text-[28px]" aria-hidden="true">mark_email_unread</span>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-headline text-headline-lg text-on-background text-balance">Resend Verification Email</h1>
+          <p class="font-body text-body-md text-on-surface-muted text-balance">
+            Enter your registered email address to request a new verification link. Each link expires after 10 minutes.
+          </p>
+        </div>
+      </div>
 
-        <p class="description">
-            Enter your registered email address to request a new
-            verification link. Each link expires after 10 minutes.
-        </p>
+      <!-- Resend Form Card -->
+      <div class="bg-surface border border-outline-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+        <form id="resendForm" class="flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="email" class="font-label text-label-md text-on-surface">Email Address</label>
+            <div class="relative">
+              <span class="material-symbols-outlined text-on-surface-muted text-[20px] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">mail</span>
+              <input id="email" type="email" autocomplete="email" placeholder="Enter your registered email" required class="w-full h-11 pl-10 pr-gutter-md rounded-DEFAULT bg-background border border-outline text-on-surface placeholder:text-on-surface-subtle font-body text-body-md focus:border-win-green focus:ring-1 focus:ring-win-green focus:outline-none transition-colors duration-state-change ease-state-change">
+            </div>
+          </div>
 
-        <form id="resendForm">
-            <label for="email">Email Address</label>
-
-            <input
-                id="email"
-                type="email"
-                autocomplete="email"
-                placeholder="Enter your registered email"
-                required
-            >
-
-            <button id="resendButton" type="submit">
-                Resend Verification Email
-            </button>
+          <button id="resendButton" type="submit" class="w-full h-12 rounded-md bg-win-green text-on-win-green font-label text-label-lg flex items-center justify-center gap-gutter-sm hover:opacity-95 active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed transition-all duration-state-change ease-state-change">
+            <span>Resend Verification Email</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </button>
         </form>
 
-        <p id="resendMessage" role="status" aria-live="polite"></p>
-
-        <a class="back-link" href="/login.html">Back to Login</a>
-
-        <div class="footer">
-            WIN Business Suite Team<br>
-            Manage Everything. Grow Smarter.
-        </div>
+        <p id="resendMessage" role="status" aria-live="polite" class="font-body text-label-md text-center empty:hidden break-words"></p>
+      </div>
     </main>
 
-    <script src="/js/resend-verification.js"></script>
-</body>
-</html>
+    <!-- Footer -->
+    <footer class="flex flex-col items-center gap-gutter-xs text-center pb-gutter-sm">
+      <a href="/login.html" class="font-label text-label-md text-win-green hover:underline">
+        Back to Login
+      </a>
+      <p class="font-label text-label-sm text-on-surface-muted">
+        WIN Business Suite Team · Manage Everything. Grow Smarter.
+      </p>
+    </footer>
+  </div>
+
+  <script src="/js/resend-verification.js"></script>
+
+
+</body></html>
