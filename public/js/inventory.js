@@ -1,26 +1,52 @@
 
-const userName = document.getElementById("userName");
-const businessName = document.getElementById("businessName");
-const logoutButton = document.getElementById("logoutButton");
+"use strict";
 
-const productForm = document.getElementById("productForm");
-const saveProductButton = document.getElementById("saveProductButton");
-const cancelEditButton = document.getElementById("cancelEditButton");
-const formMessage = document.getElementById("formMessage");
-const tableMessage = document.getElementById("tableMessage");
-const productsTableBody = document.getElementById("productsTableBody");
-const productSearch = document.getElementById("productSearch");
-const categorySelect = document.getElementById("category_id");
+/* =========================================
+   WIN BUSINESS SUITE — INVENTORY
+   New Inventory Design + Existing APIs
+========================================= */
 
-const inventoryHomeView = document.getElementById("inventoryHomeView");
-const addProductView = document.getElementById("addProductView");
-const openAddProductButton = document.getElementById("openAddProductButton");
-const backToInventoryButton = document.getElementById("backToInventoryButton");
-const categoryFilters = document.getElementById("categoryFilters");
-const stockListCount = document.getElementById("stockListCount");
+document.addEventListener("DOMContentLoaded", initializeInventory);
 
-const pullRefreshIndicator = document.getElementById("pullRefreshIndicator");
-const pullRefreshText = document.getElementById("pullRefreshText");
+/* =========================================
+   ELEMENTS
+========================================= */
+
+const elements = {
+    search: document.getElementById("inventory-search"),
+    categoryTabs: document.getElementById("inventory-category-tablist"),
+    productList: document.getElementById("inventory-list"),
+    emptyState: document.getElementById("inventory-empty"),
+
+    editPanel: document.getElementById("edit-product-panel"),
+    editForm: document.getElementById("edit-product-form"),
+    editName: document.getElementById("edit-product-name"),
+    editCategory: document.getElementById("edit-product-category"),
+    editStock: document.getElementById("edit-product-stock"),
+    editAlert: document.getElementById("edit-product-alert"),
+    buyingPrice: document.getElementById("edit-buying-price"),
+    sellingPrice: document.getElementById("edit-selling-price"),
+    profit: document.getElementById("edit-profit-per-unit"),
+
+    closeEdit: document.getElementById("edit-product-close"),
+    cancelEdit: document.getElementById("edit-product-cancel"),
+    stockMinus: document.getElementById("edit-stock-minus"),
+    stockPlus: document.getElementById("edit-stock-plus"),
+    saveEdit: document.querySelector(
+        '#edit-product-form button[type="submit"]'
+    ),
+
+    stockValue: document.querySelector(
+        '[aria-label="Stock Summary"] > div:first-child p'
+    ),
+    lowStock: document.querySelector(
+        '[aria-label="Stock Summary"] > div:last-child p'
+    )
+};
+
+/* =========================================
+   STATE
+========================================= */
 
 let products = [];
 let categories = [];
@@ -28,14 +54,10 @@ let editingProductId = null;
 let selectedCategory = "all";
 let expandedProductId = null;
 
-let inventoryRefreshing = false;
-let touchStartY = 0;
-let pullDistance = 0;
-let pullRefreshTriggered = false;
+/* =========================================
+   HELPERS
+========================================= */
 
-const PULL_REFRESH_THRESHOLD = 75;
-
-// ESCAPE HTML
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, character => ({
         "&": "&amp;",
@@ -46,7 +68,6 @@ function escapeHTML(value) {
     })[character]);
 }
 
-// FORMAT MONEY
 function formatMoney(value) {
     return Number(value || 0).toLocaleString("en-KE", {
         minimumFractionDigits: 2,
@@ -54,15 +75,18 @@ function formatMoney(value) {
     });
 }
 
-// FORMAT DATE
+function formatQuantity(value) {
+    return Number(value || 0).toLocaleString("en-KE", {
+        maximumFractionDigits: 2
+    });
+}
+
 function formatDate(value) {
     if (!value) return "—";
 
     const date = new Date(value);
 
-    if (Number.isNaN(date.getTime())) {
-        return "—";
-    }
+    if (Number.isNaN(date.getTime())) return "—";
 
     return date.toLocaleDateString("en-KE", {
         day: "2-digit",
@@ -71,7 +95,6 @@ function formatDate(value) {
     });
 }
 
-// GET PRODUCT DATE
 function getProductDate(product) {
     return (
         product.created_at ||
@@ -82,7 +105,6 @@ function getProductDate(product) {
     );
 }
 
-// GET STOCK STATUS
 function getStockStatus(product) {
     const quantity = Number(product.stock_quantity || 0);
     const alertLevel = Number(product.low_stock_level || 0);
@@ -90,157 +112,139 @@ function getStockStatus(product) {
     if (quantity <= 0) {
         return {
             label: "Out of Stock",
-            className: "stock-out"
+            className: "text-error"
         };
     }
 
     if (quantity <= alertLevel) {
         return {
             label: "Low Stock",
-            className: "stock-low"
+            className: "text-warning"
         };
     }
 
     return {
         label: "In Stock",
-        className: "stock-ok"
+        className: "text-win-green"
     };
 }
 
-// SWITCH BETWEEN INVENTORY AND PRODUCT FORM SCREENS
-function showInventoryScreen() {
-    inventoryHomeView.hidden = false;
-    addProductView.hidden = true;
-
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
+async function apiRequest(url, options = {}) {
+    const response = await fetch(url, {
+        credentials: "same-origin",
+        ...options,
+        headers: {
+            ...(options.body
+                ? { "Content-Type": "application/json" }
+                : {}),
+            ...(options.headers || {})
+        }
     });
-}
-
-function showProductScreen() {
-    inventoryHomeView.hidden = true;
-    addProductView.hidden = false;
-
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
-    });
-}
-
-// OPEN NEW PRODUCT FORM
-function openNewProductForm() {
-    resetForm();
-
-    document.getElementById("formTitle").textContent = "Add New Product";
-    saveProductButton.textContent = "Add Product";
-
-    showProductScreen();
-}
-
-// LOAD ACCOUNT
-async function loadAccount() {
-    const response = await fetch("/api/auth/me");
 
     if (response.status === 401) {
         window.location.href = "/login.html";
-        return false;
+        throw new Error("Your session has expired.");
     }
 
-    const result = await response.json();
+    const result = await response.json().catch(() => ({}));
 
-    if (!response.ok || !result.success) {
-        throw new Error("Could not load account information.");
+    if (!response.ok || result.success === false) {
+        throw new Error(result.message || "Something went wrong.");
     }
 
-    if (userName) {
-        userName.textContent = result.user.full_name || "";
-    }
-
-    if (businessName) {
-        businessName.textContent = result.user.business_name || "";
-    }
-
-    return true;
+    return result;
 }
 
-// LOAD CATEGORIES
-async function loadCategories() {
-    const response = await fetch("/api/categories");
-    const result = await response.json();
+/* =========================================
+   LOAD CATEGORIES
+========================================= */
 
-    if (!response.ok || !result.success) {
-        throw new Error(result.message || "Could not load categories.");
-    }
+async function loadCategories() {
+    const result = await apiRequest("/api/categories");
 
     categories = result.categories || [];
 
-    categorySelect.innerHTML = `
-        <option value="">Uncategorised</option>
-
-        ${categories.map(category => `
-            <option value="${escapeHTML(category.id)}">
-                ${escapeHTML(category.name)}
-            </option>
-        `).join("")}
-    `;
-
-    if (
-        selectedCategory !== "all" &&
-        !categories.some(
-            category => String(category.id) === selectedCategory
-        )
-    ) {
-        selectedCategory = "all";
-    }
-
-    renderCategoryFilters();
+    renderCategoryTabs();
 }
 
-// DISPLAY CATEGORY FILTERS
-function renderCategoryFilters() {
-    categoryFilters.innerHTML = `
+/* =========================================
+   CATEGORY TABS
+========================================= */
+
+function renderCategoryTabs() {
+    if (!elements.categoryTabs) return;
+
+    elements.categoryTabs.innerHTML = `
         <button
             type="button"
-            class="category-filter ${selectedCategory === "all" ? "active" : ""}"
-            data-category-filter="all">
-            All
+            role="tab"
+            data-category="all"
+            aria-selected="${selectedCategory === "all"}"
+            class="px-3 py-2 rounded-md whitespace-nowrap shrink-0 ${
+                selectedCategory === "all"
+                    ? "bg-win-green-tint text-win-green"
+                    : "text-on-surface-muted"
+            }">
+            <span class="font-label text-label-md">All</span>
         </button>
 
-        ${categories.map(category => `
-            <button
-                type="button"
-                class="category-filter ${
-                    selectedCategory === String(category.id) ? "active" : ""
-                }"
-                data-category-filter="${escapeHTML(category.id)}">
-                ${escapeHTML(category.name)}
-            </button>
-        `).join("")}
+        ${categories.map(category => {
+            const id = String(category.id);
+            const active = selectedCategory === id;
+
+            return `
+                <button
+                    type="button"
+                    role="tab"
+                    data-category="${escapeHTML(id)}"
+                    aria-selected="${active}"
+                    class="px-3 py-2 rounded-md whitespace-nowrap shrink-0 ${
+                        active
+                            ? "bg-win-green-tint text-win-green"
+                            : "text-on-surface-muted"
+                    }">
+                    <span class="font-label text-label-md">
+                        ${escapeHTML(category.name)}
+                    </span>
+                </button>
+            `;
+        }).join("")}
     `;
 }
 
-// LOAD PRODUCTS
+/* =========================================
+   LOAD PRODUCTS
+========================================= */
+
 async function loadProducts() {
-    productsTableBody.innerHTML = `
-        <div class="inventory-empty">
-            Loading products...
-        </div>
-    `;
-
-    const response = await fetch("/api/inventory");
-    const result = await response.json();
-
-    if (!response.ok || !result.success) {
-        throw new Error(result.message || "Could not load products.");
+    if (elements.productList) {
+        elements.productList.hidden = false;
+        elements.productList.innerHTML = `
+            <p class="p-4 text-center text-on-surface-muted">
+                Loading products...
+            </p>
+        `;
     }
+
+    const result = await apiRequest("/api/inventory");
 
     products = result.products || [];
 
-    // Close an expanded card if that product no longer exists.
+    if (
+        selectedCategory !== "all" &&
+        !categories.some(category =>
+            String(category.id) === selectedCategory
+        )
+    ) {
+        selectedCategory = "all";
+        renderCategoryTabs();
+    }
+
     if (
         expandedProductId !== null &&
-        !products.some(product => Number(product.id) === Number(expandedProductId))
+        !products.some(product =>
+            Number(product.id) === Number(expandedProductId)
+        )
     ) {
         expandedProductId = null;
     }
@@ -249,12 +253,19 @@ async function loadProducts() {
     updateStatistics();
 }
 
-// DISPLAY PRODUCTS
+/* =========================================
+   RENDER PRODUCTS
+========================================= */
+
 function renderProducts() {
-    const search = productSearch.value.trim().toLowerCase();
+    if (!elements.productList) return;
+
+    const search = (elements.search?.value || "")
+        .trim()
+        .toLowerCase();
 
     const filteredProducts = products.filter(product => {
-        const productName = String(
+        const name = String(
             product.product_name || ""
         ).toLowerCase();
 
@@ -263,7 +274,7 @@ function renderProducts() {
         ).toLowerCase();
 
         const matchesSearch =
-            productName.includes(search) ||
+            name.includes(search) ||
             categoryName.includes(search);
 
         const matchesCategory =
@@ -273,319 +284,344 @@ function renderProducts() {
         return matchesSearch && matchesCategory;
     });
 
-    stockListCount.textContent =
-        `${filteredProducts.length} ${
-            filteredProducts.length === 1 ? "Product" : "Products"
-        }`;
-
     if (filteredProducts.length === 0) {
-        productsTableBody.innerHTML = `
-            <div class="inventory-empty">
-                No products found.
-            </div>
-        `;
+        elements.productList.hidden = true;
+
+        if (elements.emptyState) {
+            elements.emptyState.hidden = false;
+            elements.emptyState.textContent = search || products.length
+                ? "No matching products found."
+                : "No products added yet.";
+        }
+
         return;
     }
 
-    productsTableBody.innerHTML = filteredProducts.map(product => {
-        const productId = Number(product.id);
-        const isExpanded = Number(expandedProductId) === productId;
+    elements.productList.hidden = false;
 
+    if (elements.emptyState) {
+        elements.emptyState.hidden = true;
+    }
+
+    elements.productList.innerHTML = filteredProducts.map(product => {
+        const id = Number(product.id);
         const quantity = Number(product.stock_quantity || 0);
-        const buyingPrice = Number(product.buying_price || 0);
-        const sellingPrice = Number(product.selling_price || 0);
+        const buying = Number(product.buying_price || 0);
+        const selling = Number(product.selling_price || 0);
+        const stockValue = quantity * buying;
 
-        const stockValue = quantity * buyingPrice;
         const status = getStockStatus(product);
-
-        const categoryName =
-            product.category_name || "Uncategorised";
-
-        const dateAdded = formatDate(getProductDate(product));
+        const expanded = Number(expandedProductId) === id;
 
         return `
             <article
-                class="product-card ${isExpanded ? "expanded" : ""}"
-                data-product-id="${productId}">
+                class="border-b border-outline-subtle last:border-b-0"
+                data-product-id="${id}">
 
                 <button
                     type="button"
-                    class="product-card-main"
                     data-action="toggle"
-                    data-id="${productId}"
-                    aria-expanded="${isExpanded}">
+                    data-id="${id}"
+                    aria-expanded="${expanded}"
+                    class="w-full flex items-center justify-between gap-3 px-3 py-4 text-left active:bg-surface-elevated transition-colors">
 
-                    <div class="product-card-info">
-                        <div class="product-card-name">
+                    <div class="min-w-0 flex-1">
+                        <h3 class="font-label text-body-md font-semibold text-on-surface truncate">
                             ${escapeHTML(product.product_name)}
-                        </div>
+                        </h3>
 
-                        <div class="product-card-meta">
-                            <span>${escapeHTML(categoryName)}</span>
-                            <span class="product-meta-separator">•</span>
-                            <span>Stock: ${formatMoney(quantity)}</span>
-                        </div>
+                        <p class="mt-1 font-body text-label-sm text-on-surface-muted truncate">
+                            ${escapeHTML(product.category_name || "Uncategorised")}
+                        </p>
                     </div>
 
-                    <div class="product-card-price-area">
-                        <div class="product-card-price">
-                            KSh ${formatMoney(sellingPrice)}
-                        </div>
+                    <div class="shrink-0 text-right">
+                        <p class="font-metric text-metric-md text-on-surface tabular-nums">
+                            ${formatQuantity(quantity)}
+                        </p>
 
-                        <div class="product-card-status ${status.className}">
+                        <p class="font-label text-label-sm ${status.className}">
                             ${status.label}
-                        </div>
+                        </p>
                     </div>
 
+                    <span class="material-symbols-outlined text-on-surface-muted text-lg">
+                        ${expanded ? "expand_less" : "expand_more"}
+                    </span>
                 </button>
 
                 <div
-                    class="product-card-details"
-                    ${isExpanded ? "" : "hidden"}>
+                    class="px-3 pb-4 ${expanded ? "" : "hidden"}"
+                    data-product-details>
 
-                    <div class="product-details-grid">
+                    <div class="grid grid-cols-2 gap-3 rounded-md bg-surface-elevated p-3">
 
-                        <div class="product-detail">
-                            <div class="product-detail-label">
+                        <div>
+                            <p class="font-label text-label-sm text-on-surface-muted">
                                 Buying Price
-                            </div>
-
-                            <div class="product-detail-value">
-                                KSh ${formatMoney(buyingPrice)}
-                            </div>
+                            </p>
+                            <p class="mt-1 font-metric text-body-md text-on-surface">
+                                KSh ${formatMoney(buying)}
+                            </p>
                         </div>
 
-                        <div class="product-detail">
-                            <div class="product-detail-label">
+                        <div>
+                            <p class="font-label text-label-sm text-on-surface-muted">
                                 Selling Price
-                            </div>
-
-                            <div class="product-detail-value">
-                                KSh ${formatMoney(sellingPrice)}
-                            </div>
+                            </p>
+                            <p class="mt-1 font-metric text-body-md text-on-surface">
+                                KSh ${formatMoney(selling)}
+                            </p>
                         </div>
 
-                        <div class="product-detail">
-                            <div class="product-detail-label">
+                        <div>
+                            <p class="font-label text-label-sm text-on-surface-muted">
                                 Stock Value
-                            </div>
-
-                            <div class="product-detail-value">
+                            </p>
+                            <p class="mt-1 font-metric text-body-md text-on-surface">
                                 KSh ${formatMoney(stockValue)}
-                            </div>
+                            </p>
                         </div>
 
-                        <div class="product-detail">
-                            <div class="product-detail-label">
+                        <div>
+                            <p class="font-label text-label-sm text-on-surface-muted">
                                 Date Added
-                            </div>
-
-                            <div class="product-detail-value">
-                                ${escapeHTML(dateAdded)}
-                            </div>
+                            </p>
+                            <p class="mt-1 font-body text-body-md text-on-surface">
+                                ${escapeHTML(formatDate(getProductDate(product)))}
+                            </p>
                         </div>
 
                     </div>
 
-                    <div class="product-card-actions">
+                    <div class="flex items-center justify-center gap-8 pt-4">
 
                         <button
                             type="button"
-                            class="product-action-button edit-button"
                             data-action="edit"
-                            data-id="${productId}">
+                            data-id="${id}"
+                            class="inline-flex items-center gap-2 text-win-green font-label text-label-md">
+                            <span class="material-symbols-outlined">edit</span>
                             Edit
                         </button>
 
                         <button
                             type="button"
-                            class="product-action-button delete-button"
                             data-action="delete"
-                            data-id="${productId}">
+                            data-id="${id}"
+                            class="inline-flex items-center gap-2 text-error font-label text-label-md">
+                            <span class="material-symbols-outlined">delete</span>
                             Delete
                         </button>
 
-                        <button
-                            type="button"
-                            class="product-action-button selling-button"
-                            data-action="sell"
-                            data-id="${productId}">
-                            Selling
-                        </button>
-
                     </div>
-
                 </div>
-
             </article>
         `;
     }).join("");
 }
 
-// UPDATE HIDDEN SUMMARY VALUES
+/* =========================================
+   SUMMARY CARDS
+========================================= */
+
 function updateStatistics() {
-    const totalProductsElement =
-        document.getElementById("totalProducts");
+    const stockValue = products.reduce((total, product) => {
+        return total +
+            Number(product.stock_quantity || 0) *
+            Number(product.buying_price || 0);
+    }, 0);
 
-    const lowStockElement =
-        document.getElementById("lowStockProducts");
-
-    const stockCostElement =
-        document.getElementById("stockCostValue");
-
-    const lowStock = products.filter(product => {
+    const lowStockCount = products.filter(product => {
         const quantity = Number(product.stock_quantity || 0);
         const alertLevel = Number(product.low_stock_level || 0);
 
         return quantity <= alertLevel;
     }).length;
 
-    const stockCostValue = products.reduce(
-        (total, product) =>
-            total +
-            (
-                Number(product.stock_quantity || 0) *
-                Number(product.buying_price || 0)
-            ),
-        0
+    if (elements.stockValue) {
+        elements.stockValue.textContent =
+            `KSh ${formatMoney(stockValue)}`;
+    }
+
+    if (elements.lowStock) {
+        elements.lowStock.textContent =
+            `${lowStockCount} items`;
+    }
+}
+
+/* =========================================
+   EDIT PRODUCT
+========================================= */
+
+function openEditPanel(product) {
+    if (!elements.editPanel) return;
+
+    editingProductId = Number(product.id);
+    expandedProductId = null;
+
+    elements.editName.value = product.product_name || "";
+
+    const category = categories.find(item =>
+        String(item.id) === String(product.category_id)
     );
 
-    if (totalProductsElement) {
-        totalProductsElement.textContent = products.length;
-    }
+    elements.editCategory.value = category?.name || "";
 
-    if (lowStockElement) {
-        lowStockElement.textContent = lowStock;
-    }
+    elements.editStock.value = product.stock_quantity ?? 0;
+    elements.editAlert.value = product.low_stock_level ?? 5;
+    elements.buyingPrice.value = product.buying_price ?? 0;
+    elements.sellingPrice.value = product.selling_price ?? 0;
 
-    if (stockCostElement) {
-        stockCostElement.textContent =
-            `KSh ${formatMoney(stockCostValue)}`;
-    }
+    updateProfitPreview();
+
+    elements.editPanel.hidden = false;
+
+    elements.editPanel.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+
+    renderProducts();
 }
 
-// RESET FORM
-function resetForm() {
-    productForm.reset();
-
+function closeEditPanel() {
     editingProductId = null;
 
-    categorySelect.value = "";
+    if (elements.editPanel) {
+        elements.editPanel.hidden = true;
+    }
 
-    document.getElementById("buying_price").value = 0;
-    document.getElementById("stock_quantity").value = 0;
-    document.getElementById("low_stock_level").value = 5;
-
-    document.getElementById("formTitle").textContent = "Add New Product";
-
-    saveProductButton.textContent = "Add Product";
-    cancelEditButton.hidden = true;
-
-    formMessage.textContent = "";
-    formMessage.style.color = "";
+    elements.editForm?.reset();
+    updateProfitPreview();
 }
 
-// ADD OR UPDATE PRODUCT
-productForm.addEventListener("submit", async event => {
+function updateProfitPreview() {
+    const buying = Number(elements.buyingPrice?.value || 0);
+    const selling = Number(elements.sellingPrice?.value || 0);
+
+    if (elements.profit) {
+        elements.profit.textContent =
+            `KES ${formatMoney(selling - buying)}`;
+
+        elements.profit.classList.toggle(
+            "text-error",
+            selling < buying
+        );
+
+        elements.profit.classList.toggle(
+            "text-win-green",
+            selling >= buying
+        );
+    }
+}
+
+function adjustStock(amount) {
+    if (!elements.editStock) return;
+
+    const current = Number(elements.editStock.value || 0);
+
+    elements.editStock.value = Math.max(0, current + amount);
+}
+
+/* =========================================
+   CATEGORY NAME TO CATEGORY ID
+========================================= */
+
+function getCategoryId(categoryName) {
+    const name = String(categoryName || "").trim();
+
+    if (!name) return "";
+
+    const match = categories.find(category =>
+        String(category.name).trim().toLowerCase() === name.toLowerCase()
+    );
+
+    return match ? String(match.id) : null;
+}
+
+/* =========================================
+   SAVE PRODUCT EDIT
+========================================= */
+
+async function saveProductChanges(event) {
     event.preventDefault();
 
-    const wasEditing = Boolean(editingProductId);
+    if (!editingProductId) return;
+
+    const product = products.find(item =>
+        Number(item.id) === editingProductId
+    );
+
+    if (!product) return;
+
+    const productName = elements.editName.value.trim();
+    const categoryName = elements.editCategory.value.trim();
+    const categoryId = getCategoryId(categoryName);
+
+    if (!productName) {
+        alert("Please enter the product name.");
+        return;
+    }
+
+    if (categoryId === null) {
+        alert("Please enter a category that already exists, or leave it blank.");
+        return;
+    }
 
     const productData = {
-        product_name: document.getElementById("product_name").value.trim(),
-        category_id: categorySelect.value,
-        description: document.getElementById("description").value.trim(),
-        selling_price: document.getElementById("selling_price").value,
-        buying_price: document.getElementById("buying_price").value,
-        stock_quantity: document.getElementById("stock_quantity").value,
-        low_stock_level: document.getElementById("low_stock_level").value
+        product_name: productName,
+        category_id: categoryId,
+        description: product.description || "",
+        selling_price: elements.sellingPrice.value,
+        buying_price: elements.buyingPrice.value,
+        stock_quantity: elements.editStock.value,
+        low_stock_level: elements.editAlert.value
     };
 
-    saveProductButton.disabled = true;
-    saveProductButton.textContent = "Saving...";
-    formMessage.textContent = "";
+    if (
+        Number(productData.selling_price) < 0 ||
+        Number(productData.buying_price) < 0 ||
+        Number(productData.stock_quantity) < 0 ||
+        Number(productData.low_stock_level) < 0
+    ) {
+        alert("Prices, stock and low stock alert cannot be negative.");
+        return;
+    }
+
+    if (elements.saveEdit) {
+        elements.saveEdit.disabled = true;
+    }
 
     try {
-        const url = editingProductId
-            ? `/api/inventory/${editingProductId}`
-            : "/api/inventory";
+        const result = await apiRequest(
+            `/api/inventory/${editingProductId}`,
+            {
+                method: "PUT",
+                body: JSON.stringify(productData)
+            }
+        );
 
-        const method = editingProductId ? "PUT" : "POST";
-
-        const response = await fetch(url, {
-            method,
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(productData)
-        });
-
-        const result = await response.json();
-
-        if (!response.ok || !result.success) {
-            throw new Error(result.message || "Could not save product.");
-        }
-
-        resetForm();
+        closeEditPanel();
 
         await loadProducts();
 
-        showInventoryScreen();
-
-        tableMessage.style.color = "green";
-        tableMessage.textContent = result.message || "Product saved successfully.";
+        alert(result.message || "Product updated successfully.");
 
     } catch (error) {
-        formMessage.style.color = "red";
-        formMessage.textContent = error.message;
+        alert(error.message);
 
     } finally {
-        saveProductButton.disabled = false;
-
-        saveProductButton.textContent = wasEditing
-            ? "Update Product"
-            : "Add Product";
+        if (elements.saveEdit) {
+            elements.saveEdit.disabled = false;
+        }
     }
-});
-
-// EDIT PRODUCT
-function editProduct(product) {
-    editingProductId = product.id;
-
-    document.getElementById("product_name").value =
-        product.product_name || "";
-
-    categorySelect.value = product.category_id
-        ? String(product.category_id)
-        : "";
-
-    document.getElementById("description").value =
-        product.description || "";
-
-    document.getElementById("selling_price").value =
-        product.selling_price ?? 0;
-
-    document.getElementById("buying_price").value =
-        product.buying_price ?? 0;
-
-    document.getElementById("stock_quantity").value =
-        product.stock_quantity ?? 0;
-
-    document.getElementById("low_stock_level").value =
-        product.low_stock_level ?? 5;
-
-    document.getElementById("formTitle").textContent = "Edit Product";
-
-    saveProductButton.textContent = "Update Product";
-    cancelEditButton.hidden = false;
-
-    formMessage.style.color = "";
-    formMessage.textContent = "Editing " + product.product_name;
-
-    showProductScreen();
 }
 
-// DELETE PRODUCT
+/* =========================================
+   DELETE PRODUCT
+========================================= */
+
 async function deleteProduct(product, button) {
     const confirmed = confirm(
         `Are you sure you want to delete ${product.product_name}?`
@@ -596,309 +632,218 @@ async function deleteProduct(product, button) {
     button.disabled = true;
 
     try {
-        const response = await fetch(
+        const result = await apiRequest(
             `/api/inventory/${product.id}`,
             { method: "DELETE" }
         );
-
-        const result = await response.json();
-
-        if (!response.ok || !result.success) {
-            throw new Error(result.message || "Could not delete product.");
-        }
 
         if (Number(expandedProductId) === Number(product.id)) {
             expandedProductId = null;
         }
 
-        tableMessage.style.color = "green";
-        tableMessage.textContent =
-            result.message || "Product deleted successfully.";
+        if (Number(editingProductId) === Number(product.id)) {
+            closeEditPanel();
+        }
 
         await loadProducts();
 
+        alert(result.message || "Product deleted successfully.");
+
     } catch (error) {
-        tableMessage.style.color = "red";
-        tableMessage.textContent = error.message;
+        alert(error.message);
 
     } finally {
         button.disabled = false;
     }
 }
 
-// OPEN EXISTING SALES & POS WORKFLOW
-function openSellingWorkflow() {
-    window.location.href = "/sales.html";
-}
+/* =========================================
+   PRODUCT EVENTS
+========================================= */
 
-// PRODUCT CARD ACTIONS
-productsTableBody.addEventListener("click", async event => {
+function handleProductClick(event) {
     const button = event.target.closest("button[data-action]");
 
     if (!button) return;
 
     const action = button.dataset.action;
-    const productId = Number(button.dataset.id);
+    const id = Number(button.dataset.id);
 
-    const product = products.find(
-        item => Number(item.id) === productId
+    const product = products.find(item =>
+        Number(item.id) === id
     );
 
     if (!product) return;
 
     if (action === "toggle") {
         expandedProductId =
-            Number(expandedProductId) === productId
-                ? null
-                : productId;
+            Number(expandedProductId) === id ? null : id;
 
         renderProducts();
         return;
     }
 
     if (action === "edit") {
-        editProduct(product);
+        openEditPanel(product);
         return;
     }
 
     if (action === "delete") {
-        await deleteProduct(product, button);
-        return;
+        deleteProduct(product, button);
     }
+}
 
-    if (action === "sell") {
-        openSellingWorkflow();
-    }
-});
+/* =========================================
+   FILTER EVENTS
+========================================= */
 
-// CATEGORY FILTER CLICK
-categoryFilters.addEventListener("click", event => {
-    const button = event.target.closest(
-        "button[data-category-filter]"
-    );
+function handleCategoryClick(event) {
+    const button = event.target.closest("button[data-category]");
 
     if (!button) return;
 
-    selectedCategory = button.dataset.categoryFilter;
-
+    selectedCategory = button.dataset.category;
     expandedProductId = null;
 
-    renderCategoryFilters();
+    renderCategoryTabs();
     renderProducts();
-});
-
-// OPEN ADD PRODUCT SCREEN
-openAddProductButton.addEventListener("click", openNewProductForm);
-
-// BACK TO INVENTORY
-backToInventoryButton.addEventListener("click", () => {
-    if (editingProductId) {
-        resetForm();
-    }
-
-    showInventoryScreen();
-});
-
-// CANCEL EDIT
-cancelEditButton.addEventListener("click", () => {
-    resetForm();
-    showInventoryScreen();
-});
-
-// SEARCH PRODUCTS
-productSearch.addEventListener("input", () => {
-    expandedProductId = null;
-    renderProducts();
-});
-
-// LOG OUT
-if (logoutButton) {
-    logoutButton.addEventListener("click", async () => {
-        logoutButton.disabled = true;
-
-        try {
-            const response = await fetch("/api/auth/logout", {
-                method: "POST"
-            });
-
-            const result = await response.json();
-
-            if (response.ok && result.success) {
-                window.location.href = "/login.html";
-                return;
-            }
-
-            alert(result.message || "Could not log out.");
-
-        } catch (error) {
-            alert("Unable to connect to the server.");
-
-        } finally {
-            logoutButton.disabled = false;
-        }
-    });
 }
 
-// SHOW PULL-TO-REFRESH INDICATOR
-function showPullRefreshIndicator(message, refreshing = false) {
-    if (!pullRefreshIndicator || !pullRefreshText) return;
+/* =========================================
+   PULL TO REFRESH
+========================================= */
 
-    pullRefreshText.textContent = message;
-    pullRefreshIndicator.classList.add("visible");
+let touchStartY = 0;
+let pullDistance = 0;
+let refreshing = false;
 
-    if (refreshing) {
-        pullRefreshIndicator.classList.add("refreshing");
-    } else {
-        pullRefreshIndicator.classList.remove("refreshing");
-    }
-}
-
-// HIDE PULL-TO-REFRESH INDICATOR
-function hidePullRefreshIndicator() {
-    if (!pullRefreshIndicator) return;
-
-    pullRefreshIndicator.classList.remove(
-        "visible",
-        "refreshing"
-    );
-}
-
-// REFRESH INVENTORY DATA
-async function refreshInventoryDashboard() {
-    if (inventoryRefreshing) return;
-
-    inventoryRefreshing = true;
-
-    showPullRefreshIndicator("Refreshing inventory...", true);
-
-    try {
-        await loadCategories();
-        await loadProducts();
-
-        tableMessage.style.color = "green";
-        tableMessage.textContent = "Inventory updated successfully.";
-
-        showPullRefreshIndicator("Inventory updated successfully.");
-
-    } catch (error) {
-        console.error("Inventory refresh error:", error);
-
-        showPullRefreshIndicator("Refresh failed. Please try again.");
-
-        tableMessage.style.color = "red";
-        tableMessage.textContent = error.message;
-
-    } finally {
-        inventoryRefreshing = false;
-
-        setTimeout(() => {
-            hidePullRefreshIndicator();
-        }, 1200);
-    }
-}
-
-// PULL-DOWN-TO-REFRESH: TOUCH START
 document.addEventListener("touchstart", event => {
-    if (inventoryRefreshing) return;
-    if (!inventoryHomeView || inventoryHomeView.hidden) return;
-    if (window.scrollY > 0) return;
+    if (refreshing || window.scrollY > 0) return;
+    if (!elements.editPanel?.hidden) return;
 
     const target = event.target;
 
-    if (
-        target.closest("input") ||
-        target.closest("textarea") ||
-        target.closest("select") ||
-        target.closest("button") ||
-        target.closest(".mobile-bottom-nav")
-    ) {
-        return;
-    }
+    if (target.closest("input, textarea, select, button, a")) return;
 
     touchStartY = event.touches[0].clientY;
     pullDistance = 0;
-    pullRefreshTriggered = false;
-
 }, { passive: true });
 
-// PULL-DOWN-TO-REFRESH: TOUCH MOVE
 document.addEventListener("touchmove", event => {
-    if (!touchStartY || inventoryRefreshing) return;
-    if (window.scrollY > 0) return;
-
-    const currentY = event.touches[0].clientY;
+    if (!touchStartY || refreshing || window.scrollY > 0) return;
 
     pullDistance = Math.max(
         0,
-        currentY - touchStartY
+        event.touches[0].clientY - touchStartY
     );
-
-    if (pullDistance > 20 && pullRefreshIndicator) {
-        showPullRefreshIndicator(
-            pullDistance >= PULL_REFRESH_THRESHOLD
-                ? "Release to refresh inventory"
-                : "Pull down to refresh inventory"
-        );
-    }
-
 }, { passive: true });
 
-// PULL-DOWN-TO-REFRESH: TOUCH END
-document.addEventListener("touchend", () => {
-    if (!touchStartY || inventoryRefreshing) {
-        touchStartY = 0;
-        return;
-    }
+document.addEventListener("touchend", async () => {
+    if (!touchStartY) return;
 
-    if (
-        pullDistance >= PULL_REFRESH_THRESHOLD &&
-        !pullRefreshTriggered
-    ) {
-        pullRefreshTriggered = true;
-        refreshInventoryDashboard();
-    } else {
-        hidePullRefreshIndicator();
+    if (pullDistance >= 75 && !refreshing) {
+        refreshing = true;
+
+        try {
+            await loadCategories();
+            await loadProducts();
+        } catch (error) {
+            alert(error.message);
+        } finally {
+            refreshing = false;
+        }
     }
 
     touchStartY = 0;
     pullDistance = 0;
-
 }, { passive: true });
 
-// RESET GESTURE IF TOUCH IS CANCELLED
 document.addEventListener("touchcancel", () => {
     touchStartY = 0;
     pullDistance = 0;
-    pullRefreshTriggered = false;
-
-    hidePullRefreshIndicator();
-
 }, { passive: true });
 
-// INITIALIZE INVENTORY
+/* =========================================
+   EVENT LISTENERS
+========================================= */
+
+function bindEvents() {
+    elements.search?.addEventListener("input", () => {
+        expandedProductId = null;
+        renderProducts();
+    });
+
+    elements.categoryTabs?.addEventListener(
+        "click",
+        handleCategoryClick
+    );
+
+    elements.productList?.addEventListener(
+        "click",
+        handleProductClick
+    );
+
+    elements.editForm?.addEventListener(
+        "submit",
+        saveProductChanges
+    );
+
+    elements.closeEdit?.addEventListener(
+        "click",
+        closeEditPanel
+    );
+
+    elements.cancelEdit?.addEventListener(
+        "click",
+        closeEditPanel
+    );
+
+    elements.stockMinus?.addEventListener(
+        "click",
+        () => adjustStock(-1)
+    );
+
+    elements.stockPlus?.addEventListener(
+        "click",
+        () => adjustStock(1)
+    );
+
+    elements.buyingPrice?.addEventListener(
+        "input",
+        updateProfitPreview
+    );
+
+    elements.sellingPrice?.addEventListener(
+        "input",
+        updateProfitPreview
+    );
+}
+
+/* =========================================
+   INITIALIZE
+========================================= */
+
 async function initializeInventory() {
+    bindEvents();
+
+    if (elements.editPanel) {
+        elements.editPanel.hidden = true;
+    }
+
     try {
-        const authenticated = await loadAccount();
-
-        if (!authenticated) return;
-
         await loadCategories();
         await loadProducts();
 
-        showInventoryScreen();
-
     } catch (error) {
-        console.error(error);
+        console.error("Inventory initialization error:", error);
 
-        productsTableBody.innerHTML = `
-            <div class="inventory-empty">
-                ${escapeHTML(error.message)}
-            </div>
-        `;
-
-        formMessage.textContent = error.message;
-        formMessage.style.color = "red";
+        if (elements.productList) {
+            elements.productList.hidden = false;
+            elements.productList.innerHTML = `
+                <p class="p-4 text-center text-error">
+                    ${escapeHTML(error.message)}
+                </p>
+            `;
+        }
     }
 }
-
-initializeInventory();

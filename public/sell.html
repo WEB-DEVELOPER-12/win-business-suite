@@ -1,1302 +1,234 @@
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#000000">
-    <title>Add Sale | WIN Business Suite</title>
-
-    <style>
-        :root {
-            --page: #000;
-            --surface: #101010;
-            --surface-soft: #171717;
-            --border: #292929;
-            --text: #fff;
-            --muted: #929292;
-            --green: #00c98b;
-            --green-soft: rgba(0, 201, 139, .12);
-            --red: #ff5c68;
-            --amber: #e6ae45;
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            min-height: 100vh;
-            background: var(--page);
-            color: var(--text);
-            font-family: Inter, -apple-system, BlinkMacSystemFont,
-                "Segoe UI", Arial, sans-serif;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        button, input, select {
-            font: inherit;
-        }
-
-        button {
-            cursor: pointer;
-        }
-
-        button:disabled {
-            cursor: not-allowed;
-            opacity: .45;
-        }
-
-        .page {
-            width: min(100% - 28px, 650px);
-            margin: 0 auto;
-            padding: 16px 0 125px;
-        }
-
-        /* Header */
-
-        .topbar {
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 46px;
-            margin-bottom: 17px;
-        }
-
-        .back {
-            position: absolute;
-            left: 0;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 38px;
-            height: 38px;
-            display: grid;
-            place-items: center;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            background: var(--surface);
-            color: var(--text);
-            text-decoration: none;
-            font-size: 24px;
-        }
-
-        .heading {
-            margin: 0;
-            font-size: 19px;
-            font-weight: 800;
-        }
-
-        /* Search */
-
-        .search-wrap {
-            margin-bottom: 19px;
-        }
-
-        .search-box {
-            width: 100%;
-            height: 44px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 0 13px;
-            border: 1px solid var(--border);
-            border-radius: 11px;
-            background: var(--surface);
-        }
-
-        .search-icon {
-            color: var(--muted);
-            font-size: 19px;
-        }
-
-        .search-box input {
-            width: 100%;
-            height: 100%;
-            padding: 0;
-            border: 0;
-            outline: none;
-            background: transparent;
-            color: var(--text);
-            font-size: 13px;
-        }
-
-        .search-box input::placeholder,
-        .field-input::placeholder {
-            color: #777;
-        }
-
-        /* Section headings */
-
-        .section-heading {
-            margin: 0 0 10px;
-            font-size: 15px;
-            font-weight: 800;
-        }
-
-        /* Inventory product strips */
-
-        .product-list {
-            display: flex;
-            flex-direction: column;
-            gap: 7px;
-        }
-
-        .product-item {
-            min-height: 66px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding: 10px 11px;
-            border: 1px solid var(--border);
-            border-radius: 11px;
-            background: var(--surface);
-        }
-
-        .product-info {
-            min-width: 0;
-            flex: 1;
-        }
-
-        .product-name {
-            overflow: hidden;
-            margin: 0 0 5px;
-            color: var(--text);
-            font-size: 13px;
-            font-weight: 750;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .product-meta {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 7px;
-            color: var(--muted);
-            font-size: 11px;
-        }
-
-        .product-price {
-            color: var(--green);
-            font-weight: 750;
-        }
-
-        .product-stock {
-            color: var(--muted);
-        }
-
-        .add-button {
-            flex: 0 0 34px;
-            width: 34px;
-            height: 34px;
-            display: grid;
-            place-items: center;
-            border: 0;
-            border-radius: 9px;
-            background: var(--green);
-            color: #000;
-            font-size: 23px;
-            font-weight: 700;
-            line-height: 1;
-        }
-
-        .add-button:disabled {
-            background: #333;
-            color: #888;
-        }
-
-        /* Sale cards */
-
-        .sale-section {
-            margin-top: 21px;
-        }
-
-        .sale-list {
-            display: flex;
-            flex-direction: column;
-            gap: 9px;
-        }
-
-        .sale-card {
-            padding: 12px;
-            border: 1px solid var(--green);
-            border-radius: 12px;
-            background: var(--surface);
-            animation: reveal .18s ease;
-        }
-
-        @keyframes reveal {
-            from {
-                opacity: 0;
-                transform: translateY(-4px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .sale-card-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-        }
-
-        .sale-product-info {
-            min-width: 0;
-            flex: 1;
-        }
-
-        .sale-product-name {
-            overflow: hidden;
-            margin: 0 0 4px;
-            font-size: 13px;
-            font-weight: 800;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .sale-product-price {
-            color: var(--green);
-            font-size: 11px;
-            font-weight: 700;
-        }
-
-        .quantity-control {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-        }
-
-        .quantity-button {
-            width: 30px;
-            height: 30px;
-            display: grid;
-            place-items: center;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            background: var(--surface-soft);
-            color: var(--green);
-            font-size: 19px;
-            font-weight: 700;
-        }
-
-        .quantity-value {
-            min-width: 20px;
-            color: var(--text);
-            font-size: 13px;
-            font-weight: 800;
-            text-align: center;
-        }
-
-        .discount-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            margin-top: 12px;
-        }
-
-        .discount-row label {
-            color: var(--muted);
-            font-size: 11px;
-            font-weight: 650;
-        }
-
-        .discount-input {
-            width: 125px;
-            height: 35px;
-            padding: 0 9px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            outline: none;
-            background: var(--surface-soft);
-            color: var(--text);
-            font-size: 12px;
-            text-align: right;
-        }
-
-        .discount-input:focus {
-            border-color: var(--green);
-        }
-
-        .sale-total-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            margin-top: 11px;
-            padding-top: 10px;
-            border-top: 1px solid var(--border);
-        }
-
-        .sale-total-row span {
-            color: var(--muted);
-            font-size: 12px;
-            font-weight: 650;
-        }
-
-        .sale-total-row strong {
-            color: var(--green);
-            font-size: 14px;
-            font-weight: 850;
-        }
-
-        .remove-button {
-            margin-top: 9px;
-            padding: 0;
-            border: 0;
-            background: transparent;
-            color: var(--red);
-            font-size: 10px;
-            font-weight: 650;
-        }
-
-        /* Customer and payment */
-
-        .customer-section {
-            display: none;
-            margin-top: 17px;
-            padding: 13px;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            background: var(--surface);
-        }
-
-        .customer-section.visible {
-            display: block;
-        }
-
-        .customer-section h3,
-        .payment-section h3 {
-            margin: 0 0 10px;
-            font-size: 13px;
-            font-weight: 800;
-        }
-
-        .compact-field {
-            margin-top: 11px;
-        }
-
-        .compact-field label {
-            display: block;
-            margin-bottom: 6px;
-            color: var(--muted);
-            font-size: 11px;
-            font-weight: 650;
-        }
-
-        .field-input,
-        .field-select {
-            width: 100%;
-            min-height: 39px;
-            padding: 0 10px;
-            border: 1px solid var(--border);
-            border-radius: 9px;
-            outline: none;
-            background: var(--surface-soft);
-            color: var(--text);
-            font-size: 12px;
-        }
-
-        .field-input:focus,
-        .field-select:focus {
-            border-color: var(--green);
-        }
-
-        .hint {
-            margin-top: 6px;
-            color: var(--muted);
-            font-size: 10px;
-            line-height: 1.45;
-        }
-
-        .payment-section {
-            margin-top: 13px;
-            padding-top: 12px;
-            border-top: 1px solid var(--border);
-        }
-
-        .payment-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 9px;
-        }
-
-        .payment-grid .compact-field {
-            margin-top: 0;
-        }
-
-        .reference-field {
-            margin-top: 10px;
-        }
-
-        /* Messages */
-
-        .message {
-            display: none;
-            padding: 10px 11px;
-            margin-top: 13px;
-            border: 1px solid var(--border);
-            border-radius: 9px;
-            font-size: 11px;
-            line-height: 1.5;
-        }
-
-        .message.show {
-            display: block;
-        }
-
-        .message.error {
-            border-color: rgba(255, 92, 104, .4);
-            background: rgba(255, 92, 104, .09);
-            color: #ff8b94;
-        }
-
-        .message.success {
-            border-color: rgba(0, 201, 139, .35);
-            background: var(--green-soft);
-            color: var(--green);
-        }
-
-        .message.warning {
-            border-color: rgba(230, 174, 69, .4);
-            background: rgba(230, 174, 69, .08);
-            color: var(--amber);
-        }
-
-        /* Loading and empty states */
-
-        .loading,
-        .empty-state {
-            padding: 22px 12px;
-            color: var(--muted);
-            font-size: 12px;
-            text-align: center;
-        }
-
-        .empty-state {
-            border: 1px solid var(--border);
-            border-radius: 11px;
-            background: var(--surface);
-        }
-
-        /* Fixed checkout */
-
-        .checkout-bar {
-            position: fixed;
-            z-index: 20;
-            right: 0;
-            bottom: 0;
-            left: 0;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 11px max(14px, calc((100vw - 620px) / 2));
-            padding-bottom: calc(11px + env(safe-area-inset-bottom));
-            border-top: 1px solid var(--border);
-            background: #0c0c0c;
-        }
-
-        .checkout-total {
-            min-width: 0;
-        }
-
-        .checkout-total span {
-            display: block;
-            margin-bottom: 3px;
-            color: var(--muted);
-            font-size: 10px;
-        }
-
-        .checkout-total strong {
-            color: var(--green);
-            font-size: 17px;
-            font-weight: 850;
-            white-space: nowrap;
-        }
-
-        .complete-button {
-            min-width: 145px;
-            min-height: 43px;
-            padding: 0 15px;
-            border: 0;
-            border-radius: 10px;
-            background: var(--green);
-            color: #000;
-            font-size: 12px;
-            font-weight: 850;
-        }
-
-        [hidden] {
-            display: none !important;
-        }
-
-        @media (max-width: 420px) {
-            .page {
-                width: calc(100% - 22px);
-            }
-
-            .payment-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .complete-button {
-                min-width: 135px;
-                padding: 0 10px;
-            }
-
-            .discount-input {
-                width: 112px;
-            }
-        }
-    </style>
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New Sale — WIN Business Suite</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#000000',
+        'on-background': '#FFFFFF',
+        'surface': '#101010',
+        'on-surface': '#FFFFFF',
+        'surface-elevated': '#1C1B1B',
+        'on-surface-elevated': '#E5E2E1',
+        'surface-inactive': '#161616',
+        'on-surface-muted': '#929090',
+        'on-surface-subtle': '#787776',
+        'win-green': '#00C98B',
+        'on-win-green': '#002113',
+        'win-green-tint': '#003824',
+        'outline': '#313030',
+        'outline-subtle': '#1C1B1B',
+        'warning': '#FFB693',
+        'on-warning': '#351000',
+        'error': '#FF5449',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'metric': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'metric-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'metric-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
 </head>
+<body class="bg-background text-on-background font-body antialiased">
 
-<body>
-    <main class="page">
+  <div class="min-h-[884px] bg-background text-on-background flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
 
-        <header class="topbar">
-            <a href="/sales.html" class="back" aria-label="Back to Sales">←</a>
-            <h1 class="heading">Add Sale</h1>
-        </header>
+    <!-- Contextual Task Flow Header -->
+    <header class="px-page-margin pt-gutter-lg pb-gutter-md flex items-center gap-gutter-md">
+      <button type="button" aria-label="Back to Sales" class="inline-flex items-center justify-center w-10 h-10 rounded-DEFAULT bg-surface border border-outline-subtle text-on-surface">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      </button>
+      <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-background">New Sale</h1>
+    </header>
 
-        <div class="search-wrap">
-            <div class="search-box">
-                <span class="search-icon">⌕</span>
-                <input
-                    id="productSearch"
-                    type="search"
-                    placeholder="Search product or category..."
-                    autocomplete="off"
-                >
+    <!-- Main Form Content -->
+    <main class="px-page-margin pb-gutter-xl flex-1 flex flex-col gap-gutter-md">
+
+      <form id="new-sale-form" class="flex flex-col gap-gutter-md">
+
+        <!-- Product & Quantity Card -->
+        <section aria-label="Product details" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-subtle rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="sale-product" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Product</label>
+            <select id="sale-product" data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-win-green focus:ring-0 focus:outline-none">
+              <option value data-sell="0" data-buy="0" data-stock="0">Select a product...</option>
+            </select>
+            <span id="stock-hint" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">0 in stock · Buy KES 0 per unit</span>
+          </div>
+
+          <!-- Quantity & Unit Price -->
+          <div class="grid grid-cols-2 gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="sale-qty" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Quantity</label>
+              <div class="flex items-center bg-surface-elevated border border-outline rounded-DEFAULT overflow-hidden">
+                <button type="button" id="qty-minus" aria-label="Decrease quantity" class="px-gutter-md py-gutter-sm text-on-surface-muted hover:text-on-surface">
+                  <span class="material-symbols-outlined" aria-hidden="true">remove</span>
+                </button>
+                <input id="sale-qty" type="number" min="1" value="1" data-design-text-token="body-md" class="w-full bg-transparent border-0 p-0 text-center font-body text-body-md text-on-surface tabular-nums focus:ring-0 focus:outline-none">
+                <button type="button" id="qty-plus" aria-label="Increase quantity" class="px-gutter-md py-gutter-sm text-on-surface-muted hover:text-on-surface">
+                  <span class="material-symbols-outlined" aria-hidden="true">add</span>
+                </button>
+              </div>
             </div>
-        </div>
 
-        <h2 class="section-heading">Products</h2>
-
-        <div id="loading" class="loading">
-            Loading your inventory...
-        </div>
-
-        <div id="productList" class="product-list" hidden></div>
-
-        <div id="emptyState" class="empty-state" hidden>
-            No products found.
-        </div>
-
-        <section id="saleSection" class="sale-section" hidden>
-            <h2 class="section-heading">Selected Products</h2>
-            <div id="saleList" class="sale-list"></div>
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="sale-price" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Selling Price (KES)</label>
+              <input id="sale-price" type="number" min="0" value="0" data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface tabular-nums focus:border-win-green focus:ring-0 focus:outline-none">
+            </div>
+          </div>
         </section>
 
-        <section id="customerSection" class="customer-section">
+        <!-- Payment Method Card -->
+        <section aria-label="Payment method" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-subtle rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Payment Method</span>
+            <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="bg-surface-elevated border border-outline rounded-md p-gutter-xs">
+              <div role="tablist" aria-label="Payment method" class="grid grid-cols-3 gap-gutter-xs">
+                <button type="button" role="tab" data-method="Cash" aria-selected="true" class="px-gutter-md py-gutter-xs rounded-DEFAULT bg-win-green-tint text-win-green whitespace-nowrap">
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Cash</span>
+                </button>
+                <button type="button" role="tab" data-method="M-PESA" aria-selected="false" class="px-gutter-md py-gutter-xs rounded-DEFAULT text-on-surface-muted whitespace-nowrap">
+                  <span data-design-text-token="label-md" class="font-label text-label-md">M-PESA</span>
+                </button>
+                <button type="button" role="tab" data-method="Credit" aria-selected="false" class="px-gutter-md py-gutter-xs rounded-DEFAULT text-on-surface-muted whitespace-nowrap">
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Credit</span>
+                </button>
+              </div>
+            </div>
+          </div>
 
-            <h3>Customer</h3>
-
-            <div class="compact-field">
-                <label for="customerName">Customer name (optional)</label>
-                <input
-                    id="customerName"
-                    class="field-input"
-                    type="text"
-                    list="customerSuggestions"
-                    placeholder="Search registered customers"
-                    autocomplete="off"
-                >
-                <datalist id="customerSuggestions"></datalist>
-
-                <div class="hint">
-                    Select a registered debtor to link this sale to their account.
-                    Unpaid balances require a registered customer with credit enabled.
-                </div>
+          <!-- Revealed when Credit is selected -->
+          <div id="credit-fields" hidden class="flex flex-col gap-gutter-md pt-gutter-xs border-t border-outline-subtle">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="sale-debtor" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Debtor Account</label>
+              <select id="sale-debtor" data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-win-green focus:ring-0 focus:outline-none">
+                <option value>Select a debtor...</option>
+              </select>
             </div>
 
-            <div class="payment-section">
-                <h3>Payment</h3>
-
-                <div class="payment-grid">
-                    <div class="compact-field">
-                        <label for="paymentMethod">Payment method</label>
-                        <select id="paymentMethod" class="field-select">
-                            <option value="cash">Cash</option>
-                            <option value="mpesa">M-Pesa</option>
-                            <option value="bank_transfer">Bank transfer</option>
-                            <option value="other">Other</option>
-                        </select>
-                    </div>
-
-                    <div class="compact-field">
-                        <label for="amountReceived">Amount received (KSh)</label>
-                        <input
-                            id="amountReceived"
-                            class="field-input"
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            value="0"
-                            placeholder="Amount received"
-                        >
-                    </div>
-                </div>
-
-                <div id="referenceField" class="compact-field reference-field" hidden>
-                    <label for="paymentReference">Payment reference (optional)</label>
-                    <input
-                        id="paymentReference"
-                        class="field-input"
-                        type="text"
-                        maxlength="100"
-                        placeholder="Enter M-Pesa or bank reference"
-                    >
-                </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="sale-paid-now" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Amount Paid Now (KES)</label>
+              <input id="sale-paid-now" type="number" min="0" value="0" data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface tabular-nums focus:border-win-green focus:ring-0 focus:outline-none">
             </div>
+          </div>
+
+          <!-- Sale Date & Discount -->
+          <div class="grid grid-cols-2 gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="sale-date" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Sale Date</label>
+              <input id="sale-date" type="text" placeholder="Select date" data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface tabular-nums placeholder:text-on-surface-subtle focus:border-win-green focus:ring-0 focus:outline-none">
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="sale-discount" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Discount (KES)</label>
+              <input id="sale-discount" type="number" min="0" value="0" data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface tabular-nums focus:border-win-green focus:ring-0 focus:outline-none">
+            </div>
+          </div>
         </section>
 
-        <div id="message" class="message" role="status" aria-live="polite"></div>
+        <!-- Live Sale Summary Card -->
+        <section aria-label="Sale summary" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-subtle rounded-md p-gutter-lg flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Total Sale</span>
+            <p id="summary-total" data-design-text-token="metric-lg" class="font-metric text-metric-lg text-win-green tabular-nums">KES 0</p>
+          </div>
+
+          <div class="flex flex-col items-end gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Est. Profit</span>
+            <p id="summary-profit" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">+KES 0</p>
+          </div>
+        </section>
+
+        <!-- Confirmation Message (shown after submit) -->
+        <div id="sale-saved-banner" hidden class="bg-win-green-tint border border-win-green rounded-md px-gutter-lg py-gutter-md flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-win-green" aria-hidden="true">check_circle</span>
+          <span id="sale-saved-text" data-design-text-token="label-lg" class="font-label text-label-lg text-win-green">Sale recorded — KES 0</span>
+        </div>
+
+        <!-- Primary Submit Button -->
+        <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-win-green text-on-win-green px-gutter-lg py-gutter-md rounded-md transition-opacity duration-state-change ease-state-change hover:opacity-90">
+          <span class="material-symbols-outlined" aria-hidden="true">check</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Record Sale</span>
+        </button>
+
+      </form>
 
     </main>
 
-    <footer class="checkout-bar">
-        <div class="checkout-total">
-            <span>Total price</span>
-            <strong id="checkoutTotal">KSh 0.00</strong>
-        </div>
+  </div>
 
-        <button
-            id="completeButton"
-            class="complete-button"
-            type="button"
-            disabled
-        >
-            Complete Sale
-        </button>
-    </footer>
+  <script src="/js/sell.js"></script>
 
-    <script>
-        const productList = document.getElementById("productList");
-        const loading = document.getElementById("loading");
-        const emptyState = document.getElementById("emptyState");
-        const productSearch = document.getElementById("productSearch");
 
-        const saleSection = document.getElementById("saleSection");
-        const saleList = document.getElementById("saleList");
 
-        const customerSection = document.getElementById("customerSection");
-        const customerInput = document.getElementById("customerName");
-        const customerSuggestions = document.getElementById("customerSuggestions");
-
-        const paymentMethod = document.getElementById("paymentMethod");
-        const amountReceivedInput = document.getElementById("amountReceived");
-        const paymentReference = document.getElementById("paymentReference");
-        const referenceField = document.getElementById("referenceField");
-
-        const checkoutTotal = document.getElementById("checkoutTotal");
-        const completeButton = document.getElementById("completeButton");
-        const messageBox = document.getElementById("message");
-
-        let products = [];
-        let debtors = [];
-        let cart = new Map();
-
-        let paymentAmountEdited = false;
-        let submitting = false;
-
-        function money(value) {
-            return Number(value || 0).toLocaleString("en-KE", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            });
-        }
-
-        function roundMoney(value) {
-            return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
-        }
-
-        function escapeHTML(value) {
-            return String(value ?? "").replace(/[&<>"']/g, character => ({
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#39;"
-            })[character]);
-        }
-
-        function showMessage(message, type = "error") {
-            messageBox.textContent = message;
-            messageBox.className = `message show ${type}`;
-        }
-
-        function clearMessage() {
-            messageBox.textContent = "";
-            messageBox.className = "message";
-        }
-
-        async function apiRequest(url, options = {}) {
-            const response = await fetch(url, {
-                credentials: "same-origin",
-                ...options,
-                headers: {
-                    ...(options.headers || {}),
-                    ...(options.body ? {
-                        "Content-Type": "application/json"
-                    } : {})
-                }
-            });
-
-            if (response.status === 401) {
-                window.location.href = "/login.html";
-                throw new Error("Your session has expired. Please log in again.");
-            }
-
-            const data = await response.json().catch(() => ({}));
-
-            if (!response.ok || data.success === false) {
-                throw new Error(data.message || "Something went wrong.");
-            }
-
-            return data;
-        }
-
-        function extractProducts(data) {
-            if (Array.isArray(data)) return data;
-
-            return data.products ||
-                data.inventory ||
-                data.items ||
-                [];
-        }
-
-        function extractDebtors(data) {
-            if (Array.isArray(data)) return data;
-            return data.debtors || [];
-        }
-
-        function normalizeProduct(product) {
-            return {
-                id: Number(product.id),
-                name: product.product_name || product.name || "Unnamed product",
-                category: product.category_name || product.category || "",
-                price: Number(product.selling_price ?? product.price ?? 0),
-                stock: Number(product.stock_quantity ?? product.quantity ?? 0)
-            };
-        }
-
-        async function loadProducts() {
-            const data = await apiRequest("/api/inventory");
-
-            products = extractProducts(data)
-                .map(normalizeProduct)
-                .filter(product =>
-                    Number.isInteger(product.id) &&
-                    product.id > 0
-                );
-
-            renderProducts();
-        }
-
-        async function loadDebtors() {
-            const data = await apiRequest("/api/debtors");
-            debtors = extractDebtors(data);
-
-            customerSuggestions.innerHTML = "";
-
-            debtors.forEach(debtor => {
-                const option = document.createElement("option");
-                option.value = debtor.full_name || "";
-                customerSuggestions.appendChild(option);
-            });
-        }
-
-        function findCustomerByName(name) {
-            const cleanedName = name.trim().toLowerCase();
-
-            if (!cleanedName) return null;
-
-            return debtors.find(debtor =>
-                String(debtor.full_name || "").trim().toLowerCase() === cleanedName
-            ) || null;
-        }
-
-        function getCartTotals() {
-            let subtotal = 0;
-            let discount = 0;
-
-            for (const item of cart.values()) {
-                subtotal += item.quantity * item.price;
-                discount += item.discount;
-            }
-
-            subtotal = roundMoney(subtotal);
-            discount = roundMoney(discount);
-
-            const total = roundMoney(Math.max(0, subtotal - discount));
-            const received = roundMoney(Number(amountReceivedInput.value || 0));
-            const balance = roundMoney(Math.max(0, total - received));
-
-            return {
-                subtotal,
-                discount,
-                total,
-                received,
-                balance
-            };
-        }
-
-        function updateCheckout() {
-            const totals = getCartTotals();
-
-            checkoutTotal.textContent = `KSh ${money(totals.total)}`;
-
-            if (!paymentAmountEdited) {
-                amountReceivedInput.value = totals.total.toFixed(2);
-            }
-
-            completeButton.disabled =
-                cart.size === 0 ||
-                submitting ||
-                totals.total <= 0;
-        }
-
-        function renderProducts() {
-            const search = productSearch.value.trim().toLowerCase();
-
-            const filteredProducts = products.filter(product => {
-                return product.name.toLowerCase().includes(search) ||
-                    product.category.toLowerCase().includes(search);
-            });
-
-            productList.innerHTML = "";
-
-            if (filteredProducts.length === 0) {
-                productList.hidden = true;
-                emptyState.hidden = false;
-                return;
-            }
-
-            emptyState.hidden = true;
-            productList.hidden = false;
-
-            filteredProducts.forEach(product => {
-                const alreadyAdded = cart.has(product.id);
-                const item = document.createElement("article");
-
-                item.className = "product-item";
-
-                item.innerHTML = `
-                    <div class="product-info">
-                        <h3 class="product-name">
-                            ${escapeHTML(product.name)}
-                        </h3>
-
-                        <div class="product-meta">
-                            <span class="product-price">
-                                KSh ${money(product.price)}
-                            </span>
-
-                            <span class="product-stock">
-                                Stock: ${escapeHTML(product.stock)}
-                            </span>
-                        </div>
-                    </div>
-
-                    <button
-                        class="add-button"
-                        type="button"
-                        aria-label="Add ${escapeHTML(product.name)}"
-                        ${product.stock <= 0 ? "disabled" : ""}
-                    >
-                        ${alreadyAdded ? "✓" : "+"}
-                    </button>
-                `;
-
-                item.querySelector(".add-button").addEventListener("click", () => {
-                    addProduct(product);
-                });
-
-                productList.appendChild(item);
-            });
-        }
-
-        function addProduct(product) {
-            clearMessage();
-
-            if (product.stock <= 0) {
-                showMessage(`${product.name} is out of stock.`);
-                return;
-            }
-
-            if (cart.has(product.id)) {
-                const existing = cart.get(product.id);
-
-                if (existing.quantity + 1 > product.stock) {
-                    showMessage(`Only ${product.stock} units of ${product.name} are available.`);
-                    return;
-                }
-
-                existing.quantity += 1;
-            } else {
-                cart.set(product.id, {
-                    id: product.id,
-                    name: product.name,
-                    category: product.category,
-                    price: product.price,
-                    stock: product.stock,
-                    quantity: 1,
-                    discount: 0
-                });
-            }
-
-            customerSection.classList.add("visible");
-            paymentAmountEdited = false;
-
-            renderCart();
-            renderProducts();
-            updateCheckout();
-        }
-
-        function renderCart() {
-            saleList.innerHTML = "";
-
-            if (cart.size === 0) {
-                saleSection.hidden = true;
-                customerSection.classList.remove("visible");
-                return;
-            }
-
-            saleSection.hidden = false;
-            customerSection.classList.add("visible");
-
-            for (const item of cart.values()) {
-                const subtotal = roundMoney(item.quantity * item.price);
-                const total = roundMoney(Math.max(0, subtotal - item.discount));
-
-                const card = document.createElement("article");
-                card.className = "sale-card";
-                card.dataset.productId = item.id;
-
-                card.innerHTML = `
-                    <div class="sale-card-top">
-                        <div class="sale-product-info">
-                            <h3 class="sale-product-name">
-                                ${escapeHTML(item.name)}
-                            </h3>
-
-                            <div class="sale-product-price">
-                                KSh ${money(item.price)}
-                            </div>
-                        </div>
-
-                        <div class="quantity-control">
-                            <button
-                                class="quantity-button minus-button"
-                                type="button"
-                                aria-label="Decrease quantity"
-                            >−</button>
-
-                            <span class="quantity-value">
-                                ${item.quantity}
-                            </span>
-
-                            <button
-                                class="quantity-button plus-button"
-                                type="button"
-                                aria-label="Increase quantity"
-                                ${item.quantity >= item.stock ? "disabled" : ""}
-                            >+</button>
-                        </div>
-                    </div>
-
-                    <div class="discount-row">
-                        <label for="discount-${item.id}">Discount (KSh)</label>
-
-                        <input
-                            id="discount-${item.id}"
-                            class="discount-input"
-                            type="number"
-                            min="0"
-                            max="${subtotal}"
-                            step="0.01"
-                            value="${item.discount}"
-                            placeholder="0.00"
-                        >
-                    </div>
-
-                    <div class="sale-total-row">
-                        <span>Total</span>
-                        <strong>KSh ${money(total)}</strong>
-                    </div>
-
-                    <button class="remove-button" type="button">
-                        Remove product
-                    </button>
-                `;
-
-                card.querySelector(".minus-button").addEventListener("click", () => {
-                    changeQuantity(item.id, -1);
-                });
-
-                card.querySelector(".plus-button").addEventListener("click", () => {
-                    changeQuantity(item.id, 1);
-                });
-
-                card.querySelector(".discount-input").addEventListener("input", event => {
-                    const currentItem = cart.get(item.id);
-                    const value = Number(event.target.value || 0);
-                    const currentSubtotal = roundMoney(
-                        currentItem.quantity * currentItem.price
-                    );
-
-                    currentItem.discount = Math.max(
-                        0,
-                        Math.min(value, currentSubtotal)
-                    );
-
-                    if (value > currentSubtotal) {
-                        event.target.setCustomValidity(
-                            "Discount cannot exceed the product subtotal."
-                        );
-                    } else {
-                        event.target.setCustomValidity("");
-                    }
-
-                    const total = roundMoney(
-                        Math.max(0, currentSubtotal - currentItem.discount)
-                    );
-
-                    card.querySelector(".sale-total-row strong").textContent =
-                        `KSh ${money(total)}`;
-
-                    paymentAmountEdited = false;
-                    updateCheckout();
-                    clearMessage();
-                });
-
-                card.querySelector(".remove-button").addEventListener("click", () => {
-                    cart.delete(item.id);
-                    paymentAmountEdited = false;
-                    renderCart();
-                    renderProducts();
-                    updateCheckout();
-                    clearMessage();
-                });
-
-                saleList.appendChild(card);
-            }
-
-            updateCheckout();
-        }
-
-        function changeQuantity(productId, change) {
-            const item = cart.get(productId);
-
-            if (!item) return;
-
-            const nextQuantity = item.quantity + change;
-
-            if (nextQuantity < 1) return;
-
-            if (nextQuantity > item.stock) {
-                showMessage(`Only ${item.stock} units of ${item.name} are available.`);
-                return;
-            }
-
-            item.quantity = nextQuantity;
-
-            const subtotal = roundMoney(item.quantity * item.price);
-
-            if (item.discount > subtotal) {
-                item.discount = subtotal;
-            }
-
-            paymentAmountEdited = false;
-            renderCart();
-            renderProducts();
-            clearMessage();
-        }
-
-        function isCreditEnabled(customer) {
-            return customer.credit_enabled === true ||
-                Number(customer.credit_enabled) === 1;
-        }
-
-        function validateSale(totals, customer) {
-            if (cart.size === 0) {
-                return "Please add at least one product.";
-            }
-
-            for (const item of cart.values()) {
-                if (item.quantity <= 0 || item.quantity > item.stock) {
-                    return `Check the quantity for ${item.name}.`;
-                }
-
-                const subtotal = roundMoney(item.quantity * item.price);
-
-                if (
-                    !Number.isFinite(item.discount) ||
-                    item.discount < 0 ||
-                    item.discount > subtotal
-                ) {
-                    return `Enter a valid discount for ${item.name}.`;
-                }
-            }
-
-            if (!Number.isFinite(totals.received) || totals.received < 0) {
-                return "Enter a valid amount received.";
-            }
-
-            if (totals.received > totals.total) {
-                return "Amount received cannot exceed the sale total.";
-            }
-
-            if (totals.total <= 0) {
-                return "The sale total must be greater than zero.";
-            }
-
-            if (totals.balance > 0 && !customer) {
-                return "Select a registered customer before completing a sale with an unpaid balance.";
-            }
-
-            if (totals.balance > 0 && !isCreditEnabled(customer)) {
-                return "Credit is disabled for this customer. Enable credit in Debtor Management or collect full payment.";
-            }
-
-            return null;
-        }
-
-        async function completeSale() {
-            if (submitting) return;
-
-            clearMessage();
-
-            const totals = getCartTotals();
-            const customerName = customerInput.value.trim();
-            const customer = customerName
-                ? findCustomerByName(customerName)
-                : null;
-
-            const validationError = validateSale(totals, customer);
-
-            if (validationError) {
-                showMessage(validationError);
-                return;
-            }
-
-            const items = Array.from(cart.values()).map(item => ({
-                product_id: item.id,
-                quantity: item.quantity
-            }));
-
-            const payments = totals.received > 0
-                ? [{
-                    amount: totals.received,
-                    payment_method: paymentMethod.value,
-                    reference: paymentReference.value.trim()
-                }]
-                : [];
-
-            const payload = {
-                customer_id: customer ? Number(customer.id) : null,
-                items,
-                discount_amount: totals.discount,
-                notes: "",
-                payments
-            };
-
-            submitting = true;
-            completeButton.disabled = true;
-            completeButton.textContent = "Recording...";
-
-            try {
-                const result = await apiRequest("/api/sales", {
-                    method: "POST",
-                    body: JSON.stringify(payload)
-                });
-
-                const saleNumber = result.sale?.sale_number || "Recorded";
-
-                cart.clear();
-                customerInput.value = "";
-                amountReceivedInput.value = "0";
-                paymentReference.value = "";
-                paymentAmountEdited = false;
-
-                renderCart();
-                renderProducts();
-                updateCheckout();
-
-                showMessage(
-                    `Sale completed successfully! Sale number: ${saleNumber}`,
-                    "success"
-                );
-
-                try {
-                    await loadProducts();
-                } catch (refreshError) {
-                    showMessage(
-                        `Sale ${saleNumber} was saved, but inventory could not refresh. Reload the page to see the latest stock.`,
-                        "warning"
-                    );
-                }
-
-            } catch (error) {
-                showMessage(error.message || "Unable to complete the sale.");
-            } finally {
-                submitting = false;
-                completeButton.textContent = "Complete Sale";
-                updateCheckout();
-            }
-        }
-
-        productSearch.addEventListener("input", renderProducts);
-
-        amountReceivedInput.addEventListener("input", () => {
-            paymentAmountEdited = true;
-            clearMessage();
-            updateCheckout();
-        });
-
-        paymentMethod.addEventListener("change", () => {
-            referenceField.hidden =
-                paymentMethod.value !== "mpesa" &&
-                paymentMethod.value !== "bank_transfer";
-        });
-
-        completeButton.addEventListener("click", completeSale);
-
-        async function initialize() {
-            try {
-                await loadProducts();
-                loading.hidden = true;
-
-                if (products.length === 0) {
-                    productList.hidden = true;
-                    emptyState.hidden = false;
-                    emptyState.textContent =
-                        "No inventory products found. Add a product to Inventory first.";
-                }
-
-                try {
-                    await loadDebtors();
-                } catch (error) {
-                    console.error("Unable to load registered customers:", error);
-                }
-
-                updateCheckout();
-
-            } catch (error) {
-                loading.textContent = error.message;
-                loading.style.color = "#ff7b86";
-            }
-        }
-
-        initialize();
-    </script>
-</body>
-</html>
+</body></html>

@@ -1,50 +1,77 @@
-
 "use strict";
 
+/* =========================================
+   WIN BUSINESS SUITE — FINANCE DASHBOARD
+   Connects Finance UI to existing APIs.
+========================================= */
+
 document.addEventListener("DOMContentLoaded", () => {
-    const API_BASE = "/api/finance";
-    const PAGE_LIMIT = 100;
+    const API = "/api/finance";
+
+    const financeList = document.getElementById("finance-list");
+    const financeEmpty = document.getElementById("finance-empty");
+    const searchInput = document.getElementById("finance-search");
+    const tabs = document.querySelectorAll('[role="tab"][data-type]');
+
+    const summarySection = document.querySelector(
+        '[aria-label="Finance Summary"]'
+    );
+
+    const grossProfitElement = summarySection
+        ? summarySection.querySelector("div:first-child p")
+        : null;
+
+    const expensesElement = summarySection
+        ? summarySection.querySelector("div:last-child p")
+        : null;
 
     let transactions = [];
-    let currentFilter = "expense";
+    let activeType = "all";
     let searchTerm = "";
-    let expandedTransaction = null;
-    let loading = false;
-    let searchTimeout = null;
 
-    const $ = id => document.getElementById(id);
+    /* =========================================
+       HELPERS
+    ========================================= */
 
-    const elements = {
-        totalExpenses: $("totalExpenses"),
-        grossProfit: $("grossProfit"),
-        budgetStatus: $("budgetStatus"),
-        budgetStatusIcon: $("budgetStatusIcon"),
-        budgetStatusMessage: $("budgetStatusMessage"),
-        transactionSearch: $("transactionSearch"),
-        transactionList: $("transactionList"),
-        transactionEmptyState: $("transactionEmptyState"),
-        financeMessage: $("financeMessage"),
-        filterButtons: document.querySelectorAll("[data-filter]")
-    };
+    function formatKES(value) {
+        return new Intl.NumberFormat("en-KE", {
+            style: "currency",
+            currency: "KES",
+            minimumFractionDigits: 2
+        }).format(Number(value) || 0);
+    }
 
-    function money(value) {
-        return "KSh " + Number(value || 0).toLocaleString("en-KE", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, character => {
+            const entities = {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            };
+
+            return entities[character];
         });
     }
 
-    function escapeHtml(value) {
-        return String(value ?? "").replace(/[&<>"']/g, char => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;"
-        })[char]);
+    function formatDate(dateValue) {
+        if (!dateValue) return "Date unavailable";
+
+        const date = new Date(`${dateValue}`.slice(0, 10) + "T00:00:00");
+
+        if (Number.isNaN(date.getTime())) {
+            return escapeHTML(dateValue);
+        }
+
+        return new Intl.DateTimeFormat("en-KE", {
+            day: "numeric",
+            month: "short",
+            year: "numeric"
+        }).format(date);
     }
 
-    function getToday() {
+    function getKenyaToday() {
         const parts = new Intl.DateTimeFormat("en-CA", {
             timeZone: "Africa/Nairobi",
             year: "numeric",
@@ -61,147 +88,106 @@ document.addEventListener("DOMContentLoaded", () => {
         return `${values.year}-${values.month}-${values.day}`;
     }
 
-    function getMonthStart() {
-        return `${getToday().slice(0, 7)}-01`;
-    }
-
-    function formatDate(value) {
-        if (!value) return "Date unavailable";
-
-        const date = new Date(`${String(value).slice(0, 10)}T00:00:00`);
-
-        if (Number.isNaN(date.getTime())) {
-            return String(value);
-        }
-
-        return date.toLocaleDateString("en-KE", {
-            day: "numeric",
-            month: "short",
-            year: "numeric"
-        });
-    }
-
-    function showMessage(message, type = "error") {
-        if (!elements.financeMessage) return;
-
-        elements.financeMessage.textContent = message;
-        elements.financeMessage.className = `finance-message ${type}`;
-        elements.financeMessage.style.display = "block";
-    }
-
-    function clearMessage() {
-        if (!elements.financeMessage) return;
-
-        elements.financeMessage.textContent = "";
-        elements.financeMessage.className = "finance-message";
-        elements.financeMessage.style.display = "none";
-    }
-
-    async function apiRequest(url, options = {}) {
-        const response = await fetch(url, {
+    async function apiRequest(endpoint) {
+        const response = await fetch(endpoint, {
+            method: "GET",
             credentials: "same-origin",
-            ...options,
             headers: {
-                ...(options.headers || {}),
-                ...(options.body ? {
-                    "Content-Type": "application/json"
-                } : {})
+                Accept: "application/json"
             }
         });
+
+        if (response.status === 401) {
+            window.location.href = "/login.html";
+            throw new Error("Your session has expired. Please log in again.");
+        }
 
         let data;
 
         try {
             data = await response.json();
         } catch {
-            throw new Error("The server returned an unreadable response.");
+            throw new Error("The server returned an invalid response.");
         }
 
         if (!response.ok || data.success === false) {
             throw new Error(
-                data.message ||
-                data.error ||
-                "The request could not be completed."
+                data.message || "Unable to load finance information."
             );
         }
 
         return data;
     }
 
-    // ==========================================
-    // FINANCE SUMMARY
-    // ==========================================
+    function showMessage(message) {
+        if (financeEmpty) {
+            financeEmpty.textContent = message;
+            financeEmpty.classList.remove("hidden");
+        }
+
+        if (financeList) {
+            financeList.classList.add("hidden");
+            financeList.innerHTML = "";
+        }
+    }
+
+    /* =========================================
+       LOAD FINANCE SUMMARY
+    ========================================= */
 
     async function loadSummary() {
-        const params = new URLSearchParams({
-            start_date: getMonthStart(),
-            end_date: getToday()
-        });
-
-        const data = await apiRequest(
-            `${API_BASE}/summary?${params.toString()}`
-        );
-
-        const summary = data.summary || {};
-
-        const expenses = Number(summary.expenses || 0);
-        const grossProfit = Number(summary.gross_profit || 0);
-
-        elements.totalExpenses.textContent = money(expenses);
-        elements.grossProfit.textContent = money(grossProfit);
-
-        updateBudgetStatus(expenses, grossProfit);
-    }
-
-    function updateBudgetStatus(expenses, grossProfit) {
-        if (!elements.budgetStatus || !elements.budgetStatusMessage) {
-            return;
-        }
-
-        const isGood = expenses <= grossProfit;
-
-        elements.budgetStatus.classList.toggle("good", isGood);
-        elements.budgetStatus.classList.toggle("warning", !isGood);
-
-        if (elements.budgetStatusIcon) {
-            elements.budgetStatusIcon.textContent = isGood ? "✓" : "!";
-        }
-
-        elements.budgetStatusMessage.textContent = isGood
-            ? "Your budget is good"
-            : "Expense is higher than your profit";
-    }
-
-    // ==========================================
-    // LOAD TRANSACTIONS
-    // ==========================================
-
-    async function loadTransactions() {
-        if (loading) return;
-
-        loading = true;
-        clearMessage();
-
-        if (elements.transactionList) {
-            elements.transactionList.innerHTML =
-                '<div class="empty-state">Loading transactions...</div>';
-        }
-
         try {
-            const params = new URLSearchParams({
-                page: "1",
-                limit: String(PAGE_LIMIT),
-                status: "active",
-                start_date: getMonthStart(),
-                end_date: getToday()
-            });
+            const data = await apiRequest(`${API}/summary`);
 
-            if (searchTerm) {
-                params.set("search", searchTerm);
+            const summary = data.summary || {};
+
+            if (grossProfitElement) {
+                grossProfitElement.textContent = formatKES(
+                    summary.gross_profit
+                );
             }
 
+            if (expensesElement) {
+                expensesElement.textContent = formatKES(
+                    summary.expenses
+                );
+            }
+
+        } catch (error) {
+            console.error("Finance summary error:", error);
+
+            if (grossProfitElement) {
+                grossProfitElement.textContent = "Unavailable";
+            }
+
+            if (expensesElement) {
+                expensesElement.textContent = "Unavailable";
+            }
+        }
+    }
+
+    /* =========================================
+       LOAD CASHFLOW TRANSACTIONS
+    ========================================= */
+
+    async function loadTransactions() {
+        if (!financeList || !financeEmpty) return;
+
+        try {
+            showMessage("Loading cashflow entries...");
+
+            const today = getKenyaToday();
+
+            const params = new URLSearchParams({
+                start_date: "2000-01-01",
+                end_date: today,
+                page: "1",
+                limit: "100",
+                status: "active"
+            });
+
             const data = await apiRequest(
-                `${API_BASE}/transactions?${params.toString()}`
+                `${API}/transactions?${params.toString()}`
             );
 
             transactions = Array.isArray(data.transactions)
@@ -209,270 +195,230 @@ document.addEventListener("DOMContentLoaded", () => {
                 : [];
 
             renderTransactions();
+
         } catch (error) {
-            transactions = [];
+            console.error("Finance transactions error:", error);
 
-            if (elements.transactionList) {
-                elements.transactionList.innerHTML = "";
-            }
-
-            if (elements.transactionEmptyState) {
-                elements.transactionEmptyState.style.display = "block";
-                elements.transactionEmptyState.textContent =
-                    "Unable to load transactions. Please try again.";
-            }
-
-            showMessage(error.message);
-        } finally {
-            loading = false;
+            showMessage(
+                error.message || "Unable to load cashflow entries."
+            );
         }
     }
 
-    // ==========================================
-    // FILTERS
-    // ==========================================
+    /* =========================================
+       FILTER TRANSACTIONS
+    ========================================= */
 
     function getFilteredTransactions() {
         return transactions.filter(transaction => {
-            return currentFilter === "all" ||
-                transaction.type === currentFilter;
+            const type = String(transaction.type || "").toLowerCase();
+
+            const matchesType =
+                activeType === "all" || type === activeType;
+
+            const searchableText = [
+                transaction.category,
+                transaction.description,
+                transaction.reference,
+                transaction.payment_method
+            ]
+                .join(" ")
+                .toLowerCase();
+
+            const matchesSearch = searchableText.includes(
+                searchTerm.toLowerCase()
+            );
+
+            return matchesType && matchesSearch;
         });
     }
 
-    function updateFilterButtons() {
-        elements.filterButtons.forEach(button => {
-            const active = button.dataset.filter === currentFilter;
-
-            button.classList.toggle("active", active);
-            button.setAttribute("aria-pressed", String(active));
-        });
-    }
-
-    // ==========================================
-    // RENDER TRANSACTIONS
-    // ==========================================
+    /* =========================================
+       RENDER TRANSACTIONS
+    ========================================= */
 
     function renderTransactions() {
-        if (!elements.transactionList) return;
+        if (!financeList || !financeEmpty) return;
 
         const filtered = getFilteredTransactions();
 
-        elements.transactionList.innerHTML = "";
+        financeList.innerHTML = "";
 
-        if (!filtered.length) {
-            if (elements.transactionEmptyState) {
-                elements.transactionEmptyState.style.display = "block";
-                elements.transactionEmptyState.textContent =
-                    searchTerm
-                        ? "No transactions match your search."
-                        : "No transactions found for this month.";
-            }
+        if (filtered.length === 0) {
+            financeList.classList.add("hidden");
+            financeEmpty.textContent = transactions.length === 0
+                ? "No cashflow entries yet."
+                : "No matching cashflow entries.";
 
+            financeEmpty.classList.remove("hidden");
             return;
         }
 
-        if (elements.transactionEmptyState) {
-            elements.transactionEmptyState.style.display = "none";
-        }
+        financeEmpty.classList.add("hidden");
+        financeList.classList.remove("hidden");
 
         filtered.forEach(transaction => {
-            elements.transactionList.appendChild(
-                createTransactionElement(transaction)
+            const type = String(transaction.type || "").toLowerCase();
+            const isIncome = type === "income";
+
+            const amount = Number(transaction.amount) || 0;
+
+            const category = escapeHTML(
+                transaction.category || "Uncategorized"
             );
+
+            const description = escapeHTML(
+                transaction.description || category
+            );
+
+            const paymentMethod = escapeHTML(
+                formatPaymentMethod(transaction.payment_method)
+            );
+
+            const reference = transaction.reference
+                ? `<span class="text-xs text-gray-500">Ref: ${escapeHTML(transaction.reference)}</span>`
+                : "";
+
+            const date = escapeHTML(
+                formatDate(transaction.transaction_date)
+            );
+
+            const item = document.createElement("article");
+
+            item.className = [
+                "flex",
+                "items-center",
+                "justify-between",
+                "gap-3",
+                "rounded-xl",
+                "border",
+                "border-white/10",
+                "bg-[#101010]",
+                "p-3",
+                "mb-2"
+            ].join(" ");
+
+            item.innerHTML = `
+                <div class="flex min-w-0 items-center gap-3">
+
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
+                        isIncome
+                            ? "bg-green-500/10 text-green-400"
+                            : "bg-red-500/10 text-red-400"
+                    }">
+                        <span class="text-lg font-bold">
+                            ${isIncome ? "+" : "−"}
+                        </span>
+                    </div>
+
+                    <div class="min-w-0">
+                        <p class="truncate text-sm font-semibold text-white">
+                            ${description}
+                        </p>
+
+                        <p class="mt-1 truncate text-xs text-gray-400">
+                            ${category} · ${date}
+                        </p>
+
+                        <div class="mt-1 flex flex-wrap items-center gap-2">
+                            <span class="text-xs text-gray-500">
+                                ${paymentMethod}
+                            </span>
+                            ${reference}
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="shrink-0 text-right">
+                    <p class="text-sm font-bold ${
+                        isIncome ? "text-green-400" : "text-red-400"
+                    }">
+                        ${isIncome ? "+" : "−"}${formatKES(amount)}
+                    </p>
+
+                    <p class="mt-1 text-xs ${
+                        isIncome ? "text-green-400" : "text-red-400"
+                    }">
+                        ${isIncome ? "Income" : "Expense"}
+                    </p>
+                </div>
+            `;
+
+            financeList.appendChild(item);
         });
     }
 
-    function createTransactionElement(transaction) {
-        const wrapper = document.createElement("div");
+    /* =========================================
+       PAYMENT METHOD FORMAT
+    ========================================= */
 
-        const type = transaction.type === "income" ? "income" : "expense";
-        const key = `${type}-${transaction.id}`;
-        const isExpanded = expandedTransaction === key;
+    function formatPaymentMethod(method) {
+        const methods = {
+            cash: "Cash",
+            mpesa: "M-PESA",
+            bank_transfer: "Bank Transfer",
+            other: "Other"
+        };
 
-        wrapper.className = [
-            "transaction-card",
-            isExpanded ? "expanded" : ""
-        ].filter(Boolean).join(" ");
+        const key = String(method || "").toLowerCase();
 
-        wrapper.innerHTML = `
-            <button
-                type="button"
-                class="transaction-main"
-                aria-expanded="${isExpanded}"
-            >
-                <span class="transaction-info">
-                    <span class="transaction-name">
-                        ${escapeHtml(transaction.description || transaction.category || "Transaction")}
-                    </span>
+        return methods[key] || "Payment method unavailable";
+    }
 
-                    <span class="transaction-category">
-                        ${escapeHtml(transaction.category || "Uncategorized")}
-                    </span>
-                </span>
+    /* =========================================
+       SEARCH
+    ========================================= */
 
-                <span class="transaction-amount ${type}">
-                    ${type === "income" ? "+" : "-"}${money(transaction.amount)}
-                </span>
-            </button>
-
-            ${isExpanded ? `
-                <div class="transaction-details">
-                    <span class="added-date">
-                        Added: ${escapeHtml(formatDate(transaction.transaction_date))}
-                    </span>
-
-                    <button
-                        type="button"
-                        class="delete-button"
-                        data-action="void"
-                        data-id="${Number(transaction.id)}"
-                        data-type="${type}"
-                    >
-                        Delete
-                    </button>
-                </div>
-            ` : ""}
-        `;
-
-        const mainButton = wrapper.querySelector(".transaction-main");
-
-        mainButton.addEventListener("click", () => {
-            expandedTransaction =
-                expandedTransaction === key ? null : key;
-
+    if (searchInput) {
+        searchInput.addEventListener("input", () => {
+            searchTerm = searchInput.value.trim();
             renderTransactions();
         });
+    }
 
-        const deleteButton = wrapper.querySelector(".delete-button");
+    /* =========================================
+       INCOME / EXPENSE TABS
+    ========================================= */
 
-        if (deleteButton) {
-            deleteButton.addEventListener("click", () => {
-                voidTransaction(
-                    Number(deleteButton.dataset.id),
-                    deleteButton.dataset.type
+    tabs.forEach(tab => {
+        tab.addEventListener("click", () => {
+            activeType = String(
+                tab.dataset.type || "all"
+            ).toLowerCase();
+
+            tabs.forEach(otherTab => {
+                const selected = otherTab === tab;
+
+                otherTab.setAttribute(
+                    "aria-selected",
+                    selected ? "true" : "false"
+                );
+
+                otherTab.classList.toggle(
+                    "bg-white",
+                    selected
+                );
+
+                otherTab.classList.toggle(
+                    "text-black",
+                    selected
+                );
+
+                otherTab.classList.toggle(
+                    "text-gray-400",
+                    !selected
                 );
             });
-        }
 
-        return wrapper;
-    }
-
-    // ==========================================
-    // DELETE / VOID TRANSACTION
-    // ==========================================
-
-    async function voidTransaction(id, type) {
-        const label = type === "income" ? "income" : "expense";
-
-        const confirmed = window.confirm(
-            `Are you sure you want to delete this ${label} record?\n\n` +
-            "The record will be voided and preserved in your financial history."
-        );
-
-        if (!confirmed) return;
-
-        const reason = window.prompt(
-            "Enter the reason for deleting this record:"
-        );
-
-        if (reason === null) return;
-
-        if (!reason.trim()) {
-            showMessage("Please enter a reason before continuing.");
-            return;
-        }
-
-        if (reason.trim().length > 500) {
-            showMessage("The reason must not exceed 500 characters.");
-            return;
-        }
-
-        try {
-            clearMessage();
-
-            await apiRequest(
-                `${API_BASE}/${type === "income" ? "income" : "expenses"}/${id}/void`,
-                {
-                    method: "POST",
-                    body: JSON.stringify({
-                        reason: reason.trim()
-                    })
-                }
-            );
-
-            expandedTransaction = null;
-
-            showMessage(
-                `${label.charAt(0).toUpperCase() + label.slice(1)} record deleted successfully.`,
-                "success"
-            );
-
-            await Promise.all([
-                loadTransactions(),
-                loadSummary()
-            ]);
-        } catch (error) {
-            showMessage(error.message);
-        }
-    }
-
-    // ==========================================
-    // FILTER EVENTS
-    // ==========================================
-
-    elements.filterButtons.forEach(button => {
-        button.addEventListener("click", () => {
-            const filter = button.dataset.filter;
-
-            if (!["expense", "income", "all"].includes(filter)) {
-                return;
-            }
-
-            currentFilter = filter;
-            expandedTransaction = null;
-
-            updateFilterButtons();
             renderTransactions();
         });
     });
 
-    // ==========================================
-    // SEARCH EVENTS
-    // ==========================================
+    /* =========================================
+       INITIALIZE FINANCE DASHBOARD
+    ========================================= */
 
-    if (elements.transactionSearch) {
-        elements.transactionSearch.addEventListener("input", () => {
-            clearTimeout(searchTimeout);
-
-            searchTimeout = setTimeout(() => {
-                searchTerm = elements.transactionSearch.value.trim();
-                expandedTransaction = null;
-                loadTransactions();
-            }, 300);
-        });
-    }
-
-    // ==========================================
-    // INITIALIZE
-    // ==========================================
-
-    async function initializeFinance() {
-        updateFilterButtons();
-
-        const results = await Promise.allSettled([
-            loadSummary(),
-            loadTransactions()
-        ]);
-
-        const failed = results.find(result => result.status === "rejected");
-
-        if (failed) {
-            showMessage(
-                failed.reason?.message ||
-                "Some Finance information could not be loaded."
-            );
-        }
-    }
-
-    initializeFinance();
+    loadSummary();
+    loadTransactions();
 });

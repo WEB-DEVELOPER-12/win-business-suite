@@ -1,822 +1,323 @@
-﻿
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#000000">
-    <title>Overview | WIN Business Suite</title>
-
-    <link rel="stylesheet" href="/css/style.css">
-    <link rel="stylesheet" href="/css/app-pages.css">
-    <link rel="stylesheet" href="/css/dashboard-command.css">
-    <link rel="stylesheet" href="/css/notifications.css">
-    <link rel="stylesheet" href="/css/notification-popup.css">
-
-    <style>
-        :root {
-            --win-bg: #000;
-            --win-card: #101010;
-            --win-border: #252525;
-            --win-text: #fff;
-            --win-muted: #999;
-            --win-green: #00c98b;
-        }
-
-        body.win-dashboard,
-        .dashboard-layout,
-        .dashboard-main {
-            background: var(--win-bg) !important;
-            color: var(--win-text);
-        }
-
-        .dashboard-main {
-            padding-bottom: 155px !important;
-        }
-
-        /* HEADER */
-
-        .dashboard-topbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 15px;
-            padding: 11px 15px;
-            background: #000 !important;
-            border-bottom: 1px solid var(--win-border);
-        }
-
-        .dashboard-topbar h2 {
-            margin: 0;
-            color: #fff !important;
-            font-size: 20px;
-            font-weight: 700;
-        }
-
-        .topbar-actions {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .notification-wrapper {
-            display: flex;
-            align-items: center;
-        }
-
-        .notification-bell,
-        .topbar-action-link {
-            position: relative;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 42px;
-            height: 42px;
-            padding: 0;
-            color: #fff !important;
-            border: 1px solid #303030;
-            border-radius: 11px;
-            background: #111;
-            text-decoration: none;
-            cursor: pointer;
-        }
-
-        .notification-bell svg,
-        .topbar-action-link svg {
-            display: block;
-            width: 22px;
-            height: 22px;
-        }
-
-        .topbar-user {
-            display: none !important;
-        }
-
-        /* COMPACT BUSINESS OVERVIEW */
-
-        .command-section {
-            margin: 9px 12px 8px;
-        }
-
-        .section-heading {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 7px;
-            text-align: center;
-        }
-
-        .section-heading .eyebrow,
-        .overview-period {
-            display: none !important;
-        }
-
-        .section-heading h2 {
-            margin: 0;
-            color: #fff !important;
-            font-size: 15px;
-            font-weight: 700;
-        }
-
-        .overview-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 6px;
-        }
-
-        .overview-card {
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            min-width: 0;
-            min-height: 57px;
-            padding: 7px 9px;
-            border: 1px solid var(--win-border);
-            border-radius: 9px;
-            background: var(--win-card) !important;
-        }
-
-        .overview-card-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 5px;
-            margin-bottom: 3px;
-        }
-
-        .overview-card-top small {
-            color: #aaa !important;
-            font-size: 8px;
-            font-weight: 700;
-            letter-spacing: .2px;
-        }
-
-        .overview-icon {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 18px;
-            height: 18px;
-            color: var(--win-green);
-            border-radius: 5px;
-            background: rgba(0, 201, 139, .10);
-            font-size: 11px;
-        }
-
-        .overview-card h3 {
-            margin: 0;
-            overflow-wrap: anywhere;
-            color: #fff !important;
-            font-size: clamp(13px, 3.6vw, 17px);
-            font-weight: 700;
-        }
-
-        .overview-card p {
-            display: none;
-        }
-
-        .data-note {
-            margin: 4px 0 0;
-            color: var(--win-muted) !important;
-            font-size: 9px;
-            text-align: center;
-        }
-
-        /* TWO COMPACT SHORTCUT RECTANGLES */
-
-        .dashboard-shortcuts {
-            display: flex;
-            flex-direction: column;
-            gap: 7px;
-            margin: 9px 12px 13px;
-        }
-
-        .dashboard-actions-strip {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            width: 100%;
-            min-width: 0;
-            padding: 5px;
-            border: 1px solid #292929;
-            border-radius: 10px;
-            background: #101010;
-        }
-
-        .dashboard-action-link {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 4px;
-            min-width: 0;
-            min-height: 54px;
-            padding: 5px 2px;
-            color: #ddd;
-            text-decoration: none;
-            text-align: center;
-            border-right: 1px solid #292929;
-            transition: background .2s ease;
-        }
-
-        .dashboard-action-link:nth-child(3n) {
-            border-right: 0;
-        }
-
-        .dashboard-action-link:active {
-            background: #202020;
-            border-radius: 7px;
-        }
-
-        .dashboard-action-icon {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 25px;
-            height: 25px;
-            color: var(--win-green);
-            border-radius: 7px;
-            background: rgba(0, 201, 139, .10);
-        }
-
-        .dashboard-action-icon svg {
-            display: block;
-            width: 16px;
-            height: 16px;
-            fill: none;
-            stroke: currentColor;
-            stroke-width: 1.8;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
-
-        .dashboard-action-link > span:last-child {
-            font-size: 9px;
-            font-weight: 700;
-            line-height: 1.15;
-            white-space: nowrap;
-        }
-
-        /* SUBSCRIPTION STRIP */
-
-        .win-subscription-card {
-            position: fixed;
-            z-index: 9998;
-            right: 12px;
-            bottom: 87px;
-            left: 12px;
-            display: none;
-            align-items: center;
-            justify-content: space-between;
-            gap: 9px;
-            min-height: 54px;
-            padding: 8px 11px;
-            border: 1px solid rgba(0, 201, 139, .45);
-            border-radius: 11px;
-            background: #151515;
-            box-shadow: 0 8px 28px rgba(0, 0, 0, .55);
-        }
-
-        .subscription-visible-content {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 9px;
-            width: 100%;
-            min-width: 0;
-        }
-
-        .subscription-title {
-            min-width: 0;
-            color: #fff;
-            font-size: 12px;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        .subscription-actions {
-            display: flex;
-            align-items: center;
-            flex: 0 0 auto;
-            gap: 8px;
-        }
-
-        .subscription-upgrade {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 8px 11px;
-            color: #000;
-            border: 0;
-            border-radius: 8px;
-            background: var(--win-green);
-            font-size: 11px;
-            font-weight: 800;
-            text-decoration: none;
-            white-space: nowrap;
-        }
-
-        .subscription-dismiss {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 27px;
-            height: 27px;
-            padding: 0;
-            color: #bbb;
-            border: 0;
-            border-radius: 50%;
-            background: #292929;
-            font-size: 18px;
-            cursor: pointer;
-        }
-
-        .subscription-hidden-data {
-            display: none !important;
-        }
-
-        /* WIN AI PLACEHOLDER */
-
-        .win-ai-placeholder {
-            position: fixed;
-            z-index: 1000;
-            right: 17px;
-            bottom: 84px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 42px;
-            height: 42px;
-            color: #fff;
-            border: 1px solid #333;
-            border-radius: 50%;
-            background: #171717;
-            opacity: .75;
-            pointer-events: none;
-        }
-
-        .win-ai-placeholder-icon {
-            color: var(--win-green);
-            font-size: 23px;
-        }
-
-        /* BOTTOM NAVIGATION */
-
-        .mobile-bottom-nav {
-            position: fixed;
-            z-index: 9997;
-            right: 0;
-            bottom: 0;
-            left: 0;
-            display: flex;
-            align-items: center;
-            justify-content: space-around;
-            min-height: 67px;
-            padding: 8px 5px calc(8px + env(safe-area-inset-bottom));
-            border-top: 1px solid #292929;
-            background: #080808 !important;
-        }
-
-        .mobile-nav-link {
-            display: flex;
-            flex: 1;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            min-width: 0;
-            color: #888 !important;
-            font-size: 10px;
-            font-weight: 600;
-            text-decoration: none;
-        }
-
-        .mobile-nav-link.active {
-            color: var(--win-green) !important;
-        }
-
-        .mobile-nav-icon {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .mobile-nav-icon svg {
-            display: block;
-            width: 23px;
-            height: 23px;
-        }
-
-        .low-stock-list {
-            display: none;
-        }
-
-        /* SMALL PHONES */
-
-        @media (max-width: 380px) {
-            .dashboard-topbar {
-                padding: 8px 11px;
-            }
-
-            .overview-card {
-                min-height: 53px;
-                padding: 6px 7px;
-            }
-
-            .overview-card-top small {
-                font-size: 7px;
-            }
-
-            .overview-card h3 {
-                font-size: 13px;
-            }
-
-            .dashboard-shortcuts {
-                gap: 6px;
-                margin-right: 10px;
-                margin-left: 10px;
-            }
-
-            .dashboard-actions-strip {
-                padding: 4px;
-            }
-
-            .dashboard-action-link {
-                min-height: 49px;
-                gap: 3px;
-                padding: 4px 1px;
-            }
-
-            .dashboard-action-icon {
-                width: 23px;
-                height: 23px;
-            }
-
-            .dashboard-action-icon svg {
-                width: 15px;
-                height: 15px;
-            }
-
-            .dashboard-action-link > span:last-child {
-                font-size: 8px;
-            }
-
-            .subscription-title {
-                font-size: 11px;
-            }
-
-            .subscription-upgrade {
-                padding: 8px 9px;
-            }
-        }
-    </style>
+﻿<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Overview — WIN Business Suite</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#000000',
+        'on-background': '#FFFFFF',
+        'surface': '#101010',
+        'on-surface': '#FFFFFF',
+        'surface-elevated': '#1C1B1B',
+        'on-surface-elevated': '#E5E2E1',
+        'surface-inactive': '#161616',
+        'on-surface-muted': '#929090',
+        'on-surface-subtle': '#787776',
+        'win-green': '#00C98B',
+        'on-win-green': '#002113',
+        'win-green-tint': '#003824',
+        'outline': '#313030',
+        'outline-subtle': '#1C1B1B',
+        'warning': '#FFB693',
+        'on-warning': '#351000',
+        'error': '#FF5449',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'metric': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'metric-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'metric-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    @view-transition { navigation: auto; }
+    @keyframes win-page-enter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .win-page-content {
+      animation: win-page-enter 200ms cubic-bezier(0.2, 0, 0, 1) both;
+      transition: opacity 140ms ease-out, transform 140ms ease-out;
+    }
+    .win-page-content.is-leaving {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+    [data-component-id="tabs-with-icon"] [role="tab"] {
+      transition: color 120ms ease-out, transform 120ms ease-out;
+    }
+    [data-component-id="tabs-with-icon"] [role="tab"]:active {
+      transform: scale(0.94);
+    }
+    [data-component-id="tabs-with-icon"] [role="tab"] .material-symbols-outlined {
+      transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    [data-component-id="tabs-with-icon"] [role="tab"][aria-selected="true"] .material-symbols-outlined {
+      transform: translateY(-1px) scale(1.08);
+    }
+  </style>
 </head>
+<body class="bg-background text-on-background font-body antialiased">
 
-<body class="win-dashboard">
+  <div class="min-h-[884px] bg-background text-on-background flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
 
-<div class="dashboard-layout">
-<main class="dashboard-main">
+    <!-- Page Heading & Settings Trigger -->
+    <header class="win-page-content px-page-margin pt-gutter-lg pb-gutter-md flex items-center justify-between gap-gutter-md">
+      <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-background">Overview</h1>
 
-    <!-- HEADER -->
-    <header class="dashboard-topbar">
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <a href="../notifications/Notifications.html" aria-label="Notifications" class="relative w-9 h-9 rounded-DEFAULT bg-surface border border-outline-subtle text-on-surface-muted hover:text-on-surface hover:border-outline flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+        </a>
 
-        <div class="topbar-heading">
-            <h2>Overview</h2>
-        </div>
-
-        <div class="topbar-actions">
-
-            <div class="notification-wrapper">
-                <a href="/notifications.html"
-                   id="notificationBell"
-                   class="notification-bell"
-                   aria-label="Open notifications"
-                   title="Notifications">
-
-                    <svg viewBox="0 0 24 24"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="1.8"
-                         stroke-linecap="round"
-                         stroke-linejoin="round"
-                         aria-hidden="true">
-                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
-                        <path d="M10 21h4"/>
-                    </svg>
-
-                    <span id="notificationBadge"
-                          class="notification-badge"
-                          hidden>0</span>
-                </a>
-            </div>
-
-            <a href="/settings.html"
-               id="openSettingsButton"
-               class="topbar-action-link"
-               aria-label="Settings"
-               title="Settings">
-
-                <svg viewBox="0 0 24 24"
-                     fill="none"
-                     stroke="currentColor"
-                     stroke-width="1.8"
-                     stroke-linecap="round"
-                     stroke-linejoin="round"
-                     aria-hidden="true">
-                    <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/>
-                    <path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 0 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 0 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V4a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 0 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2.9Z"/>
-                </svg>
-            </a>
-
-        </div>
+        <a href="../settings/Settings.html" aria-label="Settings" class="w-9 h-9 rounded-DEFAULT bg-surface border border-outline-subtle text-on-surface-muted hover:text-on-surface hover:border-outline flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined" aria-hidden="true">settings</span>
+        </a>
+      </div>
     </header>
 
-    <!-- BUSINESS OVERVIEW -->
-    <section class="command-section">
+    <!-- Business Overview Section -->
+    <main class="win-page-content px-page-margin flex-1 flex flex-col gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Business Overview</h2>
 
-        <div class="section-heading">
-            <h2>Business Overview</h2>
-        </div>
+        <section aria-label="Business Overview" class="grid grid-cols-2 items-stretch gap-gutter-md">
 
-        <div class="overview-grid">
-
-            <article class="overview-card">
-                <div class="overview-card-top">
-                    <small>SALES REVENUE</small>
-                    <span class="overview-icon">↗</span>
-                </div>
-                <h3 id="overviewSales">Loading...</h3>
-                <p id="overviewSalesLabel">Today's sales revenue</p>
-            </article>
-
-            <article class="overview-card">
-                <div class="overview-card-top">
-                    <small>EXPENSES</small>
-                    <span class="overview-icon">↓</span>
-                </div>
-                <h3 id="overviewExpenses">Loading...</h3>
-                <p id="overviewExpensesLabel">Today's expenses</p>
-            </article>
-
-            <article class="overview-card">
-                <div class="overview-card-top">
-                    <small>NET PROFIT</small>
-                    <span class="overview-icon">◆</span>
-                </div>
-                <h3 id="overviewProfit">Loading...</h3>
-                <p id="overviewProfitLabel">Today's net profit</p>
-            </article>
-
-            <article class="overview-card">
-                <div class="overview-card-top">
-                    <small>LOSS</small>
-                    <span class="overview-icon">−</span>
-                </div>
-                <h3 id="overviewLoss">Loading...</h3>
-                <p id="overviewLossLabel">Today's business loss</p>
-            </article>
-
-        </div>
-
-        <p class="data-note"
-           id="overviewStatus"
-           aria-live="polite">
-            Loading your business figures...
-        </p>
-
-        <span id="overviewStock" hidden>0</span>
-        <span id="overviewStockLabel" hidden>Products in inventory</span>
-
-    </section>
-
-    <!-- FIRST SHORTCUT RECTANGLE -->
-    <div class="dashboard-shortcuts">
-
-        <nav class="dashboard-actions-strip"
-             aria-label="Product, sales and debt shortcuts">
-
-            <a href="/inventory.html" class="dashboard-action-link">
-                <span class="dashboard-action-icon">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M12 3v18M3 12h18"/>
-                        <rect x="3" y="3" width="18" height="18" rx="4"/>
-                    </svg>
-                </span>
-                <span>Add Product</span>
-            </a>
-
-            <a href="/sales.html" class="dashboard-action-link">
-                <span class="dashboard-action-icon">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M3 7h18l-2 13H5L3 7Z"/>
-                        <path d="M8 7a4 4 0 0 1 8 0"/>
-                        <path d="M9 12v4M15 12v4"/>
-                    </svg>
-                </span>
-                <span>Add Sale</span>
-            </a>
-
-            <a href="/register-debtor.html" class="dashboard-action-link">
-                <span class="dashboard-action-icon">
-                    <svg viewBox="0 0 24 24">
-                        <circle cx="9" cy="8" r="3.5"/>
-                        <path d="M2.5 20c.5-3.5 2.7-5.2 6.5-5.2"/>
-                        <path d="M17 12v8M13 16h8"/>
-                    </svg>
-                </span>
-                <span>Add Debt</span>
-            </a>
-
-        </nav>
-
-        <!-- SECOND SHORTCUT RECTANGLE -->
-        <nav class="dashboard-actions-strip"
-             aria-label="Finance and reports shortcuts">
-
-            <a href="/expenses.html" class="dashboard-action-link">
-                <span class="dashboard-action-icon">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"/>
-                        <path d="m5 5 2-2 2 2M15 19l2 2 2-2"/>
-                    </svg>
-                </span>
-                <span>Add Expense</span>
-            </a>
-
-            <a href="/other-income.html" class="dashboard-action-link">
-                <span class="dashboard-action-icon">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M12 3v18M7 8h7a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h8"/>
-                        <path d="m16 5 2-2 2 2"/>
-                    </svg>
-                </span>
-                <span>Add Income</span>
-            </a>
-
-            <a href="/finance-overview.html" class="dashboard-action-link">
-                <span class="dashboard-action-icon">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>
-                        <path d="m3 7 5-3 5 4 7-5"/>
-                    </svg>
-                </span>
-                <span>View Reports</span>
-            </a>
-
-        </nav>
-
-    </div>
-
-    <!-- LOW STOCK SECTION - HIDDEN -->
-    <section class="command-section"
-             aria-labelledby="lowStockHeading"
-             hidden
-             style="display:none;">
-
-        <div class="section-heading">
-            <div>
-                <h2 id="lowStockHeading">Low Stock Products</h2>
+          <!-- Sales Summary Card -->
+          <a href="../sales/Sales.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface border border-outline-subtle rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full transition-colors duration-state-change ease-state-change hover:border-outline">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-muted">Sales</h3>
+              <span class="w-8 h-8 rounded-DEFAULT bg-win-green-tint text-win-green flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined" aria-hidden="true">point_of_sale</span>
+              </span>
+            </header>
+            <div class="flex flex-col gap-gutter-xs">
+              <p data-design-text-token="metric-lg" class="font-metric text-metric-lg text-win-green tabular-nums">KES 0</p>
+              <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Today&#39;s Sales</p>
             </div>
-            <span id="lowStockCount">Loading...</span>
+          </a>
+
+          <!-- Debt Summary Card -->
+          <a href="../debtors/Debtors.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface border border-outline-subtle rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full transition-colors duration-state-change ease-state-change hover:border-outline">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-muted">Debt</h3>
+              <span class="w-8 h-8 rounded-DEFAULT bg-surface-elevated text-on-surface-muted flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined" aria-hidden="true">receipt_long</span>
+              </span>
+            </header>
+            <div class="flex flex-col gap-gutter-xs">
+              <p data-design-text-token="metric-lg" class="font-metric text-metric-lg text-on-surface tabular-nums">KES 0</p>
+              <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Outstanding Debt</p>
+            </div>
+          </a>
+
+          <!-- Finance Summary Card -->
+          <a href="../finance/Finance.html" data-component-id="card-interactive" data-component-variant="interactive" data-component-type="card" class="bg-surface border border-outline-subtle rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full transition-colors duration-state-change ease-state-change hover:border-outline">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-muted">Finance</h3>
+              <span class="w-8 h-8 rounded-DEFAULT bg-win-green-tint text-win-green flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined" aria-hidden="true">account_balance_wallet</span>
+              </span>
+            </header>
+            <div class="flex flex-col gap-gutter-xs">
+              <p data-design-text-token="metric-lg" class="font-metric text-metric-lg text-win-green tabular-nums">KES 0</p>
+              <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Finance summary</p>
+            </div>
+          </a>
+
+          <!-- Inventory Summary Card -->
+          <a href="../inventory/Inventory.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface border border-outline-subtle rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full transition-colors duration-state-change ease-state-change hover:border-outline">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-muted">Inventory</h3>
+              <span class="w-8 h-8 rounded-DEFAULT bg-surface-elevated text-on-surface-muted flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined" aria-hidden="true">inventory_2</span>
+              </span>
+            </header>
+            <div class="flex flex-col gap-gutter-xs">
+              <p data-design-text-token="metric-lg" class="font-metric text-metric-lg text-on-surface tabular-nums">KES 0</p>
+              <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Inventory summary</p>
+            </div>
+          </a>
+
+        </section>
+      </div>
+
+      <!-- Quick Actions Section -->
+      <section aria-label="Quick Actions" class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Quick Actions</h2>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <a href="/sell.html" class="bg-win-green text-on-win-green rounded-md px-gutter-md py-gutter-md flex items-center gap-gutter-sm transition-opacity duration-state-change ease-state-change hover:opacity-90">
+            <span class="material-symbols-outlined shrink-0" aria-hidden="true">add_circle</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Add Sale</span>
+          </a>
+
+          <a href="/add-product.html" class="bg-surface border border-outline-subtle hover:border-outline text-on-surface rounded-md px-gutter-md py-gutter-md flex items-center gap-gutter-sm transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">inventory_2</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Add Product</span>
+          </a>
+
+          <a href="/add-debtor.html" class="bg-surface border border-outline-subtle hover:border-outline text-on-surface rounded-md px-gutter-md py-gutter-md flex items-center gap-gutter-sm transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-warning shrink-0" aria-hidden="true">receipt_long</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Add Debt</span>
+          </a>
+
+          <a href="/add-expense.html" class="bg-surface border border-outline-subtle hover:border-outline text-on-surface rounded-md px-gutter-md py-gutter-md flex items-center gap-gutter-sm transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-error shrink-0" aria-hidden="true">north_east</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Add Expense</span>
+          </a>
+
+          <a href="/add-income.html" class="bg-surface border border-outline-subtle hover:border-outline text-on-surface rounded-md px-gutter-md py-gutter-md flex items-center gap-gutter-sm transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">south_west</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Add Income</span>
+          </a>
+
+          <a href="/view-reports.html" class="bg-surface border border-outline-subtle hover:border-outline text-on-surface rounded-md px-gutter-md py-gutter-md flex items-center gap-gutter-sm transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-on-surface-muted shrink-0" aria-hidden="true">bar_chart</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">View Report</span>
+          </a>
         </div>
+      </section>
+    </main>
 
-        <div class="low-stock-list"
-             id="dashboardLowStockList"
-             aria-live="polite">
-            <p class="low-stock-state">Loading low-stock products...</p>
-        </div>
-
-    </section>
-
-    <!-- WIN AI - DISABLED UNTIL V2 -->
-    <div class="win-ai-placeholder"
-         aria-label="WIN AI disabled until Version 2"
-         aria-disabled="true">
-        <span class="win-ai-placeholder-icon" aria-hidden="true">✦</span>
+    <!-- WIN AI Icon Positioned Above Bottom Navigation (Reserved for Future Version) -->
+    <div class="fixed bottom-20 right-page-margin z-20">
+      <div data-component-id="badge-status-inactive" data-component-type="badge" data-component-variant="status" role="button" aria-disabled="true" aria-label="WIN AI reserved for future version" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-win-green text-on-win-green cursor-not-allowed select-none">
+        <span class="material-symbols-outlined text-on-win-green" aria-hidden="true">auto_awesome</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-win-green">WIN AI</span>
+      </div>
     </div>
 
-</main>
-</div>
+    <!-- Fixed Bottom Navigation (Exactly Five Modules) -->
+    <nav aria-label="Primary modules" data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon" class="fixed bottom-0 left-0 right-0 z-30 bg-surface border-t border-outline-subtle px-gutter-xs py-gutter-sm">
+      <div role="tablist" aria-label="Primary modules" class="grid grid-cols-5 items-center">
+        <a href="../overview-dashboard/Overview.html" role="tab" id="tab-overview" aria-selected="true" tabindex="0" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-win-green">
+          <span class="material-symbols-outlined" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Overview</span>
+        </a>
 
-<!-- SUBSCRIPTION POP-UP -->
-<section class="win-subscription-card"
-         id="subscriptionCard"
-         aria-label="WIN subscription"
-         style="display:none;">
+        <a href="../sales/Sales.html" role="tab" id="tab-sales" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-muted">
+          <span class="material-symbols-outlined" aria-hidden="true">point_of_sale</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Sales</span>
+        </a>
 
-    <div class="subscription-visible-content">
+        <a href="../inventory/Inventory.html" role="tab" id="tab-inventory" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-muted">
+          <span class="material-symbols-outlined" aria-hidden="true">inventory_2</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Inventory</span>
+        </a>
 
-        <span class="subscription-title">
-            WIN Subscription Pro
-        </span>
+        <a href="../debtors/Debtors.html" role="tab" id="tab-debtors" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-muted">
+          <span class="material-symbols-outlined" aria-hidden="true">group</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Debtors</span>
+        </a>
 
-        <div class="subscription-actions">
+        <a href="../finance/Finance.html" role="tab" id="tab-finance" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-muted">
+          <span class="material-symbols-outlined" aria-hidden="true">account_balance_wallet</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Finance</span>
+        </a>
+      </div>
+    </nav>
 
-            <a href="/settings.html#settings-subscription"
-               class="subscription-upgrade">
-                Upgrade
-            </a>
+  </div>
 
-            <button type="button"
-                    id="dismissSubscriptionButton"
-                    class="subscription-dismiss"
-                    aria-label="Dismiss subscription notice">
-                ×
-            </button>
+  <script>
+    (function () {
+      var navTabs = document.querySelectorAll('[data-component-id="tabs-with-icon"] [role="tab"]');
+      var contentEls = document.querySelectorAll('.win-page-content');
+      navTabs.forEach(function (tab) {
+        tab.addEventListener('click', function (e) {
+          var href = tab.getAttribute('href');
+          if (!href || tab.getAttribute('aria-selected') === 'true') {
+            e.preventDefault();
+            return;
+          }
+          e.preventDefault();
+          navTabs.forEach(function (t) {
+            var active = t === tab;
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+            t.classList.toggle('text-win-green', active);
+            t.classList.toggle('text-on-surface-muted', !active);
+          });
+          contentEls.forEach(function (el) {
+            el.classList.add('is-leaving');
+          });
+          setTimeout(function () {
+            window.location.href = href;
+          }, 130);
+        });
+      });
+    })();
+  </script>
 
-        </div>
+  <script src="/js/dashboard.js"></script>
 
-    </div>
 
-    <div class="subscription-hidden-data" aria-hidden="true">
-        <span id="subscriptionStatus">Loading...</span>
-        <span id="subscriptionDescription">Loading subscription...</span>
-        <span id="trialCountdown">-- days -- hours -- minutes</span>
-        <span id="trialExpiry">Checking expiry date...</span>
-        <span id="subscriptionNotice"></span>
-    </div>
 
-</section>
-
-<!-- FIVE-MODULE BOTTOM NAVIGATION -->
-<nav class="mobile-bottom-nav"
-     aria-label="Main business navigation">
-
-    <a href="/dashboard.html"
-       class="mobile-nav-link active"
-       aria-current="page">
-        <span class="mobile-nav-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="1.8"
-                 stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="3" width="7" height="7" rx="1.5"/>
-                <rect x="14" y="3" width="7" height="7" rx="1.5"/>
-                <rect x="3" y="14" width="7" height="7" rx="1.5"/>
-                <rect x="14" y="14" width="7" height="7" rx="1.5"/>
-            </svg>
-        </span>
-        <span>Overview</span>
-    </a>
-
-    <a href="/sales.html" class="mobile-nav-link">
-        <span class="mobile-nav-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="1.8"
-                 stroke-linecap="round" stroke-linejoin="round">
-                <path d="m3 7 9-4 9 4-9 5-9-5Z"/>
-                <path d="M3 7v10l9 5 9-5V7"/>
-                <path d="M12 12v10"/>
-            </svg>
-        </span>
-        <span>Sales &amp; POS</span>
-    </a>
-
-    <a href="/inventory.html" class="mobile-nav-link">
-        <span class="mobile-nav-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="1.8"
-                 stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 21V4h18v17"/>
-                <path d="M3 10h18M3 16h18"/>
-                <path d="M8 4v6M16 4v6M8 10v6M16 10v6"/>
-            </svg>
-        </span>
-        <span>Inventory</span>
-    </a>
-
-    <a href="/debtors.html" class="mobile-nav-link">
-        <span class="mobile-nav-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="1.8"
-                 stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="9" cy="8" r="3.5"/>
-                <path d="M2.5 20c.5-3.4 2.7-5.2 6.5-5.2 2.2 0 3.9.7 5 2"/>
-                <circle cx="18" cy="17" r="4"/>
-                <path d="M18 14.8v2.5l1.5 1"/>
-            </svg>
-        </span>
-        <span>Debtors</span>
-    </a>
-
-    <a href="/finance.html" class="mobile-nav-link">
-        <span class="mobile-nav-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="1.8"
-                 stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2.5" y="5" width="19" height="15" rx="2"/>
-                <path d="M2.5 9h19"/>
-                <path d="M16 14h3"/>
-            </svg>
-        </span>
-        <span>Finance</span>
-    </a>
-
-</nav>
-
-<!-- DASHBOARD FUNCTIONALITY -->
-<script src="/js/dashboard.js"></script>
-
-<!-- MODULE SWIPE NAVIGATION -->
-<script src="/js/module-swipe.js" defer></script>
-
-</body>
-</html>
+</body></html>

@@ -1,936 +1,227 @@
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#000000">
-    <title>Sales | WIN Business Suite</title>
-
-    <link rel="stylesheet" href="/css/dashboard-command.css">
-
-    <style>
-        :root {
-            --bg: #000000;
-            --panel: #101010;
-            --green: #00c98b;
-            --white: #ffffff;
-            --muted: #929292;
-            --border: #262626;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            min-height: 100vh;
-            padding-bottom: 85px;
-            background: var(--bg);
-            color: var(--white);
-            font-family: Arial, Helvetica, sans-serif;
-        }
-
-        a, button, input {
-            font: inherit;
-        }
-
-        .topbar {
-            min-height: 54px;
-            padding: 8px 12px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: var(--bg);
-            border-bottom: 1px solid var(--border);
-        }
-
-        .brand {
-            color: var(--white);
-            font-size: 19px;
-            font-weight: 800;
-        }
-
-        .add-sale-btn {
-            min-height: 35px;
-            padding: 0 13px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            border: none;
-            border-radius: 7px;
-            background: var(--green);
-            color: #000;
-            font-size: 11px;
-            font-weight: 800;
-            text-decoration: none;
-        }
-
-        .container {
-            width: min(100% - 24px, 700px);
-            margin: 18px auto 25px;
-        }
-
-        .sales-summary {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            overflow: hidden;
-            border: 1px solid var(--border);
-            border-radius: 9px;
-            background: var(--panel);
-        }
-
-        .summary-item {
-            min-width: 0;
-            padding: 12px 11px;
-        }
-
-        .summary-item + .summary-item {
-            border-left: 1px solid var(--border);
-        }
-
-        .summary-label {
-            display: block;
-            margin-bottom: 6px;
-            color: var(--muted);
-            font-size: 10px;
-            font-weight: 600;
-        }
-
-        .summary-value {
-            display: block;
-            color: var(--white);
-            font-size: clamp(14px, 4vw, 18px);
-            font-weight: 800;
-            overflow-wrap: anywhere;
-        }
-
-        .summary-status {
-            min-height: 13px;
-            margin-top: 7px;
-            color: var(--muted);
-            font-size: 9px;
-        }
-
-        .search-wrap {
-            margin-top: 14px;
-        }
-
-        .search-box {
-            width: 100%;
-            height: 41px;
-            padding: 0 12px;
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            background: var(--panel);
-        }
-
-        .search-icon {
-            color: var(--muted);
-            font-size: 17px;
-        }
-
-        .search-box input {
-            width: 100%;
-            height: 100%;
-            border: none;
-            outline: none;
-            background: transparent;
-            color: var(--white);
-            font-size: 11px;
-        }
-
-        .search-box input::placeholder {
-            color: #777;
-        }
-
-        .product-list {
-            display: grid;
-            gap: 8px;
-            margin-top: 12px;
-        }
-
-        .product-card {
-            min-width: 0;
-            padding: 12px;
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) auto;
-            align-items: center;
-            gap: 10px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            background: var(--panel);
-            text-decoration: none;
-            transition: border-color .2s ease, background .2s ease;
-        }
-
-        .product-card:active {
-            background: #171717;
-            border-color: rgba(0, 201, 139, .5);
-        }
-
-        .product-info {
-            min-width: 0;
-        }
-
-        .product-name {
-            display: block;
-            color: var(--white);
-            font-size: 12px;
-            font-weight: 750;
-            overflow-wrap: anywhere;
-        }
-
-        .product-meta {
-            display: block;
-            margin-top: 5px;
-            color: var(--muted);
-            font-size: 9px;
-        }
-
-        .product-price {
-            color: var(--green);
-            font-size: 12px;
-            font-weight: 800;
-            white-space: nowrap;
-            text-align: right;
-        }
-
-        .product-message {
-            padding: 17px 12px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            background: var(--panel);
-            color: var(--muted);
-            text-align: center;
-            font-size: 10px;
-            line-height: 1.6;
-        }
-
-        .product-message.error {
-            color: #ff7373;
-        }
-
-        .win-ai-placeholder {
-            position: fixed;
-            z-index: 900;
-            right: 16px;
-            bottom: calc(76px + env(safe-area-inset-bottom));
-            width: 42px;
-            height: 42px;
-            display: grid;
-            place-items: center;
-            border: 1px solid rgba(0, 201, 139, .3);
-            border-radius: 12px;
-            background: #101010;
-            pointer-events: none;
-        }
-
-        .win-ai-icon {
-            color: var(--green);
-            font-size: 22px;
-        }
-
-        .pull-refresh-indicator {
-            position: fixed;
-            z-index: 2000;
-            top: 10px;
-            left: 50%;
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            padding: 9px 14px;
-            border: 1px solid var(--border);
-            border-radius: 999px;
-            background: #171717;
-            color: white;
-            font-size: 11px;
-            font-weight: 700;
-            opacity: 0;
-            pointer-events: none;
-            transform: translate(-50%, -150%);
-            transition: transform .22s ease, opacity .22s ease;
-            white-space: nowrap;
-        }
-
-        .pull-refresh-indicator.visible {
-            opacity: 1;
-            transform: translate(-50%, 0);
-        }
-
-        .pull-refresh-spinner {
-            width: 14px;
-            height: 14px;
-            border: 2px solid #555;
-            border-top-color: var(--green);
-            border-radius: 50%;
-        }
-
-        .pull-refresh-indicator.refreshing .pull-refresh-spinner {
-            animation: sales-spin .7s linear infinite;
-        }
-
-        @keyframes sales-spin {
-            to { transform: rotate(360deg); }
-        }
-
-        .mobile-bottom-nav {
-            --active-index: 1;
-            position: fixed;
-            z-index: 1000;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            display: grid;
-            grid-template-columns: repeat(5, minmax(0, 1fr));
-            gap: 3px;
-            min-height: 64px;
-            padding: 6px 7px calc(6px + env(safe-area-inset-bottom));
-            border-top: 1px solid #262626;
-            background: #101010;
-            isolation: isolate;
-        }
-
-        .mobile-bottom-nav::before {
-            content: "";
-            position: absolute;
-            z-index: -1;
-            top: 6px;
-            bottom: calc(6px + env(safe-area-inset-bottom));
-            left: 7px;
-            width: calc((100% - 26px) / 5);
-            border: 1px solid rgba(0, 201, 139, .2);
-            border-radius: 10px;
-            background: rgba(0, 201, 139, .12);
-            transform: translateX(calc(var(--active-index) * (100% + 3px)));
-            transition: transform .38s cubic-bezier(.22, .8, .25, 1);
-        }
-
-        .mobile-nav-link {
-            position: relative;
-            z-index: 1;
-            min-width: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 4px;
-            padding: 4px 2px;
-            border-radius: 8px;
-            color: #999;
-            text-decoration: none;
-            font-size: 9px;
-            font-weight: 650;
-            text-align: center;
-        }
-
-        .mobile-nav-link.active {
-            color: var(--green);
-        }
-
-        .mobile-nav-icon,
-        .mobile-nav-icon svg {
-            width: 22px;
-            height: 22px;
-            display: block;
-        }
-
-        .mobile-nav-icon svg {
-            fill: none;
-            stroke: currentColor;
-            stroke-width: 1.8;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
-
-        @media (max-width: 390px) {
-            .container {
-                width: calc(100% - 22px);
-                margin-top: 13px;
-            }
-
-            .summary-item {
-                padding: 10px;
-            }
-
-            .product-card {
-                padding: 10px;
-            }
-
-            .mobile-nav-link {
-                font-size: 8px;
-            }
-
-            .mobile-nav-icon,
-            .mobile-nav-icon svg {
-                width: 20px;
-                height: 20px;
-            }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .mobile-bottom-nav::before,
-            .pull-refresh-indicator,
-            .product-card {
-                transition: none !important;
-            }
-        }
-    </style>
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sales — WIN Business Suite</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#000000',
+        'on-background': '#FFFFFF',
+        'surface': '#101010',
+        'on-surface': '#FFFFFF',
+        'surface-elevated': '#1C1B1B',
+        'on-surface-elevated': '#E5E2E1',
+        'surface-inactive': '#161616',
+        'on-surface-muted': '#929090',
+        'on-surface-subtle': '#787776',
+        'win-green': '#00C98B',
+        'on-win-green': '#002113',
+        'win-green-tint': '#003824',
+        'outline': '#313030',
+        'outline-subtle': '#1C1B1B',
+        'warning': '#FFB693',
+        'on-warning': '#351000',
+        'error': '#FF5449',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'metric': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'metric-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'metric-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    @view-transition { navigation: auto; }
+    @keyframes win-page-enter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .win-page-content {
+      animation: win-page-enter 200ms cubic-bezier(0.2, 0, 0, 1) both;
+      transition: opacity 140ms ease-out, transform 140ms ease-out;
+    }
+    .win-page-content.is-leaving {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+    [data-component-id="tabs-with-icon"] [role="tab"] {
+      transition: color 120ms ease-out, transform 120ms ease-out;
+    }
+    [data-component-id="tabs-with-icon"] [role="tab"]:active {
+      transform: scale(0.94);
+    }
+    [data-component-id="tabs-with-icon"] [role="tab"] .material-symbols-outlined {
+      transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    [data-component-id="tabs-with-icon"] [role="tab"][aria-selected="true"] .material-symbols-outlined {
+      transform: translateY(-1px) scale(1.08);
+    }
+  </style>
 </head>
+<body class="bg-background text-on-background font-body antialiased">
 
-<body class="win-dashboard">
+  <div class="min-h-[884px] bg-background text-on-background flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
 
-    <div class="pull-refresh-indicator" id="pullRefreshIndicator"
-         role="status" aria-live="polite">
-        <span class="pull-refresh-spinner" aria-hidden="true"></span>
-        <span id="pullRefreshText">Pull to refresh</span>
-    </div>
-
-    <header class="topbar">
-        <div class="brand">Sales</div>
-        <a href="/sell.html" class="add-sale-btn">+ Add Sale</a>
+    <!-- Simple Page Heading (matches Overview shell) -->
+    <header class="win-page-content px-page-margin pt-gutter-lg pb-gutter-md">
+      <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-background">Sales</h1>
     </header>
 
-    <main class="container">
+    <!-- Main Sales Content -->
+    <main class="win-page-content px-page-margin flex-1 flex flex-col gap-gutter-md">
 
-        <section class="sales-summary">
-            <div class="summary-item">
-                <span class="summary-label">Today's Sales</span>
-                <strong class="summary-value" id="todaySales">KSh 0.00</strong>
-            </div>
-
-            <div class="summary-item">
-                <span class="summary-label">Gross Profit</span>
-                <strong class="summary-value" id="todayProfit">KSh 0.00</strong>
-            </div>
-        </section>
-
-        <div class="summary-status" id="summaryStatus">
-            Loading today's sales...
+      <!-- Compact Today's Summary -->
+      <section aria-label="Sales Summary" class="grid grid-cols-2 items-stretch gap-gutter-md">
+        <div data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-subtle rounded-md p-gutter-lg flex flex-col gap-gutter-xs h-full">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Today&#39;s sales</span>
+          <p data-design-text-token="metric-lg" class="font-metric text-metric-lg text-win-green tabular-nums">KES 0</p>
         </div>
 
-        <section class="search-wrap">
-            <label class="search-box">
-                <span class="search-icon" aria-hidden="true">⌕</span>
-                <input
-                    type="search"
-                    id="salesSearch"
-                    placeholder="Search product name or category..."
-                    autocomplete="off"
-                    aria-label="Search completed sales by product name or category"
-                >
-            </label>
-        </section>
+        <div data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-subtle rounded-md p-gutter-lg flex flex-col gap-gutter-xs h-full">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Gross profit</span>
+          <p data-design-text-token="metric-lg" class="font-metric text-metric-lg text-on-surface tabular-nums">KES 0</p>
+        </div>
+      </section>
 
-        <section class="product-list" id="recentSalesList">
-            <div class="product-message">Loading recent sales...</div>
-        </section>
+      <!-- Primary New Sale Action -->
+      <a href="/sell.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-win-green text-on-win-green px-gutter-lg py-gutter-md rounded-md transition-opacity duration-state-change ease-state-change hover:opacity-90">
+        <span class="material-symbols-outlined" aria-hidden="true">add</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">New Sale</span>
+      </a>
+
+      <!-- Search & Product Category Filter -->
+      <section aria-label="Search and filter sales" class="flex flex-col gap-gutter-sm">
+        <div class="relative flex items-center bg-surface border border-outline-subtle rounded-md px-gutter-md py-gutter-sm focus-within:border-win-green">
+          <span class="material-symbols-outlined text-on-surface-muted mr-gutter-sm shrink-0" aria-hidden="true">search</span>
+          <input id="sales-search" type="search" placeholder="Search products..." aria-label="Search products" data-design-text-token="body-md" class="w-full bg-transparent border-0 p-0 font-body text-body-md text-on-surface placeholder:text-on-surface-subtle focus:ring-0 focus:outline-none">
+        </div>
+
+        <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="bg-surface border border-outline-subtle rounded-md p-gutter-xs overflow-x-auto">
+          <div id="sales-category-tablist" role="tablist" aria-label="Product categories" class="flex items-center gap-gutter-xs">
+            <button type="button" role="tab" data-category="all" aria-selected="true" class="px-gutter-md py-gutter-xs rounded-DEFAULT bg-win-green-tint text-win-green whitespace-nowrap shrink-0">
+              <span data-design-text-token="label-md" class="font-label text-label-md">All</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Transaction List -->
+      <section aria-label="Transactions" class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Transactions</h2>
+
+        <div id="sales-list" hidden class="bg-surface border border-outline-subtle rounded-md divide-y divide-outline-subtle"></div>
+
+        <p id="sales-empty" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted text-center py-gutter-xl">No sales recorded yet.</p>
+      </section>
 
     </main>
 
-    <div class="win-ai-placeholder"
-         role="img"
-         aria-label="WIN AI reserved for Version 2"
-         aria-disabled="true">
-        <span class="win-ai-icon" aria-hidden="true">✦</span>
+    <!-- WIN AI Icon Positioned Above Bottom Navigation (Reserved for Future Version) -->
+    <div class="fixed bottom-20 right-page-margin z-20">
+      <div data-component-id="badge-status-inactive" data-component-type="badge" data-component-variant="status" role="button" aria-disabled="true" aria-label="WIN AI reserved for future version" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-win-green text-on-win-green cursor-not-allowed select-none">
+        <span class="material-symbols-outlined text-on-win-green" aria-hidden="true">auto_awesome</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-win-green">WIN AI</span>
+      </div>
     </div>
 
-    <nav class="mobile-bottom-nav" aria-label="Main navigation"
-         style="--active-index: 1;">
-
-        <a href="/dashboard.html" class="mobile-nav-link">
-            <span class="mobile-nav-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                    <rect x="3" y="3" width="7" height="7" rx="1.5"/>
-                    <rect x="14" y="3" width="7" height="7" rx="1.5"/>
-                    <rect x="3" y="14" width="7" height="7" rx="1.5"/>
-                    <rect x="14" y="14" width="7" height="7" rx="1.5"/>
-                </svg>
-            </span>
-            <span>Overview</span>
+    <!-- Fixed Bottom Navigation (Exactly Five Modules) -->
+    <nav aria-label="Primary modules" data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon" class="fixed bottom-0 left-0 right-0 z-30 bg-surface border-t border-outline-subtle px-gutter-xs py-gutter-sm">
+      <div role="tablist" aria-label="Primary modules" class="grid grid-cols-5 items-center">
+        <a href="../overview-dashboard/Overview.html" role="tab" id="tab-overview" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-muted">
+          <span class="material-symbols-outlined" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Overview</span>
         </a>
 
-        <a href="/sales.html" class="mobile-nav-link active"
-           aria-current="page">
-            <span class="mobile-nav-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                    <path d="m3 7 9-4 9 4-9 5-9-5Z"/>
-                    <path d="M3 7v10l9 5 9-5V7"/>
-                    <path d="M12 12v10"/>
-                </svg>
-            </span>
-            <span>Sales</span>
+        <a href="../sales/Sales.html" role="tab" id="tab-sales" aria-selected="true" tabindex="0" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-win-green">
+          <span class="material-symbols-outlined" aria-hidden="true">point_of_sale</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Sales</span>
         </a>
 
-        <a href="/inventory.html" class="mobile-nav-link">
-            <span class="mobile-nav-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                    <path d="M3 21V4h18v17"/>
-                    <path d="M3 10h18M3 16h18"/>
-                    <path d="M8 4v6M16 4v6M8 10v6M16 10v6"/>
-                </svg>
-            </span>
-            <span>Inventory</span>
+        <a href="../inventory/Inventory.html" role="tab" id="tab-inventory" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-muted">
+          <span class="material-symbols-outlined" aria-hidden="true">inventory_2</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Inventory</span>
         </a>
 
-        <a href="/debtors.html" class="mobile-nav-link">
-            <span class="mobile-nav-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                    <circle cx="9" cy="8" r="3.5"/>
-                    <path d="M2.5 20c.5-3.4 2.7-5.2 6.5-5.2 2.2 0 3.9.7 5 2"/>
-                    <circle cx="18" cy="17" r="4"/>
-                    <path d="M18 14.8v2.5l1.5 1"/>
-                </svg>
-            </span>
-            <span>Debtors</span>
+        <a href="../debtors/Debtors.html" role="tab" id="tab-debtors" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-muted">
+          <span class="material-symbols-outlined" aria-hidden="true">group</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Debtors</span>
         </a>
 
-        <a href="/finance.html" class="mobile-nav-link">
-            <span class="mobile-nav-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                    <rect x="2.5" y="5" width="19" height="15" rx="2"/>
-                    <path d="M2.5 9h19"/>
-                    <path d="M16 14h3"/>
-                </svg>
-            </span>
-            <span>Finance</span>
+        <a href="../finance/Finance.html" role="tab" id="tab-finance" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-muted">
+          <span class="material-symbols-outlined" aria-hidden="true">account_balance_wallet</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Finance</span>
         </a>
-
+      </div>
     </nav>
 
-    <script>
-        const salesList = document.getElementById("recentSalesList");
-        const searchInput = document.getElementById("salesSearch");
+  </div>
 
-        let currencyLabel = "KSh";
-        let recentSales = [];
-        let refreshInProgress = false;
+  <script src="/js/sales.js"></script>
 
-        function money(value) {
-            const number = Number(value || 0);
-
-            return (Number.isFinite(number) ? number : 0).toLocaleString(
-                "en-KE",
-                {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2
-                }
-            );
-        }
-
-        function escapeHTML(value) {
-            return String(value ?? "").replace(/[&<>"']/g, character => ({
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#039;"
-            })[character]);
-        }
-
-        function formatDate(value) {
-            if (!value) return "Date unavailable";
-
-            const date = new Date(value);
-
-            if (Number.isNaN(date.getTime())) {
-                return String(value);
-            }
-
-            return date.toLocaleString("en-KE", {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-                hour: "numeric",
-                minute: "2-digit"
-            });
-        }
-
-        async function apiGet(url) {
-            const response = await fetch(url, {
-                method: "GET",
-                credentials: "same-origin",
-                headers: {
-                    "Accept": "application/json"
-                }
-            });
-
-            if (response.status === 401) {
-                window.location.href = "/login.html";
-                throw new Error("Your session has expired.");
-            }
-
-            let data;
-
-            try {
-                data = await response.json();
-            } catch {
-                throw new Error("The server returned an invalid response.");
-            }
-
-            if (!response.ok || data.success === false) {
-                throw new Error(data.message || "Unable to load information.");
-            }
-
-            return data;
-        }
-
-        function extractList(data, keys) {
-            if (Array.isArray(data)) return data;
-
-            for (const key of keys) {
-                if (Array.isArray(data[key])) {
-                    return data[key];
-                }
-            }
-
-            if (data.data && Array.isArray(data.data)) {
-                return data.data;
-            }
-
-            return [];
-        }
-
-        async function loadBusinessCurrency() {
-            try {
-                const data = await apiGet("/api/business-settings");
-                const business = data.business || data.settings || data;
-
-                if (business.currency) {
-                    const currency = String(business.currency).trim();
-
-                    currencyLabel =
-                        currency.toUpperCase() === "KES" ? "KSh" : currency;
-                }
-            } catch (error) {
-                console.warn(
-                    "Business currency could not be loaded:",
-                    error.message
-                );
-            }
-        }
-
-        async function loadTodaySummary() {
-            const status = document.getElementById("summaryStatus");
-
-            try {
-                const result = await apiGet("/api/sales/summary");
-                const summary = result.summary || result;
-
-                document.getElementById("todaySales").textContent =
-                    `${currencyLabel} ${money(summary.total_revenue)}`;
-
-                document.getElementById("todayProfit").textContent =
-                    `${currencyLabel} ${money(summary.gross_profit)}`;
-
-                status.textContent =
-                    "Today's sales information is up to date.";
-
-            } catch (error) {
-                console.error("Sales summary error:", error);
-
-                status.textContent =
-                    "Today's sales information could not be loaded.";
-            }
-        }
-
-        function getSaleProductName(sale) {
-            if (sale.product_name || sale.name) {
-                return sale.product_name || sale.name;
-            }
-
-            if (Array.isArray(sale.items) && sale.items.length) {
-                const names = sale.items
-                    .map(item =>
-                        item.product_name ||
-                        item.name ||
-                        item.product?.name
-                    )
-                    .filter(Boolean);
-
-                if (names.length) {
-                    return names.join(", ");
-                }
-            }
-
-            return "Completed Sale";
-        }
-
-        function getSaleCategory(sale) {
-            if (sale.category_name || sale.category) {
-                return sale.category_name || sale.category;
-            }
-
-            if (Array.isArray(sale.items) && sale.items.length) {
-                const categories = sale.items
-                    .map(item => item.category_name || item.category)
-                    .filter(Boolean);
-
-                if (categories.length) {
-                    return [...new Set(categories)].join(", ");
-                }
-            }
-
-            return "";
-        }
-
-        function getSaleDate(sale) {
-            return sale.sale_date ||
-                sale.created_at ||
-                sale.date_sold ||
-                sale.createdAt ||
-                sale.transaction_date ||
-                sale.date ||
-                null;
-        }
-
-        function getSaleAmount(sale) {
-            return sale.total_amount ??
-                sale.total ??
-                sale.grand_total ??
-                sale.total_price ??
-                sale.amount ??
-                sale.selling_price ??
-                sale.price ??
-                0;
-        }
-
-        function getSaleDetailsLink(sale) {
-            const id = sale.id ?? sale.sale_id;
-
-            if (id === undefined || id === null) {
-                return "/sales-history.html";
-            }
-
-            return `/sale-details.html?id=${encodeURIComponent(id)}`;
-        }
-
-        function renderSales(sales) {
-            if (!sales.length) {
-                salesList.innerHTML = `
-                    <div class="product-message">
-                        No sales found.
-                    </div>
-                `;
-                return;
-            }
-
-            salesList.innerHTML = sales.map(sale => {
-                const name = getSaleProductName(sale);
-                const category = getSaleCategory(sale);
-                const date = formatDate(getSaleDate(sale));
-                const amount = getSaleAmount(sale);
-                const detailsLink = getSaleDetailsLink(sale);
-
-                const meta = category
-                    ? `${category} · ${date}`
-                    : date;
-
-                return `
-                    <a class="product-card"
-                       href="${escapeHTML(detailsLink)}">
-
-                        <span class="product-info">
-                            <span class="product-name">
-                                ${escapeHTML(name)}
-                            </span>
-
-                            <span class="product-meta">
-                                ${escapeHTML(meta)}
-                            </span>
-                        </span>
-
-                        <span class="product-price">
-                            ${escapeHTML(currencyLabel)} ${money(amount)}
-                        </span>
-
-                    </a>
-                `;
-            }).join("");
-        }
-
-        function filterSales() {
-            const query = searchInput.value.trim().toLowerCase();
-
-            const filtered = recentSales.filter(sale => {
-                const name = getSaleProductName(sale).toLowerCase();
-                const category = getSaleCategory(sale).toLowerCase();
-
-                return name.includes(query) || category.includes(query);
-            });
-
-            renderSales(filtered);
-        }
-
-        async function loadRecentSales() {
-            salesList.innerHTML = `
-                <div class="product-message">
-                    Loading recent sales...
-                </div>
-            `;
-
-            try {
-                const result = await apiGet(
-                    "/api/sales?page=1&limit=50"
-                );
-
-                recentSales = extractList(result, [
-                    "sales",
-                    "results",
-                    "transactions",
-                    "records"
-                ]);
-
-                // Newest completed sales first.
-                recentSales.sort((a, b) => {
-                    const dateA = new Date(getSaleDate(a) || 0).getTime();
-                    const dateB = new Date(getSaleDate(b) || 0).getTime();
-
-                    return dateB - dateA;
-                });
-
-                filterSales();
-
-            } catch (error) {
-                console.error("Recent sales could not be loaded:", error);
-
-                salesList.innerHTML = `
-                    <div class="product-message error">
-                        Recent sales could not be loaded.
-                        Please try again.
-                    </div>
-                `;
-            }
-        }
-
-        searchInput.addEventListener("input", filterSales);
-
-        async function refreshSalesDashboard() {
-            if (refreshInProgress) return;
-
-            refreshInProgress = true;
-
-            const indicator =
-                document.getElementById("pullRefreshIndicator");
-
-            const refreshText =
-                document.getElementById("pullRefreshText");
-
-            indicator.classList.add("visible", "refreshing");
-            refreshText.textContent = "Refreshing sales...";
-
-            try {
-                await loadBusinessCurrency();
-
-                await Promise.all([
-                    loadTodaySummary(),
-                    loadRecentSales()
-                ]);
-
-                refreshText.textContent = "Sales updated";
-
-            } finally {
-                window.setTimeout(() => {
-                    indicator.classList.remove("visible", "refreshing");
-                    refreshText.textContent = "Pull to refresh";
-                    refreshInProgress = false;
-                }, 650);
-            }
-        }
-
-        function enablePullToRefresh() {
-            let startY = 0;
-            let pullDistance = 0;
-            let tracking = false;
-
-            const threshold = 76;
-
-            const indicator =
-                document.getElementById("pullRefreshIndicator");
-
-            const refreshText =
-                document.getElementById("pullRefreshText");
-
-            window.addEventListener("touchstart", event => {
-                if (window.scrollY > 0 || refreshInProgress) return;
-
-                startY = event.touches[0].clientY;
-                pullDistance = 0;
-                tracking = true;
-            }, { passive: true });
-
-            window.addEventListener("touchmove", event => {
-                if (!tracking || refreshInProgress) return;
-
-                const currentY = event.touches[0].clientY;
-                pullDistance = Math.max(0, currentY - startY);
-
-                if (pullDistance <= 0 || window.scrollY > 0) return;
-
-                const progress = Math.min(
-                    pullDistance / threshold,
-                    1
-                );
-
-                indicator.style.opacity = String(
-                    Math.min(.25 + progress * .75, 1)
-                );
-
-                indicator.style.transform =
-                    `translate(-50%, ${Math.min(-150 + progress * 150, 0)}%)`;
-
-                refreshText.textContent = pullDistance >= threshold
-                    ? "Release to refresh"
-                    : "Pull to refresh";
-            }, { passive: true });
-
-            window.addEventListener("touchend", () => {
-                if (!tracking) return;
-
-                tracking = false;
-
-                indicator.style.opacity = "";
-                indicator.style.transform = "";
-
-                if (
-                    pullDistance >= threshold &&
-                    window.scrollY <= 0
-                ) {
-                    refreshSalesDashboard();
-                }
-
-                pullDistance = 0;
-            }, { passive: true });
-
-            window.addEventListener("touchcancel", () => {
-                tracking = false;
-                pullDistance = 0;
-
-                indicator.style.opacity = "";
-                indicator.style.transform = "";
-            }, { passive: true });
-        }
-
-        async function initializeSalesDashboard() {
-            await loadBusinessCurrency();
-
-            await Promise.all([
-                loadTodaySummary(),
-                loadRecentSales()
-            ]);
-        }
-
-        enablePullToRefresh();
-        initializeSalesDashboard();
-    </script>
-
-    <!-- MODULE SWIPE NAVIGATION -->
-    <script src="/js/module-swipe.js" defer></script>
-
-</body>
-</html>
+</body></html>

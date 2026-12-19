@@ -237,7 +237,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (filteredDebtors.length === 0) {
             debtorsTableBody.innerHTML = `
                 <tr>
-                    <td colspan="7" class="table-empty">
+                    <td colspan="6" class="table-empty">
                         No debtor accounts found.
                     </td>
                 </tr>
@@ -246,7 +246,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         debtorsTableBody.innerHTML = filteredDebtors.map(debtor => {
-            const id = Number(debtor.id);
             const limit = getCreditLimit(debtor);
             const available = getAvailableCredit(debtor);
 
@@ -279,17 +278,6 @@ document.addEventListener("DOMContentLoaded", () => {
                             ${escapeHTML(getStatusLabel(debtor.status))}
                         </span>
                     </td>
-
-                    <td>
-                        <button
-                            type="button"
-                            class="btn-secondary view-debtor-button"
-                            data-debtor-id="${id}"
-                            style="padding: 8px 12px; font-size: 12px;"
-                        >
-                            View
-                        </button>
-                    </td>
                 </tr>
             `;
         }).join("");
@@ -298,7 +286,7 @@ document.addEventListener("DOMContentLoaded", () => {
     async function loadDebtors() {
         debtorsTableBody.innerHTML = `
             <tr>
-                <td colspan="7" class="table-empty">
+                <td colspan="6" class="table-empty">
                     Loading debtor accounts...
                 </td>
             </tr>
@@ -321,7 +309,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             debtorsTableBody.innerHTML = `
                 <tr>
-                    <td colspan="7" class="table-empty">
+                    <td colspan="6" class="table-empty">
                         Unable to load debtor accounts.
                     </td>
                 </tr>
@@ -406,18 +394,6 @@ document.addEventListener("DOMContentLoaded", () => {
             saveDebtorButton.disabled = false;
             saveDebtorButton.textContent = "Register Debtor";
         }
-    }
-
-    function viewDebtor(debtorId) {
-        const debtor = debtors.find(item => Number(item.id) === debtorId);
-
-        if (!debtor) {
-            alert("Debtor account could not be found.");
-            return;
-        }
-
-        window.location.href =
-            `/debtor-profile.html?id=${encodeURIComponent(debtorId)}`;
     }
 
     // REPORTS
@@ -651,18 +627,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     debtorSearch.addEventListener("input", renderDebtors);
     statusFilter.addEventListener("change", renderDebtors);
-
-    debtorsTableBody.addEventListener("click", event => {
-        const button = event.target.closest(".view-debtor-button");
-
-        if (!button) return;
-
-        const debtorId = Number(button.dataset.debtorId);
-
-        if (Number.isInteger(debtorId) && debtorId > 0) {
-            viewDebtor(debtorId);
-        }
-    });
 
     logoutButton.addEventListener("click", logout);
 

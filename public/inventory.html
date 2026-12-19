@@ -1,1131 +1,299 @@
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#000000">
-    <title>Inventory | WIN Business Suite</title>
-
-    <link rel="stylesheet" href="/css/style.css">
-    <link rel="stylesheet" href="/css/app-pages.css">
-    <link rel="stylesheet" href="/css/dashboard-command.css">
-
-    <style>
-        :root {
-            --win-bg: #000000;
-            --win-panel: #101010;
-            --win-panel-hover: #171717;
-            --win-green: #00c98b;
-            --win-green-dark: #00a875;
-            --win-white: #ffffff;
-            --win-muted: #929292;
-            --win-border: #252525;
-            --win-red: #ff5252;
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        html {
-            background: var(--win-bg);
-            color-scheme: dark;
-        }
-
-        body {
-            margin: 0;
-            min-height: 100vh;
-            padding: 0 0 calc(105px + env(safe-area-inset-bottom));
-            background: var(--win-bg);
-            color: var(--win-white);
-            font-family: Arial, sans-serif;
-        }
-
-        button,
-        input,
-        select {
-            font: inherit;
-        }
-
-        button {
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        /* Keep legacy JavaScript elements available without displaying them. */
-        .workspace-actions,
-        #businessName,
-        .legacy-inventory-statistics,
-        #description,
-        #stockQuantityHelp {
-            display: none !important;
-        }
-
-        .workspace-topbar {
-            display: none;
-        }
-
-        .inventory-container {
-            width: 100%;
-            max-width: 850px;
-            margin: 0 auto;
-            padding: 22px 16px 30px;
-        }
-
-        /* INVENTORY HEADER */
-
-        .inventory-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 19px;
-        }
-
-        .inventory-header h1 {
-            margin: 0;
-            color: var(--win-white);
-            font-size: 23px;
-            font-weight: 800;
-            letter-spacing: -.5px;
-        }
-
-        .add-product-button {
-            display: inline-flex;
-            justify-content: center;
-            align-items: center;
-            gap: 5px;
-            flex: 0 0 auto;
-            min-height: 38px;
-            padding: 9px 13px;
-            border: 0;
-            border-radius: 8px;
-            background: var(--win-green);
-            color: #000000;
-            font-size: 12px;
-            font-weight: 800;
-            cursor: pointer;
-            transition: background .2s ease, transform .2s ease;
-        }
-
-        .add-product-button:hover {
-            background: #19e5a6;
-        }
-
-        .add-product-button:active {
-            transform: scale(.97);
-        }
-
-        /* SEARCH */
-
-        .inventory-search-wrap {
-            position: relative;
-            margin-bottom: 14px;
-        }
-
-        .inventory-search-icon {
-            position: absolute;
-            top: 50%;
-            left: 14px;
-            transform: translateY(-50%);
-            color: var(--win-muted);
-            font-size: 20px;
-            pointer-events: none;
-        }
-
-        .inventory-search {
-            width: 100%;
-            height: 43px;
-            padding: 10px 13px 10px 40px;
-            border: 1px solid var(--win-border);
-            border-radius: 9px;
-            outline: none;
-            background: var(--win-panel);
-            color: var(--win-white);
-            font-size: 13px;
-        }
-
-        .inventory-search::placeholder {
-            color: #777777;
-        }
-
-        .inventory-search:focus {
-            border-color: var(--win-green);
-        }
-
-        /* CATEGORY FILTERS */
-
-        .category-filters {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            overflow-x: auto;
-            padding: 2px 0 13px;
-            scrollbar-width: none;
-            -webkit-overflow-scrolling: touch;
-        }
-
-        .category-filters::-webkit-scrollbar {
-            display: none;
-        }
-
-        .category-filter {
-            flex: 0 0 auto;
-            min-height: 31px;
-            padding: 7px 13px;
-            border: 1px solid var(--win-border);
-            border-radius: 20px;
-            background: var(--win-panel);
-            color: #c5c5c5;
-            font-size: 11px;
-            cursor: pointer;
-            transition: .2s ease;
-        }
-
-        .category-filter.active {
-            border-color: var(--win-green);
-            background: var(--win-green);
-            color: #000000;
-            font-weight: 800;
-        }
-
-        /* PRODUCT LIST */
-
-        .inventory-panel {
-            margin: 0;
-            padding: 0;
-            border: 0;
-            background: transparent;
-        }
-
-        .stock-heading {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            margin: 5px 0 12px;
-        }
-
-        .stock-heading h2 {
-            margin: 0;
-            color: var(--win-white);
-            font-size: 15px;
-            font-weight: 700;
-        }
-
-        .stock-heading span {
-            color: var(--win-muted);
-            font-size: 11px;
-        }
-
-        .inventory-table-wrap {
-            width: 100%;
-            overflow: visible;
-        }
-
-        #productsTableBody {
-            display: flex;
-            flex-direction: column;
-            gap: 9px;
-            width: 100%;
-        }
-
-        .inventory-empty {
-            width: 100%;
-            padding: 25px 15px;
-            border: 1px solid var(--win-border);
-            border-radius: 10px;
-            background: var(--win-panel);
-            color: var(--win-muted);
-            text-align: center;
-            font-size: 12px;
-        }
-
-        .inventory-message {
-            margin: 10px 0 0;
-            color: var(--win-muted);
-            font-size: 12px;
-        }
-
-        /* PRODUCT CARD STYLES */
-
-        .product-card {
-            width: 100%;
-            overflow: hidden;
-            border: 1px solid var(--win-border);
-            border-radius: 10px;
-            background: var(--win-panel);
-            transition: border-color .2s ease;
-        }
-
-        .product-card.expanded {
-            border-color: #365b4e;
-        }
-
-        .product-card-main {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) 105px;
-            align-items: center;
-            gap: 10px;
-            min-height: 72px;
-            padding: 12px 13px;
-            cursor: pointer;
-        }
-
-        .product-card-info {
-            min-width: 0;
-        }
-
-        .product-card-name {
-            display: block;
-            margin-bottom: 5px;
-            overflow: hidden;
-            color: var(--win-white);
-            font-size: 13px;
-            font-weight: 700;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .product-card-meta {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 5px;
-            color: var(--win-muted);
-            font-size: 10px;
-        }
-
-        .product-card-price-area {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-width: 0;
-            text-align: center;
-        }
-
-        .product-card-price {
-            color: var(--win-green);
-            font-size: 13px;
-            font-weight: 800;
-            white-space: nowrap;
-        }
-
-        .product-card-status {
-            margin-top: 5px;
-            font-size: 10px;
-            font-weight: 700;
-        }
-
-        .stock-ok {
-            color: var(--win-green);
-        }
-
-        .stock-low,
-        .stock-out {
-            color: var(--win-red);
-        }
-
-        .product-card-details {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 13px 10px;
-            padding: 13px;
-            border-top: 1px solid var(--win-border);
-            background: #0b0b0b;
-        }
-
-        .product-detail {
-            min-width: 0;
-        }
-
-        .product-detail-label {
-            display: block;
-            margin-bottom: 5px;
-            color: var(--win-muted);
-            font-size: 10px;
-        }
-
-        .product-detail-value {
-            color: var(--win-white);
-            font-size: 13px;
-            font-weight: 700;
-            overflow-wrap: anywhere;
-        }
-
-        .product-card-actions {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 9px;
-            grid-column: 1 / -1;
-            padding-top: 10px;
-            border-top: 1px solid var(--win-border);
-        }
-
-        .product-action-button {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            min-height: 33px;
-            padding: 7px 13px;
-            border: 1px solid var(--win-border);
-            border-radius: 7px;
-            background: #171717;
-            color: var(--win-white);
-            font-size: 11px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .product-action-button.edit-button {
-            color: var(--win-green);
-        }
-
-        .product-action-button.delete-button {
-            color: var(--win-red);
-        }
-
-        .product-action-button.selling-button {
-            border-color: var(--win-green);
-            background: var(--win-green);
-            color: #000000;
-        }
-
-        /* ADD / EDIT PRODUCT SCREEN */
-
-        #addProductView[hidden],
-        #inventoryHomeView[hidden] {
-            display: none !important;
-        }
-
-        .product-screen-header {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            margin-bottom: 17px;
-        }
-
-        .back-button {
-            display: grid;
-            place-items: center;
-            flex: 0 0 36px;
-            width: 36px;
-            height: 36px;
-            border: 1px solid var(--win-border);
-            border-radius: 8px;
-            background: var(--win-panel);
-            color: var(--win-white);
-            font-size: 20px;
-            cursor: pointer;
-        }
-
-        .product-screen-header h1 {
-            margin: 0;
-            color: var(--win-white);
-            font-size: 19px;
-            font-weight: 800;
-        }
-
-        .product-form-panel {
-            padding: 16px;
-            border: 1px solid var(--win-border);
-            border-radius: 11px;
-            background: var(--win-panel);
-        }
-
-        .product-form-panel h2 {
-            margin: 0 0 15px;
-            color: var(--win-white);
-            font-size: 14px;
-            font-weight: 700;
-        }
-
-        .inventory-form {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 13px 11px;
-        }
-
-        .inventory-form label {
-            display: block;
-            margin-bottom: 6px;
-            color: #dddddd;
-            font-size: 11px;
-            font-weight: 700;
-        }
-
-        .inventory-form input,
-        .inventory-form select {
-            display: block;
-            width: 100%;
-            min-height: 40px;
-            padding: 9px 10px;
-            border: 1px solid #303030;
-            border-radius: 7px;
-            outline: none;
-            background: #080808;
-            color: var(--win-white);
-            font-size: 12px;
-        }
-
-        .inventory-form input::placeholder {
-            color: #707070;
-        }
-
-        .inventory-form input:focus,
-        .inventory-form select:focus {
-            border-color: var(--win-green);
-        }
-
-        .form-full {
-            grid-column: 1 / -1;
-        }
-
-        .form-buttons {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            flex-wrap: wrap;
-            margin-top: 3px;
-        }
-
-        .form-buttons button {
-            min-height: 39px;
-            padding: 10px 17px;
-            border-radius: 7px;
-            font-size: 12px;
-            font-weight: 800;
-            cursor: pointer;
-        }
-
-        .btn-primary {
-            border: 0;
-            background: var(--win-green);
-            color: #000000;
-        }
-
-        .btn-primary:hover {
-            background: #19e5a6;
-        }
-
-        .btn-secondary {
-            border: 1px solid var(--win-border);
-            background: #171717;
-            color: var(--win-white);
-        }
-
-        button:disabled {
-            opacity: .6;
-            cursor: not-allowed;
-        }
-
-        /* WIN AI — INACTIVE UNTIL V2 */
-
-        .win-ai-placeholder {
-            position: fixed;
-            right: 15px;
-            bottom: calc(82px + env(safe-area-inset-bottom));
-            z-index: 20;
-            display: grid;
-            place-items: center;
-            width: 42px;
-            height: 42px;
-            padding: 0;
-            border: 1px solid rgba(0,201,139,.45);
-            border-radius: 50%;
-            background: #111111;
-            box-shadow: 0 4px 15px rgba(0,0,0,.4);
-            pointer-events: none;
-        }
-
-        .win-ai-placeholder-icon {
-            display: grid;
-            place-items: center;
-            width: 28px;
-            height: 28px;
-            color: var(--win-green);
-            font-size: 25px;
-            line-height: 1;
-        }
-
-        /* FIVE-MODULE NAVIGATION */
-
-        .mobile-bottom-nav {
-            position: fixed;
-            z-index: 30;
-            right: 0;
-            bottom: 0;
-            left: 0;
-            display: grid;
-            grid-template-columns: repeat(5, minmax(0, 1fr));
-            min-height: 65px;
-            padding: 6px 5px;
-            padding-bottom: max(6px, env(safe-area-inset-bottom));
-            border-top: 1px solid #252525;
-            background: #101010;
-        }
-
-        .mobile-bottom-nav a {
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 4px;
-            min-width: 0;
-            color: #929292;
-            text-decoration: none;
-            font-size: 10px;
-            font-weight: 600;
-            transition: color .2s ease, transform .2s ease;
-        }
-
-        .mobile-nav-icon {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .mobile-nav-icon svg {
-            display: block;
-            width: 23px;
-            height: 23px;
-        }
-
-        .mobile-bottom-nav a.active {
-            color: var(--win-green);
-            transform: translateY(-2px);
-        }
-
-        .mobile-bottom-nav a::after {
-            position: absolute;
-            bottom: -4px;
-            width: 0;
-            height: 3px;
-            border-radius: 5px;
-            background: var(--win-green);
-            content: "";
-            transition: width .2s ease;
-        }
-
-        .mobile-bottom-nav a.active::after {
-            width: 23px;
-        }
-
-        /* PULL TO REFRESH */
-
-        #pullRefreshIndicator {
-            position: fixed;
-            top: 0;
-            right: 0;
-            left: 0;
-            z-index: 40;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            min-height: 42px;
-            background: #101010;
-            color: var(--win-white);
-            font-size: 12px;
-            transform: translateY(-100%);
-            transition: transform .2s ease;
-            pointer-events: none;
-        }
-
-        #pullRefreshIndicator.visible {
-            transform: translateY(0);
-        }
-
-        #pullRefreshIndicator .refresh-spinner {
-            width: 15px;
-            height: 15px;
-            border: 2px solid rgba(255,255,255,.25);
-            border-top-color: var(--win-green);
-            border-radius: 50%;
-        }
-
-        #pullRefreshIndicator.refreshing .refresh-spinner {
-            animation: inventorySpin .7s linear infinite;
-        }
-
-        @keyframes inventorySpin {
-            to {
-                transform: rotate(360deg);
-            }
-        }
-
-        /* RESPONSIVE */
-
-        @media (max-width: 520px) {
-            .inventory-container {
-                padding: 19px 12px 25px;
-            }
-
-            .inventory-header h1 {
-                font-size: 21px;
-            }
-
-            .add-product-button {
-                min-height: 36px;
-                padding: 8px 11px;
-                font-size: 11px;
-            }
-
-            .product-card-main {
-                grid-template-columns: minmax(0, 1fr) 100px;
-                gap: 7px;
-                padding: 11px;
-            }
-
-            .product-card-name {
-                font-size: 12px;
-            }
-
-            .product-card-price {
-                font-size: 12px;
-            }
-
-            .product-form-panel {
-                padding: 13px;
-            }
-
-            .inventory-form {
-                grid-template-columns: 1fr;
-                gap: 12px;
-            }
-
-            .form-full {
-                grid-column: auto;
-            }
-
-            .win-ai-placeholder {
-                right: 10px;
-            }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            *,
-            *::before,
-            *::after {
-                scroll-behavior: auto !important;
-                animation-duration: .01ms !important;
-                transition-duration: .01ms !important;
-            }
-        }
-    </style>
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventory — WIN Business Suite</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#000000',
+        'on-background': '#FFFFFF',
+        'surface': '#101010',
+        'on-surface': '#FFFFFF',
+        'surface-elevated': '#1C1B1B',
+        'on-surface-elevated': '#E5E2E1',
+        'surface-inactive': '#161616',
+        'on-surface-muted': '#929090',
+        'on-surface-subtle': '#787776',
+        'win-green': '#00C98B',
+        'on-win-green': '#002113',
+        'win-green-tint': '#003824',
+        'outline': '#313030',
+        'outline-subtle': '#1C1B1B',
+        'warning': '#FFB693',
+        'on-warning': '#351000',
+        'error': '#FF5449',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'metric': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'metric-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'metric-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    @view-transition { navigation: auto; }
+    @keyframes win-page-enter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .win-page-content {
+      animation: win-page-enter 200ms cubic-bezier(0.2, 0, 0, 1) both;
+      transition: opacity 140ms ease-out, transform 140ms ease-out;
+    }
+    .win-page-content.is-leaving {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+    [data-component-id="tabs-with-icon"] [role="tab"] {
+      transition: color 120ms ease-out, transform 120ms ease-out;
+    }
+    [data-component-id="tabs-with-icon"] [role="tab"]:active {
+      transform: scale(0.94);
+    }
+    [data-component-id="tabs-with-icon"] [role="tab"] .material-symbols-outlined {
+      transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    [data-component-id="tabs-with-icon"] [role="tab"][aria-selected="true"] .material-symbols-outlined {
+      transform: translateY(-1px) scale(1.08);
+    }
+  </style>
 </head>
+<body class="bg-background text-on-background font-body antialiased">
 
-<body class="win-dashboard">
+  <div class="min-h-[884px] bg-background text-on-background flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
 
-    <!-- PULL TO REFRESH -->
-
-    <div id="pullRefreshIndicator" aria-live="polite">
-        <span class="refresh-spinner"></span>
-        <span id="pullRefreshText">Pull down to refresh inventory</span>
-    </div>
-
-    <!-- LEGACY ELEMENTS REQUIRED BY EXISTING JAVASCRIPT -->
-
-    <header class="workspace-topbar">
-        <span class="workspace-brand">Inventory</span>
-
-        <div class="workspace-actions">
-            <span id="userName">Loading...</span>
-            <button id="logoutButton" type="button">Log Out</button>
-        </div>
+    <!-- Simple Page Heading (matches Overview & Sales shell) -->
+    <header class="win-page-content px-page-margin pt-gutter-lg pb-gutter-md">
+      <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-background">Inventory</h1>
     </header>
 
-    <main class="inventory-container">
+    <!-- Main Inventory Content -->
+    <main class="win-page-content px-page-margin flex-1 flex flex-col gap-gutter-md">
 
-        <!-- INVENTORY HOME -->
+      <!-- Compact Stock Summary -->
+      <section aria-label="Stock Summary" class="grid grid-cols-2 items-stretch gap-gutter-md">
+        <div data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-subtle rounded-md p-gutter-lg flex flex-col gap-gutter-xs h-full">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Stock value</span>
+          <p data-design-text-token="metric-lg" class="font-metric text-metric-lg text-on-surface tabular-nums">KES 0</p>
+        </div>
 
-        <section id="inventoryHomeView">
+        <div data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-subtle rounded-md p-gutter-lg flex flex-col gap-gutter-xs h-full">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Low stock</span>
+          <p data-design-text-token="metric-lg" class="font-metric text-metric-lg text-warning tabular-nums">0 items</p>
+        </div>
+      </section>
 
-            <div class="inventory-header">
-                <h1>Inventory</h1>
+      <!-- Primary Product Management Action -->
+      <a href="../add-product/AddProduct.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-win-green text-on-win-green px-gutter-lg py-gutter-md rounded-md transition-opacity duration-state-change ease-state-change hover:opacity-90">
+        <span class="material-symbols-outlined" aria-hidden="true">add</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Add Product</span>
+      </a>
 
-                <button
-                    type="button"
-                    id="openAddProductButton"
-                    class="add-product-button"
-                >
-                    + Add Product
+      <!-- Search & Product Category Filter -->
+      <section aria-label="Search and filter inventory" class="flex flex-col gap-gutter-sm">
+        <div class="relative flex items-center bg-surface border border-outline-subtle rounded-md px-gutter-md py-gutter-sm focus-within:border-win-green">
+          <span class="material-symbols-outlined text-on-surface-muted mr-gutter-sm shrink-0" aria-hidden="true">search</span>
+          <input id="inventory-search" type="search" placeholder="Search products..." aria-label="Search products" data-design-text-token="body-md" class="w-full bg-transparent border-0 p-0 font-body text-body-md text-on-surface placeholder:text-on-surface-subtle focus:ring-0 focus:outline-none">
+        </div>
+
+        <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="bg-surface border border-outline-subtle rounded-md p-gutter-xs overflow-x-auto">
+          <div id="inventory-category-tablist" role="tablist" aria-label="Product categories" class="flex items-center gap-gutter-xs">
+            <button type="button" role="tab" data-category="all" aria-selected="true" class="px-gutter-md py-gutter-xs rounded-DEFAULT bg-win-green-tint text-win-green whitespace-nowrap shrink-0">
+              <span data-design-text-token="label-md" class="font-label text-label-md">All</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Products & Stock Levels List -->
+      <section aria-label="Products" class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Products</h2>
+
+        <div id="inventory-list" hidden class="bg-surface border border-outline-subtle rounded-md divide-y divide-outline-subtle overflow-hidden"></div>
+
+        <p id="inventory-empty" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted text-center py-gutter-xl">No products added yet.</p>
+      </section>
+
+      <!-- Inline Edit Product Form (shown when Edit is clicked on an expanded product) -->
+      <section id="edit-product-panel" hidden aria-label="Edit Product" class="bg-surface border border-outline-subtle rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Edit Product</h2>
+          <button type="button" id="edit-product-close" aria-label="Close edit product form" class="inline-flex items-center justify-center w-8 h-8 rounded-DEFAULT bg-surface-elevated border border-outline-subtle text-on-surface-muted hover:text-on-surface">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <form id="edit-product-form" class="flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="edit-product-name" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Product Name</label>
+            <input id="edit-product-name" type="text" data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-win-green focus:ring-0 focus:outline-none">
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="edit-product-category" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Category</label>
+            <input id="edit-product-category" type="text" placeholder="e.g. Electronics, Clothing, Food" data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-subtle focus:border-win-green focus:ring-0 focus:outline-none">
+          </div>
+
+          <div class="grid grid-cols-2 gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="edit-product-stock" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Current Stock</label>
+              <div class="flex items-center bg-surface-elevated border border-outline rounded-DEFAULT overflow-hidden">
+                <button type="button" id="edit-stock-minus" aria-label="Decrease stock" class="px-gutter-md py-gutter-sm text-on-surface-muted hover:text-on-surface">
+                  <span class="material-symbols-outlined" aria-hidden="true">remove</span>
                 </button>
-
-                <h3 id="businessName">Loading business...</h3>
-            </div>
-
-            <!-- SEARCH -->
-
-            <div class="inventory-search-wrap">
-                <span class="inventory-search-icon" aria-hidden="true">⌕</span>
-
-                <input
-                    type="search"
-                    id="productSearch"
-                    class="inventory-search"
-                    placeholder="Search products..."
-                    autocomplete="off"
-                    aria-label="Search products"
-                >
-            </div>
-
-            <!-- HIDDEN STATISTICS FOR JAVASCRIPT COMPATIBILITY -->
-
-            <section class="legacy-inventory-statistics" aria-hidden="true">
-                <span id="totalProducts">0</span>
-                <span id="lowStockProducts">0</span>
-                <span id="stockCostValue">KSh 0.00</span>
-            </section>
-
-            <!-- CATEGORY FILTERS -->
-
-            <div
-                id="categoryFilters"
-                class="category-filters"
-                aria-label="Filter products by category"
-            >
-                <button
-                    type="button"
-                    class="category-filter active"
-                    data-category-filter="all"
-                >
-                    All
+                <input id="edit-product-stock" type="number" min="0" value="0" data-design-text-token="body-md" class="w-full bg-transparent border-0 p-0 text-center font-body text-body-md text-on-surface tabular-nums focus:ring-0 focus:outline-none">
+                <button type="button" id="edit-stock-plus" aria-label="Increase stock" class="px-gutter-md py-gutter-sm text-on-surface-muted hover:text-on-surface">
+                  <span class="material-symbols-outlined" aria-hidden="true">add</span>
                 </button>
+              </div>
             </div>
 
-            <!-- PRODUCT LIST -->
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="edit-product-alert" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Low Stock Alert</label>
+              <input id="edit-product-alert" type="number" min="0" value="5" data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface tabular-nums focus:border-win-green focus:ring-0 focus:outline-none">
+            </div>
+          </div>
 
-            <section class="inventory-panel">
-
-                <div class="stock-heading">
-                    <h2>Products</h2>
-                    <span id="stockListCount">Products</span>
-                </div>
-
-                <div class="inventory-table-wrap">
-
-                    <div
-                        id="productsTableBody"
-                        aria-live="polite"
-                        aria-label="Inventory products"
-                    >
-                        <div class="inventory-empty">
-                            Loading products...
-                        </div>
-                    </div>
-
-                </div>
-
-                <p id="tableMessage" class="inventory-message"></p>
-
-            </section>
-
-        </section>
-
-        <!-- ADD / EDIT PRODUCT VIEW -->
-
-        <section id="addProductView" hidden>
-
-            <div class="product-screen-header">
-
-                <button
-                    type="button"
-                    id="backToInventoryButton"
-                    class="back-button"
-                    aria-label="Back to inventory"
-                >
-                    ←
-                </button>
-
-                <div>
-                    <h1 id="formTitle">Add Product</h1>
-                </div>
-
+          <div class="grid grid-cols-2 gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="edit-buying-price" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Buying Price (KES)</label>
+              <input id="edit-buying-price" type="number" min="0" value="0" data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface tabular-nums focus:border-win-green focus:ring-0 focus:outline-none">
             </div>
 
-            <section class="product-form-panel">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="edit-selling-price" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Selling Price (KES)</label>
+              <input id="edit-selling-price" type="number" min="0" value="0" data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface tabular-nums focus:border-win-green focus:ring-0 focus:outline-none">
+            </div>
+          </div>
 
-                <h2>Product Information</h2>
+          <div class="pt-gutter-sm border-t border-outline-subtle flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Profit per Unit</span>
+            <span id="edit-profit-per-unit" data-design-text-token="metric-md" class="font-metric text-metric-md text-win-green tabular-nums">KES 0</span>
+          </div>
 
-                <form id="productForm" class="inventory-form">
+          <div class="grid grid-cols-2 gap-gutter-md">
+            <button type="button" id="edit-product-cancel" class="w-full inline-flex items-center justify-center bg-surface-elevated border border-outline text-on-surface px-gutter-lg py-gutter-md rounded-md hover:opacity-90 transition-opacity duration-state-change ease-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Cancel</span>
+            </button>
 
-                    <div class="form-full">
-                        <label for="product_name">Product Name *</label>
-
-                        <input
-                            type="text"
-                            id="product_name"
-                            maxlength="150"
-                            placeholder="Enter product name"
-                            required
-                        >
-                    </div>
-
-                    <div class="form-full">
-                        <label for="category_id">Product Category</label>
-
-                        <select id="category_id">
-                            <option value="">Loading categories...</option>
-                        </select>
-                    </div>
-
-                    <input
-                        type="hidden"
-                        id="description"
-                        value=""
-                    >
-
-                    <div>
-                        <label for="selling_price">Selling Price (KES) *</label>
-
-                        <input
-                            type="number"
-                            id="selling_price"
-                            min="0"
-                            step="0.01"
-                            placeholder="0.00"
-                            required
-                        >
-                    </div>
-
-                    <div>
-                        <label for="buying_price">Buying Price (KES)</label>
-
-                        <input
-                            type="number"
-                            id="buying_price"
-                            min="0"
-                            step="0.01"
-                            value="0"
-                            placeholder="0.00"
-                        >
-                    </div>
-
-                    <div>
-                        <label
-                            for="stock_quantity"
-                            id="stockQuantityLabel"
-                        >
-                            Opening Stock Quantity *
-                        </label>
-
-                        <input
-                            type="number"
-                            id="stock_quantity"
-                            min="0"
-                            step="0.01"
-                            value="0"
-                            required
-                        >
-
-                        <p
-                            class="inventory-small-text"
-                            id="stockQuantityHelp"
-                        >
-                            Enter opening stock quantity.
-                        </p>
-                    </div>
-
-                    <div>
-                        <label for="low_stock_level">
-                            Low Stock Alert Level
-                        </label>
-
-                        <input
-                            type="number"
-                            id="low_stock_level"
-                            min="0"
-                            step="0.01"
-                            value="5"
-                        >
-                    </div>
-
-                    <div class="form-full">
-
-                        <div class="form-buttons">
-
-                            <button
-                                type="submit"
-                                id="saveProductButton"
-                                class="btn-primary"
-                            >
-                                Add Product
-                            </button>
-
-                            <button
-                                type="button"
-                                id="cancelEditButton"
-                                class="btn-secondary"
-                                hidden
-                            >
-                                Cancel Edit
-                            </button>
-
-                        </div>
-
-                        <p
-                            id="formMessage"
-                            class="inventory-message"
-                            aria-live="polite"
-                        ></p>
-
-                    </div>
-
-                </form>
-
-            </section>
-
-        </section>
+            <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-win-green text-on-win-green px-gutter-lg py-gutter-md rounded-md transition-opacity duration-state-change ease-state-change hover:opacity-90">
+              <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Save Changes</span>
+            </button>
+          </div>
+        </form>
+      </section>
 
     </main>
 
-    <!-- WIN AI — DISABLED UNTIL V2 -->
-
-    <div
-        class="win-ai-placeholder"
-        aria-label="WIN AI disabled until Version 2"
-        aria-disabled="true"
-    >
-        <span
-            class="win-ai-placeholder-icon"
-            aria-hidden="true"
-        >✦</span>
+    <!-- WIN AI Icon Positioned Above Bottom Navigation (Reserved for Future Version) -->
+    <div class="fixed bottom-20 right-page-margin z-20">
+      <div data-component-id="badge-status-inactive" data-component-type="badge" data-component-variant="status" role="button" aria-disabled="true" aria-label="WIN AI reserved for future version" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-win-green text-on-win-green cursor-not-allowed select-none">
+        <span class="material-symbols-outlined text-on-win-green" aria-hidden="true">auto_awesome</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-win-green">WIN AI</span>
+      </div>
     </div>
 
-    <!-- FIVE-MODULE NAVIGATION -->
-
-    <nav class="mobile-bottom-nav" aria-label="Main business navigation">
-
-        <!-- OVERVIEW -->
-
-        <a href="/dashboard.html" class="mobile-nav-link">
-
-            <span class="mobile-nav-icon" aria-hidden="true">
-                <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                >
-                    <rect x="3" y="3" width="7" height="7" rx="1.5"/>
-                    <rect x="14" y="3" width="7" height="7" rx="1.5"/>
-                    <rect x="3" y="14" width="7" height="7" rx="1.5"/>
-                    <rect x="14" y="14" width="7" height="7" rx="1.5"/>
-                </svg>
-            </span>
-
-            <span>Overview</span>
+    <!-- Fixed Bottom Navigation (Exactly Five Modules) -->
+    <nav aria-label="Primary modules" data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon" class="fixed bottom-0 left-0 right-0 z-30 bg-surface border-t border-outline-subtle px-gutter-xs py-gutter-sm">
+      <div role="tablist" aria-label="Primary modules" class="grid grid-cols-5 items-center">
+        <a href="../overview-dashboard/Overview.html" role="tab" id="tab-overview" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-muted">
+          <span class="material-symbols-outlined" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Overview</span>
         </a>
 
-        <!-- SALES -->
-
-        <a href="/sales.html" class="mobile-nav-link">
-
-            <span class="mobile-nav-icon" aria-hidden="true">
-                <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                >
-                    <path d="m3 7 9-4 9 4-9 5-9-5Z"/>
-                    <path d="M3 7v10l9 5 9-5V7"/>
-                    <path d="M12 12v10"/>
-                </svg>
-            </span>
-
-            <span>Sales &amp; POS</span>
+        <a href="../sales/Sales.html" role="tab" id="tab-sales" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-muted">
+          <span class="material-symbols-outlined" aria-hidden="true">point_of_sale</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Sales</span>
         </a>
 
-        <!-- INVENTORY -->
-
-        <a
-            href="/inventory.html"
-            class="mobile-nav-link active"
-            aria-current="page"
-        >
-
-            <span class="mobile-nav-icon" aria-hidden="true">
-                <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                >
-                    <path d="M3 21V4h18v17"/>
-                    <path d="M3 10h18M3 16h18"/>
-                    <path d="M8 4v6M16 4v6M8 10v6M16 10v6"/>
-                </svg>
-            </span>
-
-            <span>Inventory</span>
+        <a href="../inventory/Inventory.html" role="tab" id="tab-inventory" aria-selected="true" tabindex="0" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-win-green">
+          <span class="material-symbols-outlined" aria-hidden="true">inventory_2</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Inventory</span>
         </a>
 
-        <!-- DEBTORS -->
-
-        <a href="/debtors.html" class="mobile-nav-link">
-
-            <span class="mobile-nav-icon" aria-hidden="true">
-                <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                >
-                    <circle cx="9" cy="8" r="3.5"/>
-                    <path d="M2.5 20c.5-3.4 2.7-5.2 6.5-5.2 2.2 0 3.9.7 5 2"/>
-                    <circle cx="18" cy="17" r="4"/>
-                    <path d="M18 14.8v2.5l1.5 1"/>
-                </svg>
-            </span>
-
-            <span>Debtors</span>
+        <a href="../debtors/Debtors.html" role="tab" id="tab-debtors" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-muted">
+          <span class="material-symbols-outlined" aria-hidden="true">group</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Debtors</span>
         </a>
 
-        <!-- FINANCE -->
-
-        <a href="/finance.html" class="mobile-nav-link">
-
-            <span class="mobile-nav-icon" aria-hidden="true">
-                <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                >
-                    <rect x="2.5" y="5" width="19" height="15" rx="2"/>
-                    <path d="M2.5 9h19"/>
-                    <path d="M16 14h3"/>
-                </svg>
-            </span>
-
-            <span>Finance</span>
+        <a href="../finance/Finance.html" role="tab" id="tab-finance" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-muted">
+          <span class="material-symbols-outlined" aria-hidden="true">account_balance_wallet</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Finance</span>
         </a>
-
+      </div>
     </nav>
 
-    <!-- EXISTING INVENTORY FUNCTIONALITY -->
+  </div>
 
-    <script src="/js/inventory.js"></script>
+  <script src="/js/inventory.js"></script>
 
-    <!-- MODULE SWIPE NAVIGATION -->
 
-    <script src="/js/module-swipe.js" defer></script>
 
-</body>
-</html>
+</body></html>
