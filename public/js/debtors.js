@@ -1,13 +1,14 @@
+
 "use strict";
 
 /* =========================================
    WIN BUSINESS SUITE — DEBTORS PAGE
-   Connects the redesigned Debtors UI
-   to the existing Debtors API.
+   Redesigned black-and-green UI
 
    V1 RULE:
    Each card represents one debt transaction.
-   Payments remain customer-level payments.
+   Payments and balances remain customer-level.
+   Delete remains inactive in V1.
 ========================================= */
 
 const API_BASE = "/api";
@@ -26,6 +27,7 @@ let selectedPaymentMethod = "cash";
 const debtorsSearch = document.getElementById("debtors-search");
 const debtorsList = document.getElementById("debtors-list");
 const debtorsEmpty = document.getElementById("debtors-empty");
+const debtorTemplate = document.getElementById("debtor-row-template");
 
 const editPanel = document.getElementById("edit-debtor-panel");
 const editForm = document.getElementById("edit-debtor-form");
@@ -38,14 +40,12 @@ const paymentForm = document.getElementById("record-payment-form");
 ========================================= */
 
 function formatKES(value) {
-    const amount = Number(value || 0);
-
     return new Intl.NumberFormat("en-KE", {
         style: "currency",
         currency: "KES",
         minimumFractionDigits: 0,
         maximumFractionDigits: 2
-    }).format(amount);
+    }).format(Number(value || 0));
 }
 
 function escapeHTML(value) {
@@ -101,7 +101,9 @@ function getDebtorId(debtor) {
 }
 
 function getDebtorName(debtor) {
-    return debtor.full_name || debtor.customer_name || "Unknown customer";
+    return debtor.full_name ||
+        debtor.customer_name ||
+        "Unknown customer";
 }
 
 function getBalance(debtor) {
@@ -132,7 +134,9 @@ async function apiRequest(url, options = {}) {
 
     if (response.status === 401) {
         window.location.href = "/login.html";
-        throw new Error("Your session has expired. Please log in again.");
+        throw new Error(
+            "Your session has expired. Please log in again."
+        );
     }
 
     let data = {};
@@ -194,6 +198,8 @@ function showNotice(message, type = "error") {
 ========================================= */
 
 async function loadDebtors() {
+    if (!debtorsList || !debtorsEmpty) return;
+
     debtorsList.hidden = false;
     debtorsList.innerHTML = `
         <div class="p-5 text-center text-sm text-on-surface-muted">
@@ -249,8 +255,17 @@ async function loadDebtors() {
         debtorsEmpty.textContent = error.message;
 
         showNotice(error.message);
+        throw error;
     }
 }
+
+/* =========================================
+   PULL TO REFRESH
+========================================= */
+
+window.refreshDebtors = async function () {
+    await loadDebtors();
+};
 
 /* =========================================
    SUMMARY CARDS
@@ -263,7 +278,13 @@ function updateSummary() {
 
     if (!summary) return;
 
-    const values = summary.querySelectorAll("p");
+    const paidElement = summary.querySelector(
+        "div:first-child p"
+    );
+
+    const unpaidElement = summary.querySelector(
+        "div:last-child p"
+    );
 
     const totalPaid = debtors.reduce(
         (total, debtor) => total + getTotalPaid(debtor),
@@ -275,12 +296,12 @@ function updateSummary() {
         0
     );
 
-    if (values[0]) {
-        values[0].textContent = formatKES(totalPaid);
+    if (paidElement) {
+        paidElement.textContent = formatKES(totalPaid);
     }
 
-    if (values[1]) {
-        values[1].textContent = formatKES(totalUnpaid);
+    if (unpaidElement) {
+        unpaidElement.textContent = formatKES(totalUnpaid);
     }
 }
 
@@ -302,7 +323,7 @@ function getFilteredDebtors() {
 
         const matchesStatus =
             activeStatus === "all" ||
-            status === activeStatus.toLowerCase();
+            status === activeStatus;
 
         return matchesSearch && matchesStatus;
     });
@@ -313,6 +334,11 @@ function getFilteredDebtors() {
 ========================================= */
 
 function renderDebtors() {
+    if (!debtorsList || !debtorsEmpty || !debtorTemplate) {
+        console.error("Debtors list or card template is missing.");
+        return;
+    }
+
     const filtered = getFilteredDebtors();
 
     debtorsList.innerHTML = "";
@@ -338,36 +364,54 @@ function renderDebtors() {
             debtorTransactions.get(debtorId) || [];
 
         if (transactions.length === 0) {
-            debtorsList.insertAdjacentHTML(
-                "beforeend",
-                renderDebtorCard(debtor, null)
-            );
-
+            appendDebtorCard(debtor, null);
             return;
         }
 
         transactions.forEach(transaction => {
-            debtorsList.insertAdjacentHTML(
-                "beforeend",
-                renderDebtorCard(debtor, transaction)
-            );
+            appendDebtorCard(debtor, transaction);
         });
     });
 }
 
 /* =========================================
-   DEBTOR CARD
+   CARD TEMPLATE HELPERS
 ========================================= */
 
-function renderDebtorCard(debtor, transaction) {
+function setText(card, selector, value) {
+    const element = card.querySelector(selector);
+
+    if (element) {
+        element.textContent = value ?? "";
+    }
+}
+
+function setActionData(card, selector, debtorId) {
+    const element = card.querySelector(selector);
+
+    if (element) {
+        element.dataset.debtorId = String(debtorId);
+    }
+}
+
+function appendDebtorCard(debtor, transaction) {
+    const fragment = debtorTemplate.content.cloneNode(true);
+
+    const card = fragment.querySelector("[data-debtor-row]");
+
+    if (!card) {
+        console.error("The debtor template is missing [data-debtor-row].");
+        return;
+    }
+
     const debtorId = getDebtorId(debtor);
     const name = getDebtorName(debtor);
     const phone = debtor.phone || "No phone number";
 
     const balance = getBalance(debtor);
     const paid = getTotalPaid(debtor);
-
     const status = getDebtorStatus(debtor);
+
     const isPaid = status === "paid";
 
     const transactionTotal = transaction
@@ -382,262 +426,201 @@ function renderDebtorCard(debtor, transaction) {
         ? formatDate(transaction.due_date)
         : "Not set";
 
-    const transactionNumber = transaction?.transaction_number || "";
-
-    const statusClass = isPaid
-        ? "bg-win-green-tint text-win-green"
-        : "bg-surface-elevated text-warning";
-
-    const statusLabel = isPaid ? "Paid" : "Unpaid";
+    const transactionNumber =
+        transaction?.transaction_number || "";
 
     const transactionId = transaction
         ? Number(transaction.id)
         : 0;
 
+    /* Card identity and filtering attributes */
+
+    card.dataset.status = isPaid ? "Paid" : "Unpaid";
+    card.dataset.name = name.toLowerCase();
+    card.dataset.debtorId = String(debtorId);
+    card.dataset.transactionId = String(transactionId);
+
+    /* Main card information */
+
+    setText(card, "[data-debtor-name]", name);
+    setText(card, "[data-debtor-amount]", formatKES(transactionTotal));
+    setText(card, "[data-debtor-due]", dueDate);
+    setText(card, "[data-debtor-detail-amount]", formatKES(transactionTotal));
+
+    const statusElement = card.querySelector("[data-debtor-status]");
+
+    if (statusElement) {
+        statusElement.textContent = isPaid ? "Paid" : "Unpaid";
+
+        statusElement.classList.toggle("bg-win-green-tint", isPaid);
+        statusElement.classList.toggle("text-win-green", isPaid);
+        statusElement.classList.toggle("text-warning", !isPaid);
+    }
+
+    /* Customer-level information in the expanded details */
+
+    const amountElement = card.querySelector("[data-debtor-amount]");
+
+    if (amountElement) {
+        amountElement.classList.toggle("text-win-green", isPaid);
+        amountElement.classList.toggle("text-warning", !isPaid);
+    }
+
+    /* Transaction items */
+
+    const itemsContainer = card.querySelector("[data-debtor-items]");
+
+    if (itemsContainer) {
+        const items = Array.isArray(transaction?.items)
+            ? transaction.items
+            : [];
+
+        if (items.length) {
+            itemsContainer.innerHTML = items.map(item => {
+                const itemName =
+                    item.product_name ||
+                    item.name ||
+                    "Product";
+
+                const quantity = Number(item.quantity || 0);
+
+                const price = Number(
+                    item.unit_price ||
+                    item.selling_price ||
+                    0
+                );
+
+                const lineTotal = Number(
+                    item.line_total ||
+                    item.total ||
+                    (quantity * price)
+                );
+
+                return `
+                    <div class="flex items-center justify-between gap-3 py-2 border-b border-outline-subtle last:border-0">
+                        <div class="min-w-0">
+                            <p class="text-sm text-on-surface truncate">
+                                ${escapeHTML(itemName)}
+                            </p>
+                            <p class="text-xs text-on-surface-muted">
+                                Qty: ${quantity}
+                            </p>
+                        </div>
+
+                        <span class="text-sm text-on-surface tabular-nums shrink-0">
+                            ${formatKES(lineTotal)}
+                        </span>
+                    </div>
+                `;
+            }).join("");
+        } else {
+            itemsContainer.textContent =
+                "No product details available.";
+        }
+    }
+
+    /* Transaction date and reference */
+
+    const dateElement = card.querySelector("[data-debtor-date]");
+
+    if (dateElement) {
+        dateElement.textContent = transactionNumber
+            ? `${transactionDate} · ${transactionNumber}`
+            : transactionDate;
+    }
+
+    /* Customer-level paid and unpaid figures */
+
+    const paidElement = card.querySelector("[data-debtor-paid]");
+    const balanceElement = card.querySelector("[data-debtor-balance]");
+
+    if (paidElement) {
+        paidElement.textContent = formatKES(paid);
+    }
+
+    if (balanceElement) {
+        balanceElement.textContent = formatKES(balance);
+    }
+
+    /* Transaction note */
+
+    const noteElement = card.querySelector("[data-debtor-note]");
+
+    if (noteElement) {
+        if (transaction?.notes) {
+            noteElement.hidden = false;
+            noteElement.textContent = transaction.notes;
+        } else {
+            noteElement.hidden = true;
+        }
+    }
+
+    /* Action buttons */
+
+    setActionData(card, '[data-action="payment"]', debtorId);
+    setActionData(card, '[data-action="edit"]', debtorId);
+    setActionData(card, '[data-action="whatsapp"]', debtorId);
+    setActionData(card, '[data-action="delete"]', debtorId);
+
+    const paymentButton = card.querySelector(
+        '[data-action="payment"]'
+    );
+
+    if (paymentButton) {
+        paymentButton.disabled = balance <= 0;
+
+        if (balance <= 0) {
+            paymentButton.setAttribute("aria-disabled", "true");
+        } else {
+            paymentButton.removeAttribute("aria-disabled");
+        }
+    }
+
+    /* WhatsApp action */
+
+    const whatsappButton = card.querySelector(
+        '[data-action="whatsapp"]'
+    );
+
     const phoneNumber = normalizePhone(debtor.phone);
 
-    const whatsappLink = phoneNumber
-        ? `https://wa.me/${phoneNumber}`
-        : "";
+    if (whatsappButton) {
+        whatsappButton.disabled = !phoneNumber;
 
-    const callLink = phoneNumber
-        ? `tel:+${phoneNumber}`
-        : "";
+        if (!phoneNumber) {
+            whatsappButton.setAttribute("aria-disabled", "true");
+        } else {
+            whatsappButton.removeAttribute("aria-disabled");
+        }
+    }
 
-    const items = Array.isArray(transaction?.items)
-        ? transaction.items
-        : [];
+    /* Delete stays inactive in V1 */
 
-    const itemsHTML = items.length
-        ? items.map(item => {
-            const itemName =
-                item.product_name ||
-                item.name ||
-                "Product";
+    const deleteButton = card.querySelector(
+        '[data-action="delete"]'
+    );
 
-            const quantity = Number(item.quantity || 0);
+    if (deleteButton) {
+        deleteButton.disabled = true;
+        deleteButton.setAttribute("aria-disabled", "true");
+        deleteButton.title = "Delete is not available in V1";
+    }
 
-            const price = Number(
-                item.unit_price ||
-                item.selling_price ||
-                0
-            );
+    /* Expandable details */
 
-            const lineTotal = Number(
-                item.line_total ||
-                item.total ||
-                (quantity * price)
-            );
+    const details = card.querySelector("[data-debtor-details]");
 
-            return `
-                <div class="flex items-center justify-between gap-3 py-2 border-b border-outline-subtle last:border-0">
-                    <div class="min-w-0">
-                        <p class="text-sm text-on-surface truncate">
-                            ${escapeHTML(itemName)}
-                        </p>
-                        <p class="text-xs text-on-surface-muted">
-                            Qty: ${quantity}
-                        </p>
-                    </div>
+    if (details) {
+        details.hidden = true;
+    }
 
-                    <span class="text-sm text-on-surface tabular-nums shrink-0">
-                        ${formatKES(lineTotal)}
-                    </span>
-                </div>
-            `;
-        }).join("")
-        : `
-            <p class="text-sm text-on-surface-muted py-2">
-                No product details available.
-            </p>
-        `;
+    const toggle = card.querySelector("[data-debtor-toggle]");
 
-    const transactionNote = transaction?.notes
-        ? `
-            <div class="mt-2">
-                <p class="text-xs text-on-surface-muted">Transaction note</p>
-                <p class="text-sm text-on-surface">
-                    ${escapeHTML(transaction.notes)}
-                </p>
-            </div>
-        `
-        : "";
+    if (toggle) {
+        toggle.setAttribute("aria-expanded", "false");
+    }
 
-    return `
-        <article
-            class="p-3 flex flex-col gap-2"
-            data-debtor-card
-            data-debtor-id="${debtorId}"
-            data-transaction-id="${transactionId}"
-        >
-
-            <div class="flex items-start justify-between gap-3">
-
-                <div class="min-w-0 flex-1">
-
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <h3 class="font-semibold text-sm text-on-surface truncate">
-                            ${escapeHTML(name)}
-                        </h3>
-
-                        <span class="text-[10px] px-2 py-1 rounded-full ${statusClass}">
-                            ${statusLabel}
-                        </span>
-                    </div>
-
-                    <p class="text-xs text-on-surface-muted mt-1">
-                        ${escapeHTML(phone)}
-                    </p>
-
-                    <p class="text-xs text-on-surface-subtle mt-1">
-                        ${transactionNumber
-                            ? `Transaction: ${escapeHTML(transactionNumber)}`
-                            : "Customer account"}
-                    </p>
-
-                </div>
-
-                <div class="text-right shrink-0">
-                    <p class="text-sm font-semibold tabular-nums ${isPaid ? "text-win-green" : "text-warning"}">
-                        ${formatKES(transactionTotal)}
-                    </p>
-
-                    <p class="text-[10px] text-on-surface-muted mt-1">
-                        Debt amount
-                    </p>
-                </div>
-
-            </div>
-
-            <div class="grid grid-cols-2 gap-2 rounded-md bg-surface-elevated p-2">
-
-                <div>
-                    <p class="text-[10px] text-on-surface-muted">
-                        Customer balance
-                    </p>
-
-                    <p class="text-sm font-semibold tabular-nums ${balance > 0 ? "text-warning" : "text-win-green"}">
-                        ${formatKES(balance)}
-                    </p>
-                </div>
-
-                <div class="text-right">
-                    <p class="text-[10px] text-on-surface-muted">
-                        Total paid
-                    </p>
-
-                    <p class="text-sm font-semibold text-win-green tabular-nums">
-                        ${formatKES(paid)}
-                    </p>
-                </div>
-
-            </div>
-
-            <div class="flex items-center justify-between gap-2">
-
-                <span class="text-xs text-on-surface-muted">
-                    ${transactionDate}
-                </span>
-
-                <button
-                    type="button"
-                    data-action="expand"
-                    class="inline-flex items-center gap-1 text-xs text-win-green px-2 py-1"
-                >
-                    Details
-                    <span class="material-symbols-outlined text-base">
-                        expand_more
-                    </span>
-                </button>
-
-            </div>
-
-            <div data-card-details hidden class="border-t border-outline-subtle pt-2">
-
-                <div class="flex items-center justify-between gap-2 mb-2">
-                    <span class="text-xs text-on-surface-muted">
-                        Due date
-                    </span>
-
-                    <span class="text-xs text-on-surface">
-                        ${escapeHTML(dueDate)}
-                    </span>
-                </div>
-
-                <p class="text-xs font-semibold text-on-surface mb-1">
-                    Items
-                </p>
-
-                ${itemsHTML}
-
-                ${transactionNote}
-
-                <p class="text-[11px] text-on-surface-muted mt-3">
-                    Paid and balance figures are customer-level totals.
-                    They are not allocated to this individual transaction.
-                </p>
-
-                <div class="grid grid-cols-2 gap-2 mt-3">
-
-                    <button
-                        type="button"
-                        data-action="edit"
-                        data-debtor-id="${debtorId}"
-                        class="rounded-md bg-surface-elevated border border-outline px-3 py-2 text-xs text-on-surface"
-                    >
-                        <span class="material-symbols-outlined text-sm align-middle">edit</span>
-                        Edit
-                    </button>
-
-                    <button
-                        type="button"
-                        data-action="payment"
-                        data-debtor-id="${debtorId}"
-                        class="rounded-md bg-win-green text-on-win-green px-3 py-2 text-xs font-semibold"
-                        ${balance <= 0 ? "disabled" : ""}
-                    >
-                        <span class="material-symbols-outlined text-sm align-middle">payments</span>
-                        Record Payment
-                    </button>
-
-                </div>
-
-                <div class="grid grid-cols-2 gap-2 mt-2">
-
-                    ${whatsappLink ? `
-                        <a
-                            href="${whatsappLink}"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="rounded-md border border-outline px-3 py-2 text-center text-xs text-on-surface"
-                        >
-                            WhatsApp
-                        </a>
-                    ` : `
-                        <span class="rounded-md border border-outline px-3 py-2 text-center text-xs text-on-surface-muted">
-                            No phone
-                        </span>
-                    `}
-
-                    ${callLink ? `
-                        <a
-                            href="${callLink}"
-                            class="rounded-md border border-outline px-3 py-2 text-center text-xs text-on-surface"
-                        >
-                            Call
-                        </a>
-                    ` : `
-                        <span class="rounded-md border border-outline px-3 py-2 text-center text-xs text-on-surface-muted">
-                            No phone
-                        </span>
-                    `}
-
-                </div>
-
-            </div>
-
-        </article>
-    `;
+    debtorsList.appendChild(fragment);
 }
 
 /* =========================================
@@ -645,7 +628,9 @@ function renderDebtorCard(debtor, transaction) {
 ========================================= */
 
 function initializeStatusTabs() {
-    const tabs = document.querySelectorAll("[data-status]");
+    const tabs = document.querySelectorAll(
+        '[data-status][role="tab"]'
+    );
 
     tabs.forEach(tab => {
         tab.addEventListener("click", () => {
@@ -703,12 +688,12 @@ function initializeSearch() {
 ========================================= */
 
 function closeEditPanel() {
-    editPanel.hidden = true;
+    if (editPanel) editPanel.hidden = true;
     selectedDebtor = null;
 }
 
 function closePaymentPanel() {
-    paymentPanel.hidden = true;
+    if (paymentPanel) paymentPanel.hidden = true;
     selectedDebtor = null;
 }
 
@@ -759,10 +744,6 @@ async function openEditPanel(debtorId) {
         totalInput.value = getTotalDebt(debtor);
         paidInput.value = getTotalPaid(debtor);
 
-        /*
-          These fields are calculated or transaction-specific.
-          The current API does not support editing them.
-        */
         dueInput.readOnly = true;
         totalInput.readOnly = true;
         paidInput.readOnly = true;
@@ -922,35 +903,13 @@ function updatePaymentMethodButtons() {
             active ? "true" : "false"
         );
 
-        button.classList.toggle(
-            "bg-win-green-tint",
-            active
-        );
+        button.classList.toggle("bg-win-green-tint", active);
+        button.classList.toggle("text-win-green", active);
+        button.classList.toggle("border-win-green", active);
 
-        button.classList.toggle(
-            "text-win-green",
-            active
-        );
-
-        button.classList.toggle(
-            "border-win-green",
-            active
-        );
-
-        button.classList.toggle(
-            "bg-surface-elevated",
-            !active
-        );
-
-        button.classList.toggle(
-            "text-on-surface-muted",
-            !active
-        );
-
-        button.classList.toggle(
-            "border-outline",
-            !active
-        );
+        button.classList.toggle("bg-surface-elevated", !active);
+        button.classList.toggle("text-on-surface-muted", !active);
+        button.classList.toggle("border-outline", !active);
     });
 }
 
@@ -987,20 +946,12 @@ function updateRemainingBalance() {
 
     display.textContent = formatKES(remaining);
 
-    display.classList.toggle(
-        "text-error",
-        remaining < 0
-    );
-
+    display.classList.toggle("text-error", remaining < 0);
     display.classList.toggle(
         "text-warning",
         remaining >= 0 && remaining > 0
     );
-
-    display.classList.toggle(
-        "text-win-green",
-        remaining === 0
-    );
+    display.classList.toggle("text-win-green", remaining === 0);
 }
 
 /* =========================================
@@ -1088,44 +1039,60 @@ async function submitPayment(event) {
 ========================================= */
 
 function initializeCardActions() {
+    if (!debtorsList) return;
+
     debtorsList.addEventListener("click", event => {
-        const button = event.target.closest("[data-action]");
+        const actionElement = event.target.closest("[data-action]");
+        const toggleButton = event.target.closest("[data-debtor-toggle]");
 
-        if (!button) return;
-
-        const action = button.dataset.action;
-
-        const card = button.closest("[data-debtor-card]");
+        const card = event.target.closest("[data-debtor-row]");
 
         if (!card) return;
 
         const debtorId = Number(card.dataset.debtorId);
 
-        if (action === "expand") {
+        /* Expand / collapse card */
+
+        if (toggleButton) {
             const details = card.querySelector(
-                "[data-card-details]"
+                "[data-debtor-details]"
             );
 
             if (!details) return;
 
             details.hidden = !details.hidden;
 
-            button.innerHTML = details.hidden
-                ? `
-                    Details
-                    <span class="material-symbols-outlined text-base">
-                        expand_more
-                    </span>
-                `
-                : `
-                    Hide
-                    <span class="material-symbols-outlined text-base">
-                        expand_less
-                    </span>
-                `;
+            toggleButton.setAttribute(
+                "aria-expanded",
+                details.hidden ? "false" : "true"
+            );
+
+            const label = toggleButton.querySelector(
+                "[data-toggle-label]"
+            );
+
+            if (label) {
+                label.textContent = details.hidden
+                    ? "Details"
+                    : "Hide";
+            }
+
+            const icon = toggleButton.querySelector(
+                ".material-symbols-outlined"
+            );
+
+            if (icon) {
+                icon.textContent = details.hidden
+                    ? "expand_more"
+                    : "expand_less";
+            }
 
             return;
         }
+
+        if (!actionElement) return;
+
+        const action = actionElement.dataset.action;
 
         if (action === "edit") {
             openEditPanel(debtorId);
@@ -1133,7 +1100,35 @@ function initializeCardActions() {
         }
 
         if (action === "payment") {
-            openPaymentPanel(debtorId);
+            if (!actionElement.disabled) {
+                openPaymentPanel(debtorId);
+            }
+            return;
+        }
+
+        if (action === "whatsapp") {
+            const debtor = debtors.find(
+                item => getDebtorId(item) === debtorId
+            );
+
+            if (!debtor) return;
+
+            const phoneNumber = normalizePhone(debtor.phone);
+
+            if (phoneNumber) {
+                window.open(
+                    `https://wa.me/${phoneNumber}`,
+                    "_blank",
+                    "noopener,noreferrer"
+                );
+            }
+
+            return;
+        }
+
+        if (action === "delete") {
+            /* Delete is intentionally inactive in V1. */
+            return;
         }
     });
 }
@@ -1144,16 +1139,16 @@ function initializeCardActions() {
 
 function initializePanelButtons() {
     document.getElementById("edit-debtor-close")
-        .addEventListener("click", closeEditPanel);
+        ?.addEventListener("click", closeEditPanel);
 
     document.getElementById("edit-debtor-cancel")
-        .addEventListener("click", closeEditPanel);
+        ?.addEventListener("click", closeEditPanel);
 
     document.getElementById("record-payment-close")
-        .addEventListener("click", closePaymentPanel);
+        ?.addEventListener("click", closePaymentPanel);
 
     document.getElementById("record-payment-cancel")
-        .addEventListener("click", closePaymentPanel);
+        ?.addEventListener("click", closePaymentPanel);
 }
 
 /* =========================================
@@ -1161,12 +1156,16 @@ function initializePanelButtons() {
 ========================================= */
 
 function initializeForms() {
-    editForm.addEventListener("submit", saveDebtor);
+    if (editForm) {
+        editForm.addEventListener("submit", saveDebtor);
+    }
 
-    paymentForm.addEventListener("submit", submitPayment);
+    if (paymentForm) {
+        paymentForm.addEventListener("submit", submitPayment);
+    }
 
     document.getElementById("payment-amount")
-        .addEventListener("input", updateRemainingBalance);
+        ?.addEventListener("input", updateRemainingBalance);
 }
 
 /* =========================================
@@ -1206,5 +1205,7 @@ document.addEventListener("DOMContentLoaded", () => {
     initializeForms();
     initializeNavigation();
 
-    loadDebtors();
+    loadDebtors().catch(() => {
+        /* Error is already displayed by loadDebtors(). */
+    });
 });

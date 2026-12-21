@@ -1,8 +1,11 @@
+
 "use strict";
 
 /* =========================================
    WIN BUSINESS SUITE — FINANCE DASHBOARD
-   Connects Finance UI to existing APIs.
+   API-connected Finance dashboard.
+   V1: Existing finance records and calculations
+   are preserved.
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -12,22 +15,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const financeEmpty = document.getElementById("finance-empty");
     const searchInput = document.getElementById("finance-search");
     const tabs = document.querySelectorAll('[role="tab"][data-type]');
+    const rowTemplate = document.getElementById("cashflow-row-template");
 
-    const summarySection = document.querySelector(
-        '[aria-label="Finance Summary"]'
-    );
-
-    const grossProfitElement = summarySection
-        ? summarySection.querySelector("div:first-child p")
-        : null;
-
-    const expensesElement = summarySection
-        ? summarySection.querySelector("div:last-child p")
-        : null;
+    const incomeElement = document.getElementById("finance-income-total");
+    const expensesElement = document.getElementById("finance-expense-total");
 
     let transactions = [];
     let activeType = "all";
     let searchTerm = "";
+    let loading = false;
 
     /* =========================================
        HELPERS
@@ -41,27 +37,15 @@ document.addEventListener("DOMContentLoaded", () => {
         }).format(Number(value) || 0);
     }
 
-    function escapeHTML(value) {
-        return String(value ?? "").replace(/[&<>"']/g, character => {
-            const entities = {
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#039;"
-            };
-
-            return entities[character];
-        });
-    }
-
     function formatDate(dateValue) {
         if (!dateValue) return "Date unavailable";
 
-        const date = new Date(`${dateValue}`.slice(0, 10) + "T00:00:00");
+        const date = new Date(
+            `${String(dateValue).slice(0, 10)}T00:00:00`
+        );
 
         if (Number.isNaN(date.getTime())) {
-            return escapeHTML(dateValue);
+            return String(dateValue);
         }
 
         return new Intl.DateTimeFormat("en-KE", {
@@ -119,6 +103,18 @@ document.addEventListener("DOMContentLoaded", () => {
         return data;
     }
 
+    function formatPaymentMethod(method) {
+        const methods = {
+            cash: "Cash",
+            mpesa: "M-PESA",
+            bank_transfer: "Bank Transfer",
+            other: "Other"
+        };
+
+        return methods[String(method || "").toLowerCase()]
+            || "Payment method unavailable";
+    }
+
     function showMessage(message) {
         if (financeEmpty) {
             financeEmpty.textContent = message;
@@ -132,19 +128,21 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /* =========================================
-       LOAD FINANCE SUMMARY
+       FINANCE SUMMARY
     ========================================= */
 
     async function loadSummary() {
         try {
             const data = await apiRequest(`${API}/summary`);
-
             const summary = data.summary || {};
 
-            if (grossProfitElement) {
-                grossProfitElement.textContent = formatKES(
-                    summary.gross_profit
-                );
+            // Total income = sales revenue + additional income.
+            const totalIncome =
+                Number(summary.sales_revenue || 0) +
+                Number(summary.other_income || 0);
+
+            if (incomeElement) {
+                incomeElement.textContent = formatKES(totalIncome);
             }
 
             if (expensesElement) {
@@ -156,8 +154,8 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch (error) {
             console.error("Finance summary error:", error);
 
-            if (grossProfitElement) {
-                grossProfitElement.textContent = "Unavailable";
+            if (incomeElement) {
+                incomeElement.textContent = "Unavailable";
             }
 
             if (expensesElement) {
@@ -171,16 +169,15 @@ document.addEventListener("DOMContentLoaded", () => {
     ========================================= */
 
     async function loadTransactions() {
-        if (!financeList || !financeEmpty) return;
+        if (!financeList || !financeEmpty || loading) return;
+
+        loading = true;
+        showMessage("Loading cashflow entries...");
 
         try {
-            showMessage("Loading cashflow entries...");
-
-            const today = getKenyaToday();
-
             const params = new URLSearchParams({
                 start_date: "2000-01-01",
-                end_date: today,
+                end_date: getKenyaToday(),
                 page: "1",
                 limit: "100",
                 status: "active"
@@ -202,6 +199,8 @@ document.addEventListener("DOMContentLoaded", () => {
             showMessage(
                 error.message || "Unable to load cashflow entries."
             );
+        } finally {
+            loading = false;
         }
     }
 
@@ -211,7 +210,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function getFilteredTransactions() {
         return transactions.filter(transaction => {
-            const type = String(transaction.type || "").toLowerCase();
+            const type = String(
+                transaction.type || ""
+            ).toLowerCase();
 
             const matchesType =
                 activeType === "all" || type === activeType;
@@ -221,15 +222,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 transaction.description,
                 transaction.reference,
                 transaction.payment_method
-            ]
-                .join(" ")
-                .toLowerCase();
+            ].join(" ").toLowerCase();
 
-            const matchesSearch = searchableText.includes(
-                searchTerm.toLowerCase()
-            );
-
-            return matchesType && matchesSearch;
+            return matchesType &&
+                searchableText.includes(searchTerm.toLowerCase());
         });
     }
 
@@ -246,6 +242,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (filtered.length === 0) {
             financeList.classList.add("hidden");
+
             financeEmpty.textContent = transactions.length === 0
                 ? "No cashflow entries yet."
                 : "No matching cashflow entries.";
@@ -254,116 +251,80 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
+        if (!rowTemplate) {
+            console.error("Finance transaction template not found.");
+            showMessage("Finance display template is missing.");
+            return;
+        }
+
         financeEmpty.classList.add("hidden");
         financeList.classList.remove("hidden");
 
         filtered.forEach(transaction => {
-            const type = String(transaction.type || "").toLowerCase();
-            const isIncome = type === "income";
+            const type = String(
+                transaction.type || ""
+            ).toLowerCase();
 
+            const isIncome = type === "income";
             const amount = Number(transaction.amount) || 0;
 
-            const category = escapeHTML(
-                transaction.category || "Uncategorized"
-            );
+            const category = transaction.category || "Uncategorized";
+            const description = transaction.description || category;
 
-            const description = escapeHTML(
-                transaction.description || category
-            );
-
-            const paymentMethod = escapeHTML(
-                formatPaymentMethod(transaction.payment_method)
+            const date = formatDate(
+                transaction.transaction_date
             );
 
             const reference = transaction.reference
-                ? `<span class="text-xs text-gray-500">Ref: ${escapeHTML(transaction.reference)}</span>`
+                ? `Ref: ${transaction.reference}`
                 : "";
 
-            const date = escapeHTML(
-                formatDate(transaction.transaction_date)
+            const paymentMethod = formatPaymentMethod(
+                transaction.payment_method
             );
 
-            const item = document.createElement("article");
+            const fragment = rowTemplate.content.cloneNode(true);
+            const row = fragment.querySelector("[data-cashflow-row]");
 
-            item.className = [
-                "flex",
-                "items-center",
-                "justify-between",
-                "gap-3",
-                "rounded-xl",
-                "border",
-                "border-white/10",
-                "bg-[#101010]",
-                "p-3",
-                "mb-2"
-            ].join(" ");
+            if (!row) return;
 
-            item.innerHTML = `
-                <div class="flex min-w-0 items-center gap-3">
+            // Keep the row's type synchronized with the transaction.
+            row.dataset.type = isIncome ? "Income" : "Expense";
 
-                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
-                        isIncome
-                            ? "bg-green-500/10 text-green-400"
-                            : "bg-red-500/10 text-red-400"
-                    }">
-                        <span class="text-lg font-bold">
-                            ${isIncome ? "+" : "−"}
-                        </span>
-                    </div>
+            const titleElement = row.querySelector("[data-cashflow-title]");
+            const typeElement = row.querySelector("[data-cashflow-type]");
+            const metaElement = row.querySelector("[data-cashflow-meta]");
+            const amountElement = row.querySelector("[data-cashflow-amount]");
 
-                    <div class="min-w-0">
-                        <p class="truncate text-sm font-semibold text-white">
-                            ${description}
-                        </p>
+            if (titleElement) {
+                titleElement.textContent = description;
+            }
 
-                        <p class="mt-1 truncate text-xs text-gray-400">
-                            ${category} · ${date}
-                        </p>
+            if (typeElement) {
+                typeElement.textContent = isIncome ? "Income" : "Expense";
+                typeElement.classList.toggle("text-win-green", isIncome);
+                typeElement.classList.toggle("text-red-400", !isIncome);
+            }
 
-                        <div class="mt-1 flex flex-wrap items-center gap-2">
-                            <span class="text-xs text-gray-500">
-                                ${paymentMethod}
-                            </span>
-                            ${reference}
-                        </div>
-                    </div>
+            if (metaElement) {
+                metaElement.textContent = [
+                    category,
+                    date,
+                    paymentMethod,
+                    reference
+                ].filter(Boolean).join(" · ");
+            }
 
-                </div>
+            if (amountElement) {
+                amountElement.textContent =
+                    `${isIncome ? "+" : "−"}${formatKES(amount)}`;
 
-                <div class="shrink-0 text-right">
-                    <p class="text-sm font-bold ${
-                        isIncome ? "text-green-400" : "text-red-400"
-                    }">
-                        ${isIncome ? "+" : "−"}${formatKES(amount)}
-                    </p>
+                amountElement.classList.toggle("text-win-green", isIncome);
+                amountElement.classList.toggle("text-red-400", !isIncome);
+            }
 
-                    <p class="mt-1 text-xs ${
-                        isIncome ? "text-green-400" : "text-red-400"
-                    }">
-                        ${isIncome ? "Income" : "Expense"}
-                    </p>
-                </div>
-            `;
-
-            financeList.appendChild(item);
+            financeList.appendChild(fragment);
         });
-    }
-
-    /* =========================================
-       PAYMENT METHOD FORMAT
-    ========================================= */
-
-    function formatPaymentMethod(method) {
-        const methods = {
-            cash: "Cash",
-            mpesa: "M-PESA",
-            bank_transfer: "Bank Transfer",
-            other: "Other"
-        };
-
-        const key = String(method || "").toLowerCase();
-
-        return methods[key] || "Payment method unavailable";
     }
 
     /* =========================================
@@ -381,44 +342,49 @@ document.addEventListener("DOMContentLoaded", () => {
        INCOME / EXPENSE TABS
     ========================================= */
 
+    function updateTabs() {
+        tabs.forEach(tab => {
+            const selected =
+                String(tab.dataset.type || "all").toLowerCase() === activeType;
+
+            tab.setAttribute(
+                "aria-selected",
+                selected ? "true" : "false"
+            );
+
+            tab.classList.toggle("bg-win-green-tint", selected);
+            tab.classList.toggle("text-win-green", selected);
+            tab.classList.toggle("text-on-surface-muted", !selected);
+        });
+    }
+
     tabs.forEach(tab => {
         tab.addEventListener("click", () => {
             activeType = String(
                 tab.dataset.type || "all"
             ).toLowerCase();
 
-            tabs.forEach(otherTab => {
-                const selected = otherTab === tab;
-
-                otherTab.setAttribute(
-                    "aria-selected",
-                    selected ? "true" : "false"
-                );
-
-                otherTab.classList.toggle(
-                    "bg-white",
-                    selected
-                );
-
-                otherTab.classList.toggle(
-                    "text-black",
-                    selected
-                );
-
-                otherTab.classList.toggle(
-                    "text-gray-400",
-                    !selected
-                );
-            });
-
+            updateTabs();
             renderTransactions();
         });
     });
 
     /* =========================================
-       INITIALIZE FINANCE DASHBOARD
+       REFRESH FUNCTION
+       Used by Finance pull-to-refresh.
     ========================================= */
 
-    loadSummary();
-    loadTransactions();
+    window.refreshFinance = async function () {
+        await Promise.all([
+            loadSummary(),
+            loadTransactions()
+        ]);
+    };
+
+    /* =========================================
+       INITIALIZE
+    ========================================= */
+
+    updateTabs();
+    window.refreshFinance();
 });

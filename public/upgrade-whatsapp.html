@@ -1,0 +1,248 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
+  <title>Upgrade via WhatsApp — WIN Business Suite</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#000000',
+        'on-background': '#FFFFFF',
+        'surface': '#101010',
+        'on-surface': '#FFFFFF',
+        'surface-elevated': '#1C1B1B',
+        'on-surface-elevated': '#E5E2E1',
+        'surface-inactive': '#161616',
+        'on-surface-muted': '#929090',
+        'on-surface-subtle': '#787776',
+        'win-green': '#00C98B',
+        'on-win-green': '#002113',
+        'win-green-tint': '#003824',
+        'outline': '#313030',
+        'outline-subtle': '#1C1B1B',
+        'warning': '#FFB693',
+        'on-warning': '#351000',
+        'error': '#FF5449',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'metric': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'metric-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'metric-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+
+  <div class="min-h-[884px] bg-background text-on-background flex flex-col pb-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Header -->
+    <header class="px-page-margin pt-gutter-lg pb-gutter-md flex items-center gap-gutter-md">
+      <a href="/subscription.html" aria-label="Back to Subscription" class="inline-flex items-center justify-center w-10 h-10 rounded-DEFAULT bg-surface border border-outline-subtle text-on-surface hover:border-outline transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      </a>
+      <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-background">Upgrade via WhatsApp</h1>
+    </header>
+
+    <!-- Main Content -->
+    <main class="px-page-margin flex-1 flex flex-col gap-gutter-lg">
+
+      <!-- Selected Plan Card with Features (matching Subscription page) -->
+      <section aria-label="Selected plan" class="bg-surface border border-win-green rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span id="selected-plan-title" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Yearly</span>
+            <span id="selected-plan-badge" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-win-green-tint text-win-green">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">Save KSh 2,000</span>
+            </span>
+          </div>
+          <div class="flex items-baseline gap-gutter-sm">
+            <span id="selected-plan-price" data-design-text-token="metric-lg" class="font-metric text-metric-lg text-win-green tabular-nums">KSh 10,000 / year</span>
+            <span id="selected-plan-strike" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted line-through tabular-nums">KSh 12,000</span>
+          </div>
+        </div>
+
+        <ul id="selected-plan-features" class="flex flex-col gap-gutter-xs">
+          <li class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">check</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Everything in Monthly</span>
+          </li>
+          <li class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">check</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Full access to all WIN Business Suite modules</span>
+          </li>
+          <li class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">check</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Business Overview &amp; performance tracking</span>
+          </li>
+          <li class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">check</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Sales &amp; POS, Inventory, Debtor &amp; Finance</span>
+          </li>
+          <li class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">check</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Annual discounted price</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Upgrade via WhatsApp Action Card -->
+      <section aria-label="Upgrade via WhatsApp" class="bg-surface border border-outline-subtle rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <span class="w-10 h-10 rounded-DEFAULT bg-win-green-tint text-win-green flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined" aria-hidden="true">chat</span>
+          </span>
+          <div class="flex flex-col gap-gutter-xs min-w-0">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Upgrade via WhatsApp</h2>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Continue on WhatsApp to complete your upgrade</span>
+          </div>
+        </div>
+
+        <a id="whatsapp-launch-link" href="https://wa.me/254788819909?text=Hello%20WIN%20Business%20Management%20Team%2C%0AI%20would%20like%20to%20upgrade%20my%20WIN%20Business%20Suite%20account%20to%20the%20selected%20plan.%0ASelected%20Plan%3A%20Yearly%0APlan%20Price%3A%20KSh%2010%2C000%20%2F%20year%0AShop%20%2F%20Business%20Name%3A%20%5BBusiness%20Name%5D%0AFull%20Name%3A%20%5BYour%20Name%5D%0AEmail%20Address%3A%20%5BYour%20Email%20Address%5D%0APhone%20Number%3A%20%5BYour%20Phone%20Number%5D%0APlease%20guide%20me%20through%20the%20upgrade%20and%20activation%20process.%0AThank%20you." target="_blank" rel="noopener noreferrer" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-win-green text-on-win-green px-gutter-lg py-gutter-md rounded-md transition-opacity duration-state-change ease-state-change hover:opacity-90">
+          <span class="material-symbols-outlined" aria-hidden="true">chat</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Upgrade through WhatsApp</span>
+        </a>
+      </section>
+
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var selectedPlan = params.get('plan');
+      if (selectedPlan !== 'monthly' && selectedPlan !== 'yearly') {
+        window.location.replace('/subscription.html');
+        return;
+      }
+      var isMonthly = selectedPlan === 'monthly';
+      var planName = isMonthly ? 'Monthly' : 'Yearly';
+      var planPrice = isMonthly ? '1,000 / month' : '10,000 / year';
+
+      var titleEl = document.getElementById('selected-plan-title');
+      var badgeEl = document.getElementById('selected-plan-badge');
+      var priceEl = document.getElementById('selected-plan-price');
+      var strikeEl = document.getElementById('selected-plan-strike');
+      var featuresEl = document.getElementById('selected-plan-features');
+      var launchLink = document.getElementById('whatsapp-launch-link');
+
+      var monthlyFeatures = [
+        'Business Overview',
+        'Sales & POS Management',
+        'Inventory Management',
+        'Debtor Management',
+        'Finance Management',
+        'Track business performance'
+      ];
+      var yearlyFeatures = [
+        'Everything in Monthly',
+        'Full access to all WIN Business Suite modules',
+        'Business Overview & performance tracking',
+        'Sales & POS, Inventory, Debtor & Finance',
+        'Annual discounted price'
+      ];
+
+      if (titleEl) titleEl.textContent = planName;
+      if (badgeEl) badgeEl.hidden = isMonthly;
+      if (priceEl) priceEl.textContent = 'KSh ' + planPrice;
+      if (strikeEl) strikeEl.hidden = isMonthly;
+
+      if (featuresEl) {
+        var list = isMonthly ? monthlyFeatures : yearlyFeatures;
+        featuresEl.innerHTML = list.map(function (item) {
+          return '<li class="flex items-center gap-gutter-sm">' +
+            '<span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">check</span>' +
+            '<span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">' + item + '</span>' +
+          '</li>';
+        }).join('');
+      }
+
+      var msg = [
+        'Hello WIN Business Management Team,',
+        'I would like to upgrade my WIN Business Suite account to the selected plan.',
+        'Selected Plan: ' + planName,
+        'Plan Price: KSh ' + planPrice,
+        'Shop / Business Name: [Business Name]',
+        'Full Name: [Your Name]',
+        'Email Address: [Your Email Address]',
+        'Phone Number: [Your Phone Number]',
+        'Please guide me through the upgrade and activation process.',
+        'Thank you.'
+      ].join('\n');
+
+      if (launchLink) launchLink.href = 'https://wa.me/254788819909?text=' + encodeURIComponent(msg);
+    })();
+  </script>
+
+
+
+</body></html>

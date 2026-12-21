@@ -1,176 +1,335 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications — WIN Business Suite</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#000000',
+        'on-background': '#FFFFFF',
+        'surface': '#101010',
+        'on-surface': '#FFFFFF',
+        'surface-elevated': '#1C1B1B',
+        'on-surface-elevated': '#E5E2E1',
+        'surface-inactive': '#161616',
+        'on-surface-muted': '#929090',
+        'on-surface-subtle': '#787776',
+        'win-green': '#00C98B',
+        'on-win-green': '#002113',
+        'win-green-tint': '#003824',
+        'outline': '#313030',
+        'outline-subtle': '#1C1B1B',
+        'warning': '#FFB693',
+        'on-warning': '#351000',
+        'error': '#FF5449',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'metric': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'metric-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'metric-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    input[type="date"] { color-scheme: dark; }
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#071426">
+    .notification-item {
+      display: flex;
+      gap: 12px;
+      padding: 14px 12px;
+      border-bottom: 1px solid #1c1b1b;
+      background: #101010;
+    }
 
-    <title>Notifications | WIN Business Suite</title>
+    .notification-item:last-child {
+      border-bottom: none;
+    }
 
-    <link rel="stylesheet" href="/css/notifications-page.css">
+    .notification-icon {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #1c1b1b;
+      border-radius: 8px;
+      font-size: 17px;
+    }
+
+    .notification-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .notification-top-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .notification-title-toggle {
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .notification-date {
+      color: #929090;
+      font-size: 11px;
+    }
+
+    .notification-read-indicator,
+    .notification-unread-indicator {
+      font-size: 10px;
+      padding: 3px 7px;
+      border-radius: 20px;
+    }
+
+    .notification-read-indicator {
+      color: #929090;
+      background: #1c1b1b;
+    }
+
+    .notification-unread-indicator {
+      color: #00c98b;
+      background: #003824;
+    }
+
+    .notification-details {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #1c1b1b;
+    }
+
+    .notification-message {
+      color: #c5c5c5;
+      font-size: 13px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .notification-actions {
+      margin-top: 12px;
+    }
+
+    .notification-action-button,
+    .notification-close-button {
+      padding: 7px 12px;
+      margin-right: 8px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    .notification-action-button {
+      background: #003824;
+      color: #00c98b;
+    }
+
+    .notification-close-button {
+      background: #1c1b1b;
+      color: #ffffff;
+    }
+
+    .notification-item.is-unread {
+      background: #111714;
+    }
+
+    .date-preset {
+      transition: background 120ms ease, color 120ms ease;
+    }
+  </style>
 </head>
+<body class="bg-background text-on-background font-body antialiased">
 
-<body>
-    <div class="notifications-page">
+  <div class="min-h-[884px] bg-background text-on-background flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
 
-        <header class="notifications-topbar">
-            <a href="/dashboard.html" class="win-brand">
-                <span class="win-brand-mark">W</span>
-                <span class="win-brand-name">WIN Business Suite</span>
-            </a>
+    <!-- Contextual Notifications Header -->
+    <header class="px-page-margin pt-gutter-lg pb-gutter-md flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md min-w-0">
+        <a href="/dashboard.html" aria-label="Back to Overview" class="inline-flex items-center justify-center w-10 h-10 rounded-DEFAULT bg-surface border border-outline-subtle text-on-surface hover:border-outline transition-colors duration-state-change ease-state-change shrink-0">
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+        </a>
+        <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-background min-w-0">Notifications</h1>
+      </div>
 
-            <a href="/dashboard.html" class="back-dashboard">
-                <span aria-hidden="true">←</span>
-                Dashboard
-            </a>
-        </header>
+      <button type="button" id="markAllNotificationsRead" class="px-gutter-md py-gutter-xs rounded-DEFAULT bg-surface border border-outline-subtle text-win-green hover:border-outline transition-colors duration-state-change ease-state-change shrink-0">
+        <span data-design-text-token="label-md" class="font-label text-label-md">Mark all read</span>
+      </button>
+    </header>
 
-        <main class="notifications-main">
+    <!-- Main Notifications Content -->
+    <main class="px-page-margin pb-gutter-xl flex-1 flex flex-col gap-gutter-md">
 
-            <section class="notifications-heading">
-                <div>
-                    <p class="page-eyebrow">WIN BUSINESS SUITE</p>
-                    <h1>Notifications</h1>
-                    <p class="page-description">
-                        Stay informed about updates and important activity
-                        in your WIN Business Suite account.
-                    </p>
-                </div>
+      <!-- Date Filter -->
+      <section aria-label="Date filter" class="bg-surface border border-outline-subtle rounded-md p-gutter-sm flex flex-col gap-gutter-sm">
 
-                <div class="unread-summary">
-                    <span class="unread-summary-number"
-                          id="notificationUnreadCount">0</span>
-                    <span class="unread-summary-label">Unread</span>
-                </div>
-            </section>
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-xs text-on-surface-muted">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">calendar_today</span>
+            <span class="font-label text-label-md">Filter by date</span>
+          </div>
 
-            <section class="notification-toolbar">
-                <div class="date-filter-area">
-                    <label for="dateRangeFilter">Filter by date</label>
+          <button type="button" id="clearNotificationDates" class="px-gutter-sm py-gutter-xs rounded-DEFAULT text-win-green hover:bg-win-green-tint">
+            <span class="font-label text-label-sm">Clear</span>
+          </button>
+        </div>
 
-                    <select id="dateRangeFilter">
-                        <option value="all">All dates</option>
-                        <option value="today">Today</option>
-                        <option value="yesterday">Yesterday</option>
-                        <option value="last7">Last 7 days</option>
-                        <option value="last30">Last 30 days</option>
-                        <option value="month">This month</option>
-                        <option value="custom">Custom date range</option>
-                    </select>
-                </div>
+        <div role="group" aria-label="Date presets" class="grid grid-cols-4 gap-gutter-xs">
 
-                <button
-                    type="button"
-                    id="markAllNotificationsRead"
-                    class="mark-all-read-button">
-                    Mark All as Read
-                </button>
-            </section>
+          <button type="button" data-date-preset="all" aria-pressed="true" class="date-preset px-gutter-xs py-gutter-xs rounded-DEFAULT bg-win-green-tint text-win-green">
+            <span class="font-label text-label-sm">All dates</span>
+          </button>
 
-            <section
-                id="customDateRange"
-                class="custom-date-range"
-                hidden>
+          <button type="button" data-date-preset="today" aria-pressed="false" class="date-preset px-gutter-xs py-gutter-xs rounded-DEFAULT bg-surface-elevated text-on-surface-muted">
+            <span class="font-label text-label-sm">Today</span>
+          </button>
 
-                <div class="date-input-group">
-                    <label for="notificationDateFrom">From</label>
-                    <input type="date" id="notificationDateFrom">
-                </div>
+          <button type="button" data-date-preset="7d" aria-pressed="false" class="date-preset px-gutter-xs py-gutter-xs rounded-DEFAULT bg-surface-elevated text-on-surface-muted">
+            <span class="font-label text-label-sm">7 days</span>
+          </button>
 
-                <div class="date-input-group">
-                    <label for="notificationDateTo">To</label>
-                    <input type="date" id="notificationDateTo">
-                </div>
+          <button type="button" data-date-preset="30d" aria-pressed="false" class="date-preset px-gutter-xs py-gutter-xs rounded-DEFAULT bg-surface-elevated text-on-surface-muted">
+            <span class="font-label text-label-sm">30 days</span>
+          </button>
 
-                <button
-                    type="button"
-                    id="applyNotificationDates"
-                    class="apply-date-button">
-                    Apply
-                </button>
+        </div>
 
-                <button
-                    type="button"
-                    id="clearNotificationDates"
-                    class="clear-date-button">
-                    Clear
-                </button>
-            </section>
+        <div class="grid grid-cols-2 gap-gutter-sm">
 
-            <section class="notification-list-section">
-                <div class="notification-list-heading">
-                    <h2>Your activity</h2>
-                    <span id="notificationListSummary">
-                        Loading notifications...
-                    </span>
-                </div>
+          <label class="flex flex-col gap-gutter-xs min-w-0">
+            <span class="font-label text-label-sm text-on-surface-muted">From</span>
+            <input type="date" id="notificationDateFrom" class="w-full min-w-0 bg-surface-elevated border border-outline-subtle rounded-DEFAULT px-gutter-sm py-gutter-xs font-label text-label-md text-on-surface">
+          </label>
 
-                <div
-                    id="notificationsLoading"
-                    class="notifications-loading"
-                    role="status">
-                    Loading your notifications...
-                </div>
+          <label class="flex flex-col gap-gutter-xs min-w-0">
+            <span class="font-label text-label-sm text-on-surface-muted">To</span>
+            <input type="date" id="notificationDateTo" class="w-full min-w-0 bg-surface-elevated border border-outline-subtle rounded-DEFAULT px-gutter-sm py-gutter-xs font-label text-label-md text-on-surface">
+          </label>
 
-                <div
-                    id="notificationsList"
-                    class="notifications-list"
-                    aria-live="polite">
-                </div>
+        </div>
 
-                <div
-                    id="notificationsEmpty"
-                    class="notifications-empty"
-                    hidden>
-                    <div class="empty-notification-icon"
-                         aria-hidden="true">🔔</div>
-                    <h3>No notifications yet</h3>
-                    <p>
-                        Important updates and messages will appear here.
-                    </p>
-                </div>
+        <button type="button" id="applyNotificationDates" class="w-full bg-win-green text-on-win-green rounded-DEFAULT py-2 font-label text-label-md">
+          Apply date filter
+        </button>
 
-                <div
-                    id="notificationsError"
-                    class="notifications-error"
-                    role="alert"
-                    hidden>
-                    We could not load your notifications.
-                    Please refresh the page and try again.
-                </div>
+      </section>
 
-                <div
-                    id="notificationsPagination"
-                    class="notifications-pagination"
-                    hidden>
+      <!-- Notifications Summary -->
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <span id="notificationListSummary" class="font-label text-label-md text-on-surface-muted">
+          Recent alerts
+        </span>
 
-                    <button
-                        type="button"
-                        id="previousNotificationsPage">
-                        Previous
-                    </button>
+        <span id="notificationUnreadCount" class="font-label text-label-sm text-win-green tabular-nums">
+          0 unread
+        </span>
+      </div>
 
-                    <span id="notificationPageInformation">
-                        Page 1
-                    </span>
+      <div id="notificationsLoading" class="text-center py-gutter-xl text-on-surface-muted font-label text-label-md" hidden>
+        Loading notifications...
+      </div>
 
-                    <button
-                        type="button"
-                        id="nextNotificationsPage">
-                        Next
-                    </button>
-                </div>
-            </section>
+      <p id="notificationsError" class="text-center py-gutter-md text-error font-label text-label-md" hidden>
+      </p>
 
-            <footer class="notifications-footer">
-                <p>WIN Business Suite</p>
-                <span>Manage Everything. Grow Smarter.</span>
-            </footer>
+      <!-- Notifications List -->
+      <section aria-label="Notifications list" id="notificationsList" hidden class="bg-surface border border-outline-subtle rounded-md divide-y divide-outline-subtle"></section>
 
-        </main>
-    </div>
+      <p id="notificationsEmpty" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted text-center py-gutter-xl">No notifications yet.</p>
 
-    <script src="/js/notifications-page.js"></script>
-</body>
-</html>
+      <div id="notificationsPagination" class="flex items-center justify-between gap-gutter-md py-gutter-md" hidden>
+
+        <button type="button" id="previousNotificationsPage" class="px-gutter-md py-gutter-sm bg-surface-elevated border border-outline-subtle rounded-DEFAULT text-on-surface text-label-md">
+          Previous
+        </button>
+
+        <span id="notificationPageInformation" class="font-label text-label-sm text-on-surface-muted">
+          Page 1 of 1
+        </span>
+
+        <button type="button" id="nextNotificationsPage" class="px-gutter-md py-gutter-sm bg-surface-elevated border border-outline-subtle rounded-DEFAULT text-on-surface text-label-md">
+          Next
+        </button>
+
+      </div>
+
+    </main>
+
+  </div>
+
+  <script src="/js/notifications-page.js"></script>
+
+
+
+</body></html>

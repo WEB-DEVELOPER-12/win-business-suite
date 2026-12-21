@@ -105,9 +105,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     <!-- Contextual Task Flow Header -->
     <header class="px-page-margin pt-gutter-lg pb-gutter-md flex items-center gap-gutter-md">
-      <button type="button" aria-label="Back to Finance" class="inline-flex items-center justify-center w-10 h-10 rounded-DEFAULT bg-surface border border-outline-subtle text-on-surface">
+      <a href="/finance.html" aria-label="Back to Finance" class="inline-flex items-center justify-center w-10 h-10 rounded-DEFAULT bg-surface border border-outline-subtle text-on-surface hover:border-outline transition-colors duration-state-change ease-state-change shrink-0">
         <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
-      </button>
+      </a>
       <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-background">Add Expense</h1>
     </header>
 
@@ -179,9 +179,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </section>
 
         <!-- Confirmation Message -->
-        <div id="expense-saved-banner" hidden class="bg-win-green-tint border border-win-green rounded-md px-gutter-lg py-gutter-md flex items-center gap-gutter-sm">
-          <span class="material-symbols-outlined text-win-green" aria-hidden="true">check_circle</span>
-          <span id="expense-saved-text" data-design-text-token="label-lg" class="font-label text-label-lg text-win-green">Expense recorded</span>
+        <div id="expense-saved-banner" hidden role="status" class="bg-win-green-tint border border-win-green rounded-md px-gutter-lg py-gutter-md flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">check_circle</span>
+          <span id="expense-saved-text" data-design-text-token="label-lg" class="font-label text-label-lg text-win-green">Expense recorded successfully</span>
+        </div>
+
+        <!-- Error Message -->
+        <div id="expense-error-banner" hidden role="alert" class="bg-surface border border-error rounded-md px-gutter-lg py-gutter-md flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-error shrink-0" aria-hidden="true">error</span>
+          <span id="expense-error-text" data-design-text-token="label-lg" class="font-label text-label-lg text-error">Could not record expense. Please try again.</span>
         </div>
 
         <!-- Primary Submit Button -->

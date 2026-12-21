@@ -122,11 +122,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     [data-component-id="tabs-with-icon"] [role="tab"][aria-selected="true"] .material-symbols-outlined {
       transform: translateY(-1px) scale(1.08);
     }
+    @keyframes win-ptr-spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .win-ptr-spin {
+      animation: win-ptr-spin 700ms linear infinite;
+    }
   </style>
 </head>
 <body class="bg-background text-on-background font-body antialiased">
 
   <div class="min-h-[884px] bg-background text-on-background flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Pull to Refresh Indicator (collapsed until pulled) -->
+    <div id="debtors-ptr-indicator" aria-live="polite" style="height: 0px; opacity: 0;" class="overflow-hidden flex items-center justify-center gap-gutter-xs px-page-margin text-win-green">
+      <span id="debtors-ptr-icon" class="material-symbols-outlined text-win-green" aria-hidden="true">refresh</span>
+      <span id="debtors-ptr-label" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Pull to refresh</span>
+    </div>
 
     <!-- Simple Page Heading (matches Overview, Sales & Inventory shell) -->
     <header class="win-page-content px-page-margin pt-gutter-lg pb-gutter-md">
@@ -138,19 +151,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <!-- Compact Paid / Unpaid Summary -->
       <section aria-label="Debtors Summary" class="grid grid-cols-2 items-stretch gap-gutter-md">
-        <div data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-subtle rounded-md p-gutter-lg flex flex-col gap-gutter-xs h-full">
+        <div data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-subtle rounded-md p-gutter-md flex flex-col gap-gutter-xs h-full min-w-0">
           <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Paid</span>
-          <p data-design-text-token="metric-lg" class="font-metric text-metric-lg text-win-green tabular-nums">KES 0</p>
+          <p data-design-text-token="title-md" class="font-metric text-title-md text-win-green tabular-nums">KES 0</p>
         </div>
 
-        <div data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-subtle rounded-md p-gutter-lg flex flex-col gap-gutter-xs h-full">
+        <div data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-subtle rounded-md p-gutter-md flex flex-col gap-gutter-xs h-full min-w-0">
           <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Unpaid</span>
-          <p data-design-text-token="metric-lg" class="font-metric text-metric-lg text-warning tabular-nums">KES 0</p>
+          <p data-design-text-token="title-md" class="font-metric text-title-md text-warning tabular-nums">KES 0</p>
         </div>
       </section>
 
       <!-- Primary Add Debtor Action -->
-      <a href="/add-debtor.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-win-green text-on-win-green px-gutter-lg py-gutter-md rounded-md transition-opacity duration-state-change ease-state-change hover:opacity-90">
+      <a href="../add-debtor/AddDebtor.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-win-green text-on-win-green px-gutter-lg py-gutter-md rounded-md transition-opacity duration-state-change ease-state-change hover:opacity-90">
         <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
         <span data-design-text-token="label-lg" class="font-label text-label-lg">Add Debtor</span>
       </a>
@@ -182,6 +195,52 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Accounts</h2>
 
         <div id="debtors-list" hidden class="bg-surface border border-outline-subtle rounded-md divide-y divide-outline-subtle overflow-hidden"></div>
+
+        <template id="debtor-row-template">
+          <div data-debtor-row data-status="Unpaid" data-name class="flex flex-col">
+            <button type="button" data-debtor-toggle aria-expanded="false" class="w-full px-gutter-md py-gutter-md flex items-center justify-between gap-gutter-md text-left">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <span data-debtor-name data-design-text-token="body-md" class="font-body text-body-md text-on-surface truncate"></span>
+                <span data-debtor-status data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-xs py-0.5 rounded-DEFAULT bg-surface-elevated text-error shrink-0"></span>
+              </div>
+              <span data-debtor-amount data-design-text-token="label-lg" class="font-metric text-label-lg text-error tabular-nums shrink-0">KES 0</span>
+            </button>
+            <div data-debtor-details hidden class="px-gutter-md pb-gutter-md pt-gutter-sm border-t border-outline-subtle bg-surface-elevated flex flex-col gap-gutter-sm">
+              <div class="grid grid-cols-3 gap-gutter-sm">
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Due date</span>
+                  <span data-debtor-due data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums"></span>
+                </div>
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Items</span>
+                  <span data-debtor-items data-design-text-token="label-md" class="font-label text-label-md text-on-surface"></span>
+                </div>
+                <div class="flex flex-col items-end gap-0.5 min-w-0">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Amount</span>
+                  <span data-debtor-detail-amount data-design-text-token="label-md" class="font-metric text-label-md text-error tabular-nums">KES 0</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-4 gap-gutter-xs pt-gutter-xs">
+                <button type="button" data-action="payment" class="px-gutter-xs py-gutter-xs rounded-DEFAULT bg-win-green-tint text-win-green inline-flex items-center justify-center gap-1 whitespace-nowrap">
+                  <span class="material-symbols-outlined text-sm" aria-hidden="true">payments</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">Pay</span>
+                </button>
+                <button type="button" data-action="edit" class="px-gutter-xs py-gutter-xs rounded-DEFAULT bg-surface border border-outline text-on-surface inline-flex items-center justify-center gap-1 whitespace-nowrap">
+                  <span class="material-symbols-outlined text-sm" aria-hidden="true">edit</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">Edit</span>
+                </button>
+                <button type="button" data-action="whatsapp" class="px-gutter-xs py-gutter-xs rounded-DEFAULT bg-win-green-tint text-win-green inline-flex items-center justify-center gap-1 whitespace-nowrap">
+                  <span class="material-symbols-outlined text-sm" aria-hidden="true">chat</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">Chat</span>
+                </button>
+                <button type="button" data-action="delete" class="px-gutter-xs py-gutter-xs rounded-DEFAULT bg-surface border border-outline text-error inline-flex items-center justify-center gap-1 whitespace-nowrap">
+                  <span class="material-symbols-outlined text-sm" aria-hidden="true">delete</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">Delete</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </template>
 
         <p id="debtors-empty" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted text-center py-gutter-xl">No debtors recorded yet.</p>
       </section>
@@ -322,27 +381,27 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Fixed Bottom Navigation (Exactly Five Modules) -->
     <nav aria-label="Primary modules" data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon" class="fixed bottom-0 left-0 right-0 z-30 bg-surface border-t border-outline-subtle px-gutter-xs py-gutter-sm">
       <div role="tablist" aria-label="Primary modules" class="grid grid-cols-5 items-center">
-        <a href="/dashboard.html" role="tab" id="tab-overview" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-muted">
+        <a href="../overview-dashboard/Overview.html" role="tab" id="tab-overview" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-muted">
           <span class="material-symbols-outlined" aria-hidden="true">dashboard</span>
           <span data-design-text-token="label-sm" class="font-label text-label-sm">Overview</span>
         </a>
 
-        <a href="/sales.html" role="tab" id="tab-sales" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-muted">
+        <a href="../sales/Sales.html" role="tab" id="tab-sales" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-muted">
           <span class="material-symbols-outlined" aria-hidden="true">point_of_sale</span>
           <span data-design-text-token="label-sm" class="font-label text-label-sm">Sales</span>
         </a>
 
-        <a href="/inventory.html" role="tab" id="tab-inventory" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-muted">
+        <a href="../inventory/Inventory.html" role="tab" id="tab-inventory" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-muted">
           <span class="material-symbols-outlined" aria-hidden="true">inventory_2</span>
           <span data-design-text-token="label-sm" class="font-label text-label-sm">Inventory</span>
         </a>
 
-        <a href="/debtors.html" role="tab" id="tab-debtors" aria-selected="true" tabindex="0" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-win-green">
+        <a href="../debtors/Debtors.html" role="tab" id="tab-debtors" aria-selected="true" tabindex="0" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-win-green">
           <span class="material-symbols-outlined" aria-hidden="true">group</span>
           <span data-design-text-token="label-sm" class="font-label text-label-sm">Debtors</span>
         </a>
 
-        <a href="/finance.html" role="tab" id="tab-finance" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-muted">
+        <a href="../finance/Finance.html" role="tab" id="tab-finance" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-muted">
           <span class="material-symbols-outlined" aria-hidden="true">account_balance_wallet</span>
           <span data-design-text-token="label-sm" class="font-label text-label-sm">Finance</span>
         </a>
@@ -352,6 +411,82 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <script src="/js/debtors.js"></script>
+  <script>
+    (function () {
+      var indicator = document.getElementById('debtors-ptr-indicator');
+      var icon = document.getElementById('debtors-ptr-icon');
+      var label = document.getElementById('debtors-ptr-label');
+      if (!indicator || !icon || !label) return;
+
+      var startY = 0;
+      var pulling = false;
+      var refreshing = false;
+      var pullDistance = 0;
+      var threshold = 64;
+      var maxPull = 96;
+
+      function setIndicator(height, opacity, rotation, text, spinning) {
+        indicator.style.height = height + 'px';
+        indicator.style.opacity = String(opacity);
+        icon.style.transform = spinning ? '' : 'rotate(' + rotation + 'deg)';
+        icon.classList.toggle('win-ptr-spin', Boolean(spinning));
+        label.textContent = text;
+      }
+
+      function finishRefresh() {
+        refreshing = false;
+        indicator.classList.add('transition-all', 'duration-state-change', 'ease-state-change');
+        setIndicator(0, 0, 0, 'Pull to refresh', false);
+      }
+
+      window.addEventListener('touchstart', function (e) {
+        if (refreshing || window.scrollY > 0 || e.touches.length !== 1) return;
+        startY = e.touches[0].clientY;
+        pulling = true;
+        pullDistance = 0;
+        indicator.classList.remove('transition-all', 'duration-state-change', 'ease-state-change');
+      }, { passive: true });
+
+      window.addEventListener('touchmove', function (e) {
+        if (!pulling || refreshing) return;
+        var delta = e.touches[0].clientY - startY;
+        if (delta <= 0 || window.scrollY > 0) {
+          pullDistance = 0;
+          setIndicator(0, 0, 0, 'Pull to refresh', false);
+          return;
+        }
+        pullDistance = Math.min(maxPull, delta * 0.55);
+        var progress = Math.min(1, pullDistance / threshold);
+        var ready = pullDistance >= threshold;
+        setIndicator(
+          Math.round(pullDistance),
+          progress,
+          Math.round(progress * 180),
+          ready ? 'Release to refresh' : 'Pull to refresh',
+          false
+        );
+      }, { passive: true });
+
+      window.addEventListener('touchend', function () {
+        if (!pulling || refreshing) return;
+        pulling = false;
+        indicator.classList.add('transition-all', 'duration-state-change', 'ease-state-change');
+        if (pullDistance >= threshold) {
+          refreshing = true;
+          setIndicator(52, 1, 0, 'Refreshing debtors...', true);
+          var refreshResult = typeof window.refreshDebtors === 'function' ? window.refreshDebtors() : null;
+          if (refreshResult && typeof refreshResult.then === 'function') {
+            refreshResult.then(finishRefresh, finishRefresh);
+          } else {
+            setTimeout(finishRefresh, 700);
+          }
+        } else {
+          setIndicator(0, 0, 0, 'Pull to refresh', false);
+        }
+        pullDistance = 0;
+      }, { passive: true });
+    })();
+  </script>
 
 
 

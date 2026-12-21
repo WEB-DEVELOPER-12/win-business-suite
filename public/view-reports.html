@@ -105,9 +105,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     <!-- Contextual Task Flow Header -->
     <header class="px-page-margin pt-gutter-lg pb-gutter-md flex items-center gap-gutter-md">
-      <button type="button" aria-label="Back to Overview" class="inline-flex items-center justify-center w-10 h-10 rounded-DEFAULT bg-surface border border-outline-subtle text-on-surface">
+      <a href="/dashboard.html" aria-label="Back to Overview" class="inline-flex items-center justify-center w-10 h-10 rounded-DEFAULT bg-surface border border-outline-subtle text-on-surface hover:border-outline transition-colors duration-state-change ease-state-change shrink-0">
         <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
-      </button>
+      </a>
       <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-background">Reports</h1>
     </header>
 
@@ -149,6 +149,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-subtle rounded-md p-gutter-lg flex flex-col gap-gutter-xs h-full">
           <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Net Profit</span>
           <p id="kpi-net" data-design-text-token="metric-lg" class="font-metric text-metric-lg text-win-green tabular-nums">KES 0</p>
+        </div>
+
+        <div data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="col-span-2 bg-surface border border-outline-subtle rounded-md p-gutter-lg flex items-center justify-between gap-gutter-md">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Recorded Income</span>
+          <p id="kpi-income" data-design-text-token="metric-lg" class="font-metric text-metric-lg text-win-green tabular-nums">KES 0</p>
         </div>
       </section>
 

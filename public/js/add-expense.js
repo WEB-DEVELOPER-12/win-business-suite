@@ -1,9 +1,10 @@
+
 "use strict";
 
 /* =========================================
    WIN BUSINESS SUITE — ADD EXPENSE
-   Connects the Add Expense page to the
-   existing Finance API.
+   Redesigned API-connected Add Expense page.
+   Existing Finance API and V1 logic preserved.
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -25,6 +26,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const savedBanner = document.getElementById("expense-saved-banner");
   const savedText = document.getElementById("expense-saved-text");
 
+  const errorBanner = document.getElementById("expense-error-banner");
+  const errorText = document.getElementById("expense-error-text");
+
   const submitButton = form?.querySelector('button[type="submit"]');
 
   if (
@@ -42,7 +46,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let customCategoryInput = null;
 
   /* =========================================
-     DATE — KENYA LOCAL DATE
+     KENYA DATE
   ========================================= */
 
   function getKenyaDate() {
@@ -62,14 +66,14 @@ document.addEventListener("DOMContentLoaded", () => {
     return `${values.year}-${values.month}-${values.day}`;
   }
 
-  if (dateInput.type !== "date") {
-    dateInput.type = "date";
+  dateInput.type = "date";
+
+  if (!dateInput.value) {
+    dateInput.value = getKenyaDate();
   }
 
-  dateInput.value = getKenyaDate();
-
   /* =========================================
-     CURRENCY FORMATTING
+     CURRENCY
   ========================================= */
 
   function formatKES(value) {
@@ -81,7 +85,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* =========================================
-     API REQUEST HELPER
+     API REQUEST
   ========================================= */
 
   async function apiRequest(url, options = {}) {
@@ -89,10 +93,18 @@ document.addEventListener("DOMContentLoaded", () => {
       credentials: "include",
       ...options,
       headers: {
-        "Content-Type": "application/json",
+        Accept: "application/json",
+        ...(options.body ? {
+          "Content-Type": "application/json"
+        } : {}),
         ...(options.headers || {})
       }
     });
+
+    if (response.status === 401) {
+      window.location.href = "/login.html";
+      throw new Error("Your session has expired. Please log in again.");
+    }
 
     let data = {};
 
@@ -104,7 +116,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!response.ok || data.success === false) {
       throw new Error(
-        data.message || data.error || "Something went wrong."
+        data.message ||
+        data.error ||
+        "Something went wrong. Please try again."
       );
     }
 
@@ -112,7 +126,50 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* =========================================
-     EXPENSE CATEGORY LOADING
+     SUCCESS AND ERROR MESSAGES
+  ========================================= */
+
+  function hideMessages() {
+    if (savedBanner) savedBanner.hidden = true;
+    if (errorBanner) errorBanner.hidden = true;
+  }
+
+  function showSuccess(message) {
+    if (errorBanner) errorBanner.hidden = true;
+
+    if (savedText) {
+      savedText.textContent =
+        message || "Expense recorded successfully.";
+    }
+
+    if (savedBanner) {
+      savedBanner.hidden = false;
+      savedBanner.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest"
+      });
+    }
+  }
+
+  function showError(message) {
+    if (savedBanner) savedBanner.hidden = true;
+
+    if (errorText) {
+      errorText.textContent =
+        message || "Could not record expense. Please try again.";
+    }
+
+    if (errorBanner) {
+      errorBanner.hidden = false;
+      errorBanner.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest"
+      });
+    }
+  }
+
+  /* =========================================
+     CATEGORY LOADING
   ========================================= */
 
   function getCategoryName(category) {
@@ -128,23 +185,6 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
-  function addCategoryOption(name) {
-    if (!name) return;
-
-    const exists = Array.from(categorySelect.options).some(
-      (option) =>
-        option.value.toLowerCase() === name.toLowerCase()
-    );
-
-    if (exists) return;
-
-    const option = document.createElement("option");
-    option.value = name;
-    option.textContent = name;
-
-    categorySelect.appendChild(option);
-  }
-
   function createCategoryPlaceholder() {
     categorySelect.innerHTML = "";
 
@@ -155,6 +195,23 @@ document.addEventListener("DOMContentLoaded", () => {
     placeholder.textContent = "Select category";
 
     categorySelect.appendChild(placeholder);
+  }
+
+  function addCategoryOption(name) {
+    if (!name) return;
+
+    const exists = Array.from(categorySelect.options).some(
+      option =>
+        option.value.toLowerCase() === name.toLowerCase()
+    );
+
+    if (exists) return;
+
+    const option = document.createElement("option");
+    option.value = name;
+    option.textContent = name;
+
+    categorySelect.appendChild(option);
   }
 
   async function loadCategories() {
@@ -173,17 +230,18 @@ document.addEventListener("DOMContentLoaded", () => {
         ? data.custom
         : [];
 
-      predefined.forEach((category) => {
+      predefined.forEach(category => {
         addCategoryOption(getCategoryName(category));
       });
 
-      custom.forEach((category) => {
+      custom.forEach(category => {
         addCategoryOption(getCategoryName(category));
       });
 
       if (categorySelect.options.length <= 1) {
         throw new Error("No expense categories were returned.");
       }
+
     } catch (error) {
       console.error("Could not load expense categories:", error);
 
@@ -211,7 +269,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* =========================================
-     CUSTOM CATEGORY — OTHER
+     CUSTOM CATEGORY
   ========================================= */
 
   function setupCustomCategory() {
@@ -265,7 +323,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function updatePaymentMethod(method) {
     selectedMethod = normalizeMethod(method);
 
-    methodTabs.forEach((tab) => {
+    methodTabs.forEach(tab => {
       const isSelected =
         normalizeMethod(tab.dataset.method) === selectedMethod;
 
@@ -274,20 +332,9 @@ document.addEventListener("DOMContentLoaded", () => {
         isSelected ? "true" : "false"
       );
 
-      tab.classList.toggle(
-        "bg-win-green-tint",
-        isSelected
-      );
-
-      tab.classList.toggle(
-        "text-win-green",
-        isSelected
-      );
-
-      tab.classList.toggle(
-        "text-on-surface-muted",
-        !isSelected
-      );
+      tab.classList.toggle("bg-win-green-tint", isSelected);
+      tab.classList.toggle("text-win-green", isSelected);
+      tab.classList.toggle("text-on-surface-muted", !isSelected);
     });
 
     if (summaryMethod) {
@@ -296,8 +343,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  methodTabs.forEach((tab) => {
+  methodTabs.forEach(tab => {
     tab.addEventListener("click", () => {
+      hideMessages();
       updatePaymentMethod(tab.dataset.method);
     });
   });
@@ -319,76 +367,19 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  amountInput.addEventListener(
-    "input",
-    updateAmountSummary
-  );
+  amountInput.addEventListener("input", updateAmountSummary);
 
   updateAmountSummary();
-
-  /* =========================================
-     MESSAGE HELPERS
-  ========================================= */
-
-  function showMessage(message, success = true) {
-    if (!savedBanner || !savedText) {
-      alert(message);
-      return;
-    }
-
-    savedText.textContent = message;
-    savedBanner.hidden = false;
-
-    savedBanner.classList.toggle(
-      "bg-win-green-tint",
-      success
-    );
-
-    savedBanner.classList.toggle(
-      "border-win-green",
-      success
-    );
-
-    savedBanner.classList.toggle(
-      "bg-red-950",
-      !success
-    );
-
-    savedBanner.classList.toggle(
-      "border-error",
-      !success
-    );
-
-    savedText.classList.toggle(
-      "text-win-green",
-      success
-    );
-
-    savedText.classList.toggle(
-      "text-error",
-      !success
-    );
-
-    savedBanner.scrollIntoView({
-      behavior: "smooth",
-      block: "nearest"
-    });
-  }
-
-  function hideMessage() {
-    if (savedBanner) {
-      savedBanner.hidden = true;
-    }
-  }
 
   /* =========================================
      FORM SUBMISSION
   ========================================= */
 
-  form.addEventListener("submit", async (event) => {
+  form.addEventListener("submit", async event => {
     event.preventDefault();
+    hideMessages();
 
-    hideMessage();
+    if (submitButton?.disabled) return;
 
     const description = titleInput.value.trim();
     const category = categorySelect.value;
@@ -399,34 +390,31 @@ document.addEventListener("DOMContentLoaded", () => {
       customCategoryInput?.value.trim() || "";
 
     if (!description) {
-      showMessage("Please enter the expense name.", false);
+      showError("Please enter the expense name.");
       titleInput.focus();
       return;
     }
 
     if (!category) {
-      showMessage("Please select an expense category.", false);
+      showError("Please select an expense category.");
       categorySelect.focus();
       return;
     }
 
-    if (
-      category === "Other" &&
-      !customCategory
-    ) {
-      showMessage("Please enter the custom expense category.", false);
+    if (category === "Other" && !customCategory) {
+      showError("Please enter the custom expense category.");
       customCategoryInput.focus();
       return;
     }
 
     if (!Number.isFinite(amount) || amount <= 0) {
-      showMessage("Please enter a valid amount greater than zero.", false);
+      showError("Please enter an amount greater than zero.");
       amountInput.focus();
       return;
     }
 
     if (!transactionDate) {
-      showMessage("Please select the expense date.", false);
+      showError("Please select the expense date.");
       dateInput.focus();
       return;
     }
@@ -442,13 +430,15 @@ document.addEventListener("DOMContentLoaded", () => {
         : null
     };
 
+    const originalButtonHTML = submitButton?.innerHTML;
+
     try {
       if (submitButton) {
         submitButton.disabled = true;
-        submitButton.dataset.originalText =
-          submitButton.textContent.trim();
-
-        submitButton.textContent = "Saving...";
+        submitButton.innerHTML = `
+          <span class="material-symbols-outlined" aria-hidden="true">hourglass_empty</span>
+          <span>Saving...</span>
+        `;
       }
 
       const data = await apiRequest(`${API}/expenses`, {
@@ -456,9 +446,8 @@ document.addEventListener("DOMContentLoaded", () => {
         body: JSON.stringify(payload)
       });
 
-      showMessage(
-        data.message || "Expense recorded successfully.",
-        true
+      showSuccess(
+        data.message || "Expense recorded successfully."
       );
 
       form.reset();
@@ -476,26 +465,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
     } catch (error) {
       console.error("Expense submission failed:", error);
-
-      showMessage(
-        error.message || "Unable to record the expense.",
-        false
-      );
+      showError(error.message);
 
     } finally {
       if (submitButton) {
         submitButton.disabled = false;
-        submitButton.textContent = "Record Expense";
+
+        if (originalButtonHTML) {
+          submitButton.innerHTML = originalButtonHTML;
+        }
       }
     }
   });
 
   /* =========================================
-     INITIALIZE PAGE
+     INITIALIZE
   ========================================= */
 
-  loadCategories();
   setupCustomCategory();
+  loadCategories();
 
   console.log("WIN Business Suite — Add Expense ready.");
 });

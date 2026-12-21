@@ -122,11 +122,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     [data-component-id="tabs-with-icon"] [role="tab"][aria-selected="true"] .material-symbols-outlined {
       transform: translateY(-1px) scale(1.08);
     }
+    @keyframes win-ptr-spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .win-ptr-spin {
+      animation: win-ptr-spin 700ms linear infinite;
+    }
   </style>
 </head>
 <body class="bg-background text-on-background font-body antialiased">
 
   <div class="min-h-[884px] bg-background text-on-background flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Pull to Refresh Indicator (collapsed until pulled) -->
+    <div id="inventory-ptr-indicator" aria-live="polite" style="height: 0px; opacity: 0;" class="overflow-hidden flex items-center justify-center gap-gutter-xs px-page-margin text-win-green">
+      <span id="inventory-ptr-icon" class="material-symbols-outlined text-win-green" aria-hidden="true">refresh</span>
+      <span id="inventory-ptr-label" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Pull to refresh</span>
+    </div>
 
     <!-- Simple Page Heading (matches Overview & Sales shell) -->
     <header class="win-page-content px-page-margin pt-gutter-lg pb-gutter-md">
@@ -138,19 +151,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <!-- Compact Stock Summary -->
       <section aria-label="Stock Summary" class="grid grid-cols-2 items-stretch gap-gutter-md">
-        <div data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-subtle rounded-md p-gutter-lg flex flex-col gap-gutter-xs h-full">
+        <div data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-subtle rounded-md p-gutter-md flex flex-col gap-gutter-xs h-full min-w-0">
           <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Stock value</span>
-          <p data-design-text-token="metric-lg" class="font-metric text-metric-lg text-on-surface tabular-nums">KES 0</p>
+          <p data-design-text-token="title-md" class="font-metric text-title-md text-on-surface tabular-nums">KES 0</p>
         </div>
 
-        <div data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-subtle rounded-md p-gutter-lg flex flex-col gap-gutter-xs h-full">
+        <div data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-subtle rounded-md p-gutter-md flex flex-col gap-gutter-xs h-full min-w-0">
           <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Low stock</span>
-          <p data-design-text-token="metric-lg" class="font-metric text-metric-lg text-warning tabular-nums">0 items</p>
+          <p data-design-text-token="title-md" class="font-metric text-title-md text-warning tabular-nums">0 items</p>
         </div>
       </section>
 
       <!-- Primary Product Management Action -->
-      <a href="/add-product.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-win-green text-on-win-green px-gutter-lg py-gutter-md rounded-md transition-opacity duration-state-change ease-state-change hover:opacity-90">
+      <a href="../add-product/AddProduct.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-win-green text-on-win-green px-gutter-lg py-gutter-md rounded-md transition-opacity duration-state-change ease-state-change hover:opacity-90">
         <span class="material-symbols-outlined" aria-hidden="true">add</span>
         <span data-design-text-token="label-lg" class="font-label text-label-lg">Add Product</span>
       </a>
@@ -162,12 +175,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <input id="inventory-search" type="search" placeholder="Search products..." aria-label="Search products" data-design-text-token="body-md" class="w-full bg-transparent border-0 p-0 font-body text-body-md text-on-surface placeholder:text-on-surface-subtle focus:ring-0 focus:outline-none">
         </div>
 
-        <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="bg-surface border border-outline-subtle rounded-md p-gutter-xs overflow-x-auto">
-          <div id="inventory-category-tablist" role="tablist" aria-label="Product categories" class="flex items-center gap-gutter-xs">
-            <button type="button" role="tab" data-category="all" aria-selected="true" class="px-gutter-md py-gutter-xs rounded-DEFAULT bg-win-green-tint text-win-green whitespace-nowrap shrink-0">
-              <span data-design-text-token="label-md" class="font-label text-label-md">All</span>
-            </button>
-          </div>
+        <div id="inventory-category-tabs" hidden data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="bg-surface border border-outline-subtle rounded-md p-gutter-xs overflow-x-auto">
+          <div id="inventory-category-tablist" role="tablist" aria-label="Product categories" class="flex items-center gap-gutter-xs"></div>
         </div>
       </section>
 
@@ -263,27 +272,27 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Fixed Bottom Navigation (Exactly Five Modules) -->
     <nav aria-label="Primary modules" data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon" class="fixed bottom-0 left-0 right-0 z-30 bg-surface border-t border-outline-subtle px-gutter-xs py-gutter-sm">
       <div role="tablist" aria-label="Primary modules" class="grid grid-cols-5 items-center">
-        <a href="/dashboard.html" role="tab" id="tab-overview" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-muted">
+        <a href="../overview-dashboard/Overview.html" role="tab" id="tab-overview" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-muted">
           <span class="material-symbols-outlined" aria-hidden="true">dashboard</span>
           <span data-design-text-token="label-sm" class="font-label text-label-sm">Overview</span>
         </a>
 
-        <a href="/sales.html" role="tab" id="tab-sales" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-muted">
+        <a href="../sales/Sales.html" role="tab" id="tab-sales" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-muted">
           <span class="material-symbols-outlined" aria-hidden="true">point_of_sale</span>
           <span data-design-text-token="label-sm" class="font-label text-label-sm">Sales</span>
         </a>
 
-        <a href="/inventory.html" role="tab" id="tab-inventory" aria-selected="true" tabindex="0" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-win-green">
+        <a href="../inventory/Inventory.html" role="tab" id="tab-inventory" aria-selected="true" tabindex="0" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-win-green">
           <span class="material-symbols-outlined" aria-hidden="true">inventory_2</span>
           <span data-design-text-token="label-sm" class="font-label text-label-sm">Inventory</span>
         </a>
 
-        <a href="/debtors.html" role="tab" id="tab-debtors" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-muted">
+        <a href="../debtors/Debtors.html" role="tab" id="tab-debtors" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-muted">
           <span class="material-symbols-outlined" aria-hidden="true">group</span>
           <span data-design-text-token="label-sm" class="font-label text-label-sm">Debtors</span>
         </a>
 
-        <a href="/finance.html" role="tab" id="tab-finance" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-muted">
+        <a href="../finance/Finance.html" role="tab" id="tab-finance" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-muted">
           <span class="material-symbols-outlined" aria-hidden="true">account_balance_wallet</span>
           <span data-design-text-token="label-sm" class="font-label text-label-sm">Finance</span>
         </a>
@@ -293,6 +302,82 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <script src="/js/inventory.js"></script>
+  <script>
+    (function () {
+      var indicator = document.getElementById('inventory-ptr-indicator');
+      var icon = document.getElementById('inventory-ptr-icon');
+      var label = document.getElementById('inventory-ptr-label');
+      if (!indicator || !icon || !label) return;
+
+      var startY = 0;
+      var pulling = false;
+      var refreshing = false;
+      var pullDistance = 0;
+      var threshold = 64;
+      var maxPull = 96;
+
+      function setIndicator(height, opacity, rotation, text, spinning) {
+        indicator.style.height = height + 'px';
+        indicator.style.opacity = String(opacity);
+        icon.style.transform = spinning ? '' : 'rotate(' + rotation + 'deg)';
+        icon.classList.toggle('win-ptr-spin', Boolean(spinning));
+        label.textContent = text;
+      }
+
+      function finishRefresh() {
+        refreshing = false;
+        indicator.classList.add('transition-all', 'duration-state-change', 'ease-state-change');
+        setIndicator(0, 0, 0, 'Pull to refresh', false);
+      }
+
+      window.addEventListener('touchstart', function (e) {
+        if (refreshing || window.scrollY > 0 || e.touches.length !== 1) return;
+        startY = e.touches[0].clientY;
+        pulling = true;
+        pullDistance = 0;
+        indicator.classList.remove('transition-all', 'duration-state-change', 'ease-state-change');
+      }, { passive: true });
+
+      window.addEventListener('touchmove', function (e) {
+        if (!pulling || refreshing) return;
+        var delta = e.touches[0].clientY - startY;
+        if (delta <= 0 || window.scrollY > 0) {
+          pullDistance = 0;
+          setIndicator(0, 0, 0, 'Pull to refresh', false);
+          return;
+        }
+        pullDistance = Math.min(maxPull, delta * 0.55);
+        var progress = Math.min(1, pullDistance / threshold);
+        var ready = pullDistance >= threshold;
+        setIndicator(
+          Math.round(pullDistance),
+          progress,
+          Math.round(progress * 180),
+          ready ? 'Release to refresh' : 'Pull to refresh',
+          false
+        );
+      }, { passive: true });
+
+      window.addEventListener('touchend', function () {
+        if (!pulling || refreshing) return;
+        pulling = false;
+        indicator.classList.add('transition-all', 'duration-state-change', 'ease-state-change');
+        if (pullDistance >= threshold) {
+          refreshing = true;
+          setIndicator(52, 1, 0, 'Refreshing inventory...', true);
+          var refreshResult = typeof window.refreshInventory === 'function' ? window.refreshInventory() : null;
+          if (refreshResult && typeof refreshResult.then === 'function') {
+            refreshResult.then(finishRefresh, finishRefresh);
+          } else {
+            setTimeout(finishRefresh, 700);
+          }
+        } else {
+          setIndicator(0, 0, 0, 'Pull to refresh', false);
+        }
+        pullDistance = 0;
+      }, { passive: true });
+    })();
+  </script>
 
 
 

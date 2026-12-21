@@ -105,9 +105,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     <!-- Contextual Task Flow Header -->
     <header class="px-page-margin pt-gutter-lg pb-gutter-md flex items-center gap-gutter-md">
-      <button type="button" aria-label="Back to Finance" onclick="window.location.href=&#39;/finance.html&#39;" class="inline-flex items-center justify-center w-10 h-10 rounded-DEFAULT bg-surface border border-outline-subtle text-on-surface">
+      <a href="/finance.html" aria-label="Back to Finance" class="inline-flex items-center justify-center w-10 h-10 rounded-DEFAULT bg-surface border border-outline-subtle text-on-surface">
         <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
-      </button>
+      </a>
       <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-background">Add Income</h1>
     </header>
 
@@ -120,13 +120,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <section aria-label="Income details" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-subtle rounded-md p-gutter-lg flex flex-col gap-gutter-md">
           <div class="flex flex-col gap-gutter-xs">
             <label for="income-title" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Income Source</label>
-            <input id="income-title" type="text" placeholder="e.g. Income source" data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-subtle focus:border-win-green focus:ring-0 focus:outline-none">
+            <input id="income-title" type="text" required placeholder="e.g. Income source" data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-subtle focus:border-win-green focus:ring-0 focus:outline-none">
           </div>
 
           <div class="grid grid-cols-2 gap-gutter-md">
             <div class="flex flex-col gap-gutter-xs">
               <label for="income-category" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Category</label>
               <select id="income-category" required data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-win-green focus:ring-0 focus:outline-none">
+                <option value disabled selected>Select category</option>
                 <option value="Interest Income">Interest Income</option>
                 <option value="Rental Income">Rental Income</option>
                 <option value="Commission">Commission</option>
@@ -179,9 +180,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </section>
 
         <!-- Confirmation Message -->
-        <div id="income-saved-banner" hidden class="bg-win-green-tint border border-win-green rounded-md px-gutter-lg py-gutter-md flex items-center gap-gutter-sm">
-          <span class="material-symbols-outlined text-win-green" aria-hidden="true">check_circle</span>
-          <span id="income-saved-text" data-design-text-token="label-lg" class="font-label text-label-lg text-win-green">Income recorded</span>
+        <div id="income-saved-banner" hidden role="status" class="bg-win-green-tint border border-win-green rounded-md px-gutter-lg py-gutter-md flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">check_circle</span>
+          <span id="income-saved-text" data-design-text-token="label-lg" class="font-label text-label-lg text-win-green">Income recorded successfully</span>
+        </div>
+
+        <!-- Error Message -->
+        <div id="income-error-banner" hidden role="alert" class="bg-surface border border-error rounded-md px-gutter-lg py-gutter-md flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-error shrink-0" aria-hidden="true">error</span>
+          <span id="income-error-text" data-design-text-token="label-lg" class="font-label text-label-lg text-error">Could not record income. Please try again.</span>
         </div>
 
         <!-- Primary Submit Button -->

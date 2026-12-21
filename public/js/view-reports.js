@@ -2,7 +2,10 @@
 
 /* =========================================
    WIN BUSINESS SUITE — VIEW REPORTS
-   Connects reports to existing finance APIs.
+   API-connected reports dashboard.
+
+   Preserves existing finance summary API.
+   No localStorage or fabricated report data.
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -13,6 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
     gross: document.getElementById("kpi-gross"),
     expenses: document.getElementById("kpi-expenses"),
     net: document.getElementById("kpi-net"),
+    income: document.getElementById("kpi-income"),
 
     moneyInLabel: document.getElementById("bar-in-label"),
     moneyInBar: document.getElementById("bar-in"),
@@ -23,9 +27,12 @@ document.addEventListener("DOMContentLoaded", () => {
     topProductsEmpty: document.getElementById("top-products-empty")
   };
 
-  const periodButtons = document.querySelectorAll("[data-period]");
+  const periodButtons = document.querySelectorAll(
+    '[role="tab"][data-period]'
+  );
 
   let currentPeriod = "today";
+  let requestNumber = 0;
 
   function formatKES(value) {
     return new Intl.NumberFormat("en-KE", {
@@ -36,12 +43,20 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function getKenyaDate() {
-    return new Intl.DateTimeFormat("en-CA", {
+    const parts = new Intl.DateTimeFormat("en-CA", {
       timeZone: "Africa/Nairobi",
       year: "numeric",
       month: "2-digit",
       day: "2-digit"
-    }).format(new Date());
+    }).formatToParts(new Date());
+
+    const values = {};
+
+    parts.forEach((part) => {
+      values[part.type] = part.value;
+    });
+
+    return `${values.year}-${values.month}-${values.day}`;
   }
 
   function getDateRange(period) {
@@ -53,6 +68,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (period === "week") {
       const weekday = start.getUTCDay();
       const daysSinceMonday = (weekday + 6) % 7;
+
       start.setUTCDate(start.getUTCDate() - daysSinceMonday);
     }
 
@@ -81,10 +97,17 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
 
+    if (response.status === 401) {
+      window.location.href = "/login.html";
+      throw new Error("Your session has expired. Please log in again.");
+    }
+
     const data = await response.json().catch(() => ({}));
 
     if (!response.ok || data.success === false) {
-      throw new Error(data.message || "Unable to load report data.");
+      throw new Error(
+        data.message || "Unable to load report data."
+      );
     }
 
     return data;
@@ -99,8 +122,13 @@ document.addEventListener("DOMContentLoaded", () => {
   function updateCashflow(moneyIn, moneyOut) {
     const total = moneyIn + moneyOut;
 
-    const inWidth = total > 0 ? (moneyIn / total) * 100 : 0;
-    const outWidth = total > 0 ? (moneyOut / total) * 100 : 0;
+    const inWidth = total > 0
+      ? (moneyIn / total) * 100
+      : 0;
+
+    const outWidth = total > 0
+      ? (moneyOut / total) * 100
+      : 0;
 
     if (elements.moneyInLabel) {
       elements.moneyInLabel.textContent = formatKES(moneyIn);
@@ -131,15 +159,54 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!errorMessage) {
       errorMessage = document.createElement("p");
       errorMessage.id = "reports-error";
-      errorMessage.className = "text-sm text-red-400 text-center mt-4";
+      errorMessage.className =
+        "text-sm text-red-400 text-center mt-4";
+
       reportContainer.prepend(errorMessage);
     }
 
     errorMessage.textContent = message;
   }
 
+  function clearError() {
+    const errorMessage = document.getElementById("reports-error");
+
+    if (errorMessage) {
+      errorMessage.remove();
+    }
+  }
+
+  function updatePeriodButtons(selectedPeriod) {
+    periodButtons.forEach((button) => {
+      const isSelected =
+        button.dataset.period === selectedPeriod;
+
+      button.setAttribute(
+        "aria-selected",
+        isSelected ? "true" : "false"
+      );
+
+      button.classList.toggle(
+        "bg-win-green-tint",
+        isSelected
+      );
+
+      button.classList.toggle(
+        "text-win-green",
+        isSelected
+      );
+
+      button.classList.toggle(
+        "text-on-surface-muted",
+        !isSelected
+      );
+    });
+  }
+
   async function loadReport(period) {
     currentPeriod = period;
+
+    const thisRequest = ++requestNumber;
 
     const range = getDateRange(period);
     const params = new URLSearchParams(range);
@@ -149,6 +216,10 @@ document.addEventListener("DOMContentLoaded", () => {
         `${API}/summary?${params.toString()}`
       );
 
+      // Ignore older requests if the user
+      // switches report periods quickly.
+      if (thisRequest !== requestNumber) return;
+
       const summary = data.summary || {};
 
       const sales = Number(summary.sales_revenue) || 0;
@@ -157,35 +228,32 @@ document.addEventListener("DOMContentLoaded", () => {
       const netProfit = Number(summary.net_profit) || 0;
       const otherIncome = Number(summary.other_income) || 0;
 
+      // Main performance figures.
       setText(elements.sales, sales);
       setText(elements.gross, grossProfit);
       setText(elements.expenses, expenses);
       setText(elements.net, netProfit);
 
+      // Recorded income is other income,
+      // separate from sales revenue.
+      setText(elements.income, otherIncome);
+
+      // Cashflow includes sales revenue
+      // and other recorded income.
       updateCashflow(
         sales + otherIncome,
         expenses
       );
 
-      const errorMessage = document.getElementById("reports-error");
-
-      if (errorMessage) {
-        errorMessage.remove();
-      }
+      clearError();
 
     } catch (error) {
-      showError(error.message);
+      if (thisRequest !== requestNumber) return;
+
+      showError(
+        error.message || "Unable to load reports."
+      );
     }
-  }
-
-  function updatePeriodButtons(selectedPeriod) {
-    periodButtons.forEach((button) => {
-      const isSelected = button.dataset.period === selectedPeriod;
-
-      button.classList.toggle("bg-[#00C98B]", isSelected);
-      button.classList.toggle("text-black", isSelected);
-      button.classList.toggle("text-white", !isSelected);
-    });
   }
 
   periodButtons.forEach((button) => {
@@ -201,8 +269,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Top-selling products will be connected when
-  // the existing sales reporting endpoint is confirmed.
+  // Top Products remains empty until its
+  // real sales reporting endpoint is connected.
   if (elements.topProductsList) {
     elements.topProductsList.classList.add("hidden");
   }
@@ -213,4 +281,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   updatePeriodButtons(currentPeriod);
   loadReport(currentPeriod);
+
+  // Allows other WIN pages to refresh reports
+  // after a transaction has been recorded.
+  window.refreshReports = function () {
+    loadReport(currentPeriod);
+  };
 });

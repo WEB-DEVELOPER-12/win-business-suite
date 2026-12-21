@@ -1,0 +1,206 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Business Data — WIN Business Suite</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#000000',
+        'on-background': '#FFFFFF',
+        'surface': '#101010',
+        'on-surface': '#FFFFFF',
+        'surface-elevated': '#1C1B1B',
+        'on-surface-elevated': '#E5E2E1',
+        'surface-inactive': '#161616',
+        'on-surface-muted': '#929090',
+        'on-surface-subtle': '#787776',
+        'win-green': '#00C98B',
+        'on-win-green': '#002113',
+        'win-green-tint': '#003824',
+        'outline': '#313030',
+        'outline-subtle': '#1C1B1B',
+        'warning': '#FFB693',
+        'on-warning': '#351000',
+        'error': '#FF5449',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'metric': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'metric-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'metric-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+
+  <div class="min-h-[884px] bg-background text-on-background flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Task Flow Header -->
+    <header class="px-page-margin pt-gutter-lg pb-gutter-md flex items-center gap-gutter-md">
+      <a href="/settings.html" aria-label="Back to Settings" class="inline-flex items-center justify-center w-10 h-10 rounded-DEFAULT bg-surface border border-outline-subtle text-on-surface">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      </a>
+      <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-background">Business Data</h1>
+    </header>
+
+    <!-- Main Business Data Content -->
+    <main class="px-page-margin pb-gutter-xl flex-1 flex flex-col gap-gutter-lg">
+
+      <!-- Server & Storage Status -->
+      <section aria-label="Server and Storage Status" class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-muted">Server &amp; Storage</h2>
+
+        <div class="bg-surface border border-outline-subtle rounded-md divide-y divide-outline-subtle">
+          <div class="p-gutter-lg flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-md">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Server Status</span>
+              <button type="button" id="refreshDataStatusButton" class="px-gutter-sm py-gutter-xs rounded-DEFAULT bg-surface-elevated border border-outline text-on-surface">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Refresh</span>
+              </button>
+            </div>
+            <p id="dataServerDescription" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted"></p>
+            <div id="dataServerStatus" data-design-text-token="body-md" class="font-body text-body-md text-on-surface"></div>
+          </div>
+
+          <div class="p-gutter-lg flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-md">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Storage Status</span>
+              <button type="button" id="refreshStorageButton" class="px-gutter-sm py-gutter-xs rounded-DEFAULT bg-surface-elevated border border-outline text-on-surface">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Refresh</span>
+              </button>
+            </div>
+            <p id="dataStorageDescription" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted"></p>
+            <div id="dataStorageStatus" data-design-text-token="body-md" class="font-body text-body-md text-on-surface"></div>
+            <div id="dataStorageDetails" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Export & Backup Actions -->
+      <section aria-label="Export and Backup" class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-muted">Export &amp; Backup</h2>
+
+        <div class="bg-surface border border-outline-subtle rounded-md divide-y divide-outline-subtle">
+          <div class="p-gutter-lg flex flex-col gap-gutter-xs">
+            <button type="button" id="exportBusinessDataButton" class="w-full flex items-center justify-between gap-gutter-md text-left">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">table_view</span>
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Export Records</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Download business records</span>
+                </div>
+              </div>
+              <span class="material-symbols-outlined text-on-surface-muted shrink-0" aria-hidden="true">chevron_right</span>
+            </button>
+            <div id="dataExportMessage" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted"></div>
+          </div>
+
+          <div class="p-gutter-lg flex flex-col gap-gutter-xs">
+            <button type="button" id="createBusinessBackupButton" class="w-full flex items-center justify-between gap-gutter-md text-left">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">backup</span>
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Back Up Data</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Create server backup</span>
+                </div>
+              </div>
+              <span class="material-symbols-outlined text-on-surface-muted shrink-0" aria-hidden="true">chevron_right</span>
+            </button>
+            <div id="backupManagementMessage" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Backup History -->
+      <section aria-label="Backup History" class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-muted">Backup History</h2>
+
+        <div class="bg-surface border border-outline-subtle rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Saved Backups</span>
+            <button type="button" id="refreshBackupListButton" class="px-gutter-sm py-gutter-xs rounded-DEFAULT bg-surface-elevated border border-outline text-on-surface">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Refresh</span>
+            </button>
+          </div>
+          <p id="backupListDescription" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted"></p>
+          <div id="businessBackupList" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted flex flex-col gap-gutter-xs"></div>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <script src="/js/settings.js" defer></script>
+
+
+
+</body></html>

@@ -3,338 +3,527 @@
 
 /* =========================================
    WIN BUSINESS SUITE — ADD INCOME
-   Connects the new Add Income page to
-   the existing Finance API.
+   Connects the Add Income page to the
+   existing Finance API.
+
+   V1:
+   - Preserve existing income API.
+   - Preserve category loading.
+   - Save directly to the database.
+   - No localStorage transactions.
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", initializeAddIncome);
 
 function initializeAddIncome() {
-  const API = "/api/finance";
+    const API = "/api/finance";
 
-  const form = document.getElementById("add-income-form");
-  const titleInput = document.getElementById("income-title");
-  const categorySelect = document.getElementById("income-category");
-  const amountInput = document.getElementById("income-amount");
-  const dateInput = document.getElementById("income-date");
+    const form = document.getElementById("add-income-form");
+    const titleInput = document.getElementById("income-title");
+    const categorySelect = document.getElementById("income-category");
+    const amountInput = document.getElementById("income-amount");
+    const dateInput = document.getElementById("income-date");
 
-  const savedBanner = document.getElementById("income-saved-banner");
-  const savedText = document.getElementById("income-saved-text");
-  const summaryAmount = document.getElementById("income-summary-amount");
-  const summaryMethod = document.getElementById("income-summary-method");
+    const savedBanner = document.getElementById("income-saved-banner");
+    const savedText = document.getElementById("income-saved-text");
 
-  if (!form || !titleInput || !categorySelect || !amountInput || !dateInput) {
-    console.error("Add Income: Required HTML elements are missing.");
-    return;
-  }
+    const errorBanner = document.getElementById("income-error-banner");
+    const errorText = document.getElementById("income-error-text");
 
-  let selectedPaymentMethod = "cash";
-  let isSaving = false;
+    const summaryAmount = document.getElementById("income-summary-amount");
+    const summaryMethod = document.getElementById("income-summary-method");
 
-  function todayInKenya() {
-    const parts = new Intl.DateTimeFormat("en-CA", {
-      timeZone: "Africa/Nairobi",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit"
-    }).formatToParts(new Date());
+    const paymentTabs = document.querySelectorAll(
+        '[role="tab"][data-method]'
+    );
 
-    const date = {};
-    parts.forEach(part => {
-      if (part.type !== "literal") date[part.type] = part.value;
+    if (
+        !form ||
+        !titleInput ||
+        !categorySelect ||
+        !amountInput ||
+        !dateInput
+    ) {
+        console.error("Add Income: Required HTML elements are missing.");
+        return;
+    }
+
+    let selectedPaymentMethod = "cash";
+    let isSaving = false;
+
+    /* =========================================
+       DATE AND CURRENCY HELPERS
+    ========================================= */
+
+    function todayInKenya() {
+        const parts = new Intl.DateTimeFormat("en-CA", {
+            timeZone: "Africa/Nairobi",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+        }).formatToParts(new Date());
+
+        const date = {};
+
+        parts.forEach(part => {
+            if (part.type !== "literal") {
+                date[part.type] = part.value;
+            }
+        });
+
+        return `${date.year}-${date.month}-${date.day}`;
+    }
+
+    function formatKES(value) {
+        return new Intl.NumberFormat("en-KE", {
+            style: "currency",
+            currency: "KES",
+            minimumFractionDigits: 2
+        }).format(Number(value) || 0);
+    }
+
+    /* =========================================
+       API REQUEST
+    ========================================= */
+
+    async function apiRequest(url, options = {}) {
+        const response = await fetch(url, {
+            credentials: "same-origin",
+            ...options,
+            headers: {
+                Accept: "application/json",
+                ...(options.body ? {
+                    "Content-Type": "application/json"
+                } : {}),
+                ...(options.headers || {})
+            }
+        });
+
+        if (response.status === 401) {
+            window.location.href = "/login.html";
+            throw new Error("Your session has expired. Please log in again.");
+        }
+
+        let data;
+
+        try {
+            data = await response.json();
+        } catch {
+            throw new Error("Invalid response from the server.");
+        }
+
+        if (!response.ok || data.success === false) {
+            throw new Error(
+                data.message || "The request failed. Please try again."
+            );
+        }
+
+        return data;
+    }
+
+    /* =========================================
+       SUCCESS AND ERROR MESSAGES
+    ========================================= */
+
+    function hideMessages() {
+        if (savedBanner) {
+            savedBanner.hidden = true;
+        }
+
+        if (errorBanner) {
+            errorBanner.hidden = true;
+        }
+    }
+
+    function showSuccess(message) {
+        if (errorBanner) {
+            errorBanner.hidden = true;
+        }
+
+        if (savedText) {
+            savedText.textContent =
+                message || "Income recorded successfully.";
+        }
+
+        if (savedBanner) {
+            savedBanner.hidden = false;
+        }
+    }
+
+    function showError(message) {
+        if (savedBanner) {
+            savedBanner.hidden = true;
+        }
+
+        if (errorText) {
+            errorText.textContent =
+                message || "Could not record income. Please try again.";
+        }
+
+        if (errorBanner) {
+            errorBanner.hidden = false;
+        }
+    }
+
+    /* =========================================
+       PAYMENT METHOD
+    ========================================= */
+
+    function updatePaymentTabs() {
+        paymentTabs.forEach(tab => {
+            const active =
+                tab.dataset.method === selectedPaymentMethod;
+
+            tab.setAttribute(
+                "aria-selected",
+                active ? "true" : "false"
+            );
+
+            tab.classList.toggle("bg-win-green-tint", active);
+            tab.classList.toggle("text-win-green", active);
+
+            tab.classList.toggle("text-on-surface-muted", !active);
+        });
+    }
+
+    function selectPaymentMethod(method) {
+        if (!["cash", "mpesa"].includes(method)) {
+            return;
+        }
+
+        selectedPaymentMethod = method;
+
+        updatePaymentTabs();
+        updateSummary();
+    }
+
+    paymentTabs.forEach(tab => {
+        tab.addEventListener("click", () => {
+            hideMessages();
+            selectPaymentMethod(tab.dataset.method);
+        });
     });
 
-    return `${date.year}-${date.month}-${date.day}`;
-  }
+    /* =========================================
+       LIVE SUMMARY
+    ========================================= */
 
-  function formatKES(value) {
-    return new Intl.NumberFormat("en-KE", {
-      style: "currency",
-      currency: "KES",
-      minimumFractionDigits: 2
-    }).format(Number(value) || 0);
-  }
+    function updateSummary() {
+        const amount = Number(amountInput.value) || 0;
 
-  async function apiRequest(url, options = {}) {
-    const response = await fetch(url, {
-      credentials: "include",
-      ...options,
-      headers: {
-        "Content-Type": "application/json",
-        ...(options.headers || {})
-      }
+        if (summaryAmount) {
+            summaryAmount.textContent = `+${formatKES(amount)}`;
+        }
+
+        if (summaryMethod) {
+            const methods = {
+                cash: "Cash",
+                mpesa: "M-PESA"
+            };
+
+            summaryMethod.textContent =
+                methods[selectedPaymentMethod] || "Cash";
+        }
+    }
+
+    amountInput.addEventListener("input", () => {
+        hideMessages();
+        updateSummary();
     });
 
-    let data;
+    /* =========================================
+       CUSTOM CATEGORY
+    ========================================= */
 
-    try {
-      data = await response.json();
-    } catch {
-      throw new Error("Invalid response from the server.");
+    let customCategoryInput = document.getElementById(
+        "income-custom-category"
+    );
+
+    let customCategoryWrapper = document.getElementById(
+        "income-custom-category-wrapper"
+    );
+
+    if (!customCategoryInput) {
+        customCategoryWrapper = document.createElement("div");
+
+        customCategoryWrapper.id = "income-custom-category-wrapper";
+
+        customCategoryWrapper.className =
+            "hidden flex flex-col gap-2 mt-3";
+
+        const label = document.createElement("label");
+
+        label.htmlFor = "income-custom-category";
+        label.textContent = "Custom category";
+
+        label.className =
+            "font-label text-label-md text-on-surface-muted";
+
+        customCategoryInput = document.createElement("input");
+
+        customCategoryInput.id = "income-custom-category";
+        customCategoryInput.type = "text";
+        customCategoryInput.placeholder = "Enter category";
+        customCategoryInput.maxLength = 100;
+
+        customCategoryInput.className =
+            "w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-subtle focus:border-win-green focus:ring-0 focus:outline-none";
+
+        customCategoryWrapper.append(label, customCategoryInput);
+
+        categorySelect.insertAdjacentElement(
+            "afterend",
+            customCategoryWrapper
+        );
     }
 
-    if (!response.ok || data.success === false) {
-      throw new Error(data.message || "The request failed.");
+    function updateCustomCategory() {
+        const isOther =
+            categorySelect.value.trim().toLowerCase() === "other";
+
+        if (customCategoryWrapper) {
+            customCategoryWrapper.classList.toggle("hidden", !isOther);
+        }
+
+        if (customCategoryInput) {
+            customCategoryInput.required = isOther;
+
+            if (!isOther) {
+                customCategoryInput.value = "";
+            }
+        }
     }
 
-    return data;
-  }
+    categorySelect.addEventListener("change", () => {
+        hideMessages();
+        updateCustomCategory();
+    });
 
-  function showMessage(message, type = "success") {
-    if (savedText) savedText.textContent = message;
+    customCategoryInput.addEventListener("input", hideMessages);
 
-    if (savedBanner) {
-      savedBanner.classList.remove("hidden", "text-green-400", "text-red-400");
-      savedBanner.classList.add(
-        type === "success" ? "text-green-400" : "text-red-400"
-      );
-      savedBanner.setAttribute("role", "alert");
+    /* =========================================
+       LOAD INCOME CATEGORIES
+    ========================================= */
+
+    async function loadCategories() {
+        try {
+            const data = await apiRequest(
+                `${API}/categories?type=income`
+            );
+
+            const predefined = Array.isArray(data.predefined)
+                ? data.predefined
+                : [];
+
+            const custom = Array.isArray(data.custom)
+                ? data.custom
+                : [];
+
+            categorySelect.innerHTML = "";
+
+            const placeholder = document.createElement("option");
+
+            placeholder.value = "";
+            placeholder.textContent = "Select category";
+
+            categorySelect.appendChild(placeholder);
+
+            const addedCategories = new Set();
+
+            [...predefined, ...custom].forEach(item => {
+                const name = typeof item === "string"
+                    ? item
+                    : item.name || item.category || item.category_name;
+
+                if (!name) return;
+
+                const normalizedName = String(name).trim();
+
+                if (
+                    !normalizedName ||
+                    addedCategories.has(normalizedName.toLowerCase())
+                ) {
+                    return;
+                }
+
+                addedCategories.add(normalizedName.toLowerCase());
+
+                const option = document.createElement("option");
+
+                option.value = normalizedName;
+                option.textContent = normalizedName;
+
+                categorySelect.appendChild(option);
+            });
+
+            updateCustomCategory();
+
+        } catch (error) {
+            console.error("Income category loading error:", error);
+
+            showError(
+                error.message || "Unable to load income categories."
+            );
+        }
     }
-  }
 
-  function hideMessage() {
-    savedBanner?.classList.add("hidden");
-  }
+    /* =========================================
+       FORM VALIDATION
+    ========================================= */
 
-  function updateSummary() {
-    if (summaryAmount) {
-      summaryAmount.textContent = formatKES(amountInput.value);
+    function validateForm() {
+        const description = titleInput.value.trim();
+        const category = categorySelect.value.trim();
+        const amount = Number(amountInput.value);
+        const transactionDate = dateInput.value;
+
+        if (!description) {
+            showError("Enter an income source.");
+            titleInput.focus();
+            return false;
+        }
+
+        if (!category) {
+            showError("Select an income category.");
+            categorySelect.focus();
+            return false;
+        }
+
+        if (!Number.isFinite(amount) || amount <= 0) {
+            showError("Enter an amount greater than zero.");
+            amountInput.focus();
+            return false;
+        }
+
+        if (!transactionDate) {
+            showError("Select the income date.");
+            dateInput.focus();
+            return false;
+        }
+
+        if (transactionDate > todayInKenya()) {
+            showError("Income date cannot be in the future.");
+            dateInput.focus();
+            return false;
+        }
+
+        if (
+            category.toLowerCase() === "other" &&
+            !customCategoryInput.value.trim()
+        ) {
+            showError("Enter your custom income category.");
+            customCategoryInput.focus();
+            return false;
+        }
+
+        return true;
     }
 
-    if (summaryMethod) {
-      const labels = {
-        cash: "Cash",
-        mpesa: "M-PESA",
-        bank_transfer: "Bank Transfer",
-        other: "Other"
-      };
+    /* =========================================
+       SUBMIT INCOME
+    ========================================= */
 
-      summaryMethod.textContent = labels[selectedPaymentMethod] || "Cash";
-    }
-  }
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
 
-  // Load supported income categories.
-  async function loadCategories() {
-    try {
-      const data = await apiRequest(`${API}/categories?type=income`);
+        if (isSaving) return;
 
-      const predefined = Array.isArray(data.predefined) ? data.predefined : [];
-      const custom = Array.isArray(data.custom) ? data.custom : [];
+        hideMessages();
 
-      categorySelect.innerHTML = "";
+        if (!validateForm()) return;
 
-      const placeholder = document.createElement("option");
-      placeholder.value = "";
-      placeholder.textContent = "Select category";
-      categorySelect.appendChild(placeholder);
+        const description = titleInput.value.trim();
+        const category = categorySelect.value.trim();
+        const amount = Number(amountInput.value);
+        const transactionDate = dateInput.value;
+        const customCategory = customCategoryInput.value.trim();
 
-      [...predefined, ...custom].forEach(item => {
-        const name = typeof item === "string"
-          ? item
-          : item.name || item.category || item.category_name;
+        const payload = {
+            description,
+            category,
+            amount,
+            transaction_date: transactionDate,
+            payment_method: selectedPaymentMethod
+        };
 
-        if (!name) return;
+        if (category.toLowerCase() === "other") {
+            payload.custom_category = customCategory;
+        }
 
-        const option = document.createElement("option");
-        option.value = name;
-        option.textContent = name;
-        categorySelect.appendChild(option);
-      });
+        const submitButton = form.querySelector(
+            'button[type="submit"]'
+        );
 
-      updateCustomCategory();
-    } catch (error) {
-      console.error("Category loading error:", error);
-      showMessage(error.message, "error");
-    }
-  }
+        const originalHTML = submitButton
+            ? submitButton.innerHTML
+            : "";
 
-  // Create the custom category field when required.
-  let customCategoryInput = document.getElementById("income-custom-category");
+        try {
+            isSaving = true;
 
-  if (!customCategoryInput) {
-    const wrapper = document.createElement("div");
-    wrapper.id = "income-custom-category-wrapper";
-    wrapper.className = "hidden mt-3";
+            if (submitButton) {
+                submitButton.disabled = true;
+                submitButton.classList.add("opacity-60", "cursor-not-allowed");
 
-    const label = document.createElement("label");
-    label.htmlFor = "income-custom-category";
-    label.textContent = "Custom category";
-    label.className = "block text-sm mb-2";
+                submitButton.innerHTML = `
+                    <span class="material-symbols-outlined" aria-hidden="true">
+                        progress_activity
+                    </span>
+                    <span class="font-label text-label-lg">Saving...</span>
+                `;
+            }
 
-    customCategoryInput = document.createElement("input");
-    customCategoryInput.id = "income-custom-category";
-    customCategoryInput.type = "text";
-    customCategoryInput.placeholder = "Enter category";
-    customCategoryInput.className =
-      "w-full rounded-xl bg-[#101010] border border-white/10 text-white p-3";
+            const result = await apiRequest(`${API}/income`, {
+                method: "POST",
+                body: JSON.stringify(payload)
+            });
 
-    wrapper.append(label, customCategoryInput);
-    categorySelect.insertAdjacentElement("afterend", wrapper);
-  }
+            showSuccess(
+                result.message || "Income recorded successfully."
+            );
 
-  function updateCustomCategory() {
-    const isOther = categorySelect.value.trim().toLowerCase() === "other";
-    const wrapper = document.getElementById("income-custom-category-wrapper");
+            // Reset the form only after the server confirms success.
+            form.reset();
 
-    wrapper?.classList.toggle("hidden", !isOther);
+            dateInput.value = todayInKenya();
 
-    if (customCategoryInput) {
-      customCategoryInput.required = isOther;
+            selectedPaymentMethod = "cash";
 
-      if (!isOther) customCategoryInput.value = "";
-    }
-  }
+            updatePaymentTabs();
+            updateCustomCategory();
+            updateSummary();
 
-  categorySelect.addEventListener("change", () => {
-    hideMessage();
+        } catch (error) {
+            console.error("Saving income error:", error);
+
+            showError(
+                error.message || "Unable to record income. Please try again."
+            );
+
+        } finally {
+            isSaving = false;
+
+            if (submitButton) {
+                submitButton.disabled = false;
+                submitButton.classList.remove(
+                    "opacity-60",
+                    "cursor-not-allowed"
+                );
+
+                submitButton.innerHTML = originalHTML;
+            }
+        }
+    });
+
+    /* =========================================
+       INITIALIZE
+    ========================================= */
+
+    dateInput.value = dateInput.value || todayInKenya();
+
+    updatePaymentTabs();
     updateCustomCategory();
-  });
-
-  // Handle payment method buttons.
-  function selectPaymentMethod(method, clickedButton) {
-    if (!["cash", "mpesa", "bank_transfer", "other"].includes(method)) return;
-
-    selectedPaymentMethod = method;
-
-    document.querySelectorAll(
-      "[data-payment-method], [data-method]"
-    ).forEach(button => {
-      const buttonMethod =
-        button.dataset.paymentMethod || button.dataset.method;
-
-      const active = buttonMethod === method;
-
-      button.classList.toggle("border-green-500", active);
-      button.classList.toggle("bg-green-500/10", active);
-      button.classList.toggle("text-green-400", active);
-      button.classList.toggle("border-white/10", !active);
-    });
-
-    if (clickedButton) {
-      clickedButton.setAttribute("aria-pressed", "true");
-    }
-
     updateSummary();
-  }
 
-  document.querySelectorAll(
-    "[data-payment-method], [data-method]"
-  ).forEach(button => {
-    button.addEventListener("click", () => {
-      const method =
-        button.dataset.paymentMethod || button.dataset.method;
-
-      selectPaymentMethod(method, button);
-    });
-  });
-
-  // Support payment method radio inputs.
-  document.querySelectorAll('input[name="payment_method"]').forEach(input => {
-    input.addEventListener("change", () => {
-      if (input.checked) selectPaymentMethod(input.value, input);
-    });
-  });
-
-  amountInput.addEventListener("input", updateSummary);
-
-  dateInput.value = dateInput.value || todayInKenya();
-
-  // Submit income.
-  form.addEventListener("submit", async event => {
-    event.preventDefault();
-
-    if (isSaving) return;
-
-    hideMessage();
-
-    const description = titleInput.value.trim();
-    const category = categorySelect.value.trim();
-    const amount = Number(amountInput.value);
-    const transactionDate = dateInput.value || todayInKenya();
-    const customCategory = customCategoryInput.value.trim();
-
-    if (!description) {
-      showMessage("Enter an income description.", "error");
-      titleInput.focus();
-      return;
-    }
-
-    if (!category) {
-      showMessage("Select an income category.", "error");
-      categorySelect.focus();
-      return;
-    }
-
-    if (!Number.isFinite(amount) || amount <= 0) {
-      showMessage("Enter an amount greater than zero.", "error");
-      amountInput.focus();
-      return;
-    }
-
-    if (category.toLowerCase() === "other" && !customCategory) {
-      showMessage("Enter your custom income category.", "error");
-      customCategoryInput.focus();
-      return;
-    }
-
-    const payload = {
-      description,
-      category,
-      amount,
-      transaction_date: transactionDate,
-      payment_method: selectedPaymentMethod
-    };
-
-    if (category.toLowerCase() === "other") {
-      payload.custom_category = customCategory;
-    }
-
-    const submitButton = form.querySelector('button[type="submit"]');
-    const originalText = submitButton?.textContent;
-
-    try {
-      isSaving = true;
-
-      if (submitButton) {
-        submitButton.disabled = true;
-        submitButton.textContent = "Saving...";
-      }
-
-      const result = await apiRequest(`${API}/income`, {
-        method: "POST",
-        body: JSON.stringify(payload)
-      });
-
-      showMessage(result.message || "Income saved successfully.");
-
-      form.reset();
-      dateInput.value = todayInKenya();
-      selectedPaymentMethod = "cash";
-
-      updateCustomCategory();
-      updateSummary();
-
-      const cashButton = document.querySelector(
-        '[data-payment-method="cash"], [data-method="cash"]'
-      );
-
-      if (cashButton) {
-        selectPaymentMethod("cash", cashButton);
-      }
-
-    } catch (error) {
-      console.error("Saving income error:", error);
-      showMessage(error.message || "Unable to save income.", "error");
-    } finally {
-      isSaving = false;
-
-      if (submitButton) {
-        submitButton.disabled = false;
-        submitButton.textContent = originalText || "Save Income";
-      }
-    }
-  });
-
-  loadCategories();
-  updateSummary();
+    loadCategories();
 }
