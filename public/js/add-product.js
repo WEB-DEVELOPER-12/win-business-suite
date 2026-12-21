@@ -3,7 +3,7 @@
 
 /* =========================================
    WIN BUSINESS SUITE — ADD PRODUCT
-   V1: Add a product to existing inventory.
+   V1: Add products and create custom categories.
 ========================================= */
 
 const API_BASE = "/api";
@@ -14,14 +14,13 @@ let availableCategories = [];
 let isSaving = false;
 
 /* =========================================
-   INITIALIZE PAGE
+   INITIALIZE
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", initializeAddProduct);
 
 function initializeAddProduct() {
     elements.form = document.getElementById("add-product-form");
-
     elements.name = document.getElementById("product-name");
 
     elements.categorySelect = document.getElementById("product-category-select");
@@ -33,7 +32,6 @@ function initializeAddProduct() {
 
     elements.buy = document.getElementById("product-buy");
     elements.sell = document.getElementById("product-sell");
-
     elements.profit = document.getElementById("unit-profit");
 
     elements.minus = document.getElementById("stock-minus");
@@ -51,33 +49,23 @@ function initializeAddProduct() {
         return;
     }
 
-    /* Stock controls */
-
     elements.minus?.addEventListener("click", () => {
-        const current = getInteger(elements.stock.value);
-        elements.stock.value = Math.max(0, current - 1);
+        elements.stock.value = Math.max(
+            0,
+            getInteger(elements.stock.value) - 1
+        );
     });
 
     elements.plus?.addEventListener("click", () => {
-        const current = getInteger(elements.stock.value);
-        elements.stock.value = current + 1;
+        elements.stock.value = getInteger(elements.stock.value) + 1;
     });
-
-    /* Live profit calculation */
 
     elements.buy?.addEventListener("input", updateProfit);
     elements.sell?.addEventListener("input", updateProfit);
 
-    /* Category selection */
-
     elements.categorySelect?.addEventListener("change", updateCategoryField);
 
-    /* Hide old message when editing */
-
     elements.form.addEventListener("input", hideMessage);
-
-    /* Save product */
-
     elements.form.addEventListener("submit", saveProduct);
 
     updateCategoryField();
@@ -87,7 +75,7 @@ function initializeAddProduct() {
 }
 
 /* =========================================
-   API REQUEST
+   API
 ========================================= */
 
 async function apiRequest(endpoint, options = {}) {
@@ -95,9 +83,7 @@ async function apiRequest(endpoint, options = {}) {
         credentials: "same-origin",
         ...options,
         headers: {
-            ...(options.body
-                ? { "Content-Type": "application/json" }
-                : {}),
+            ...(options.body ? { "Content-Type": "application/json" } : {}),
             ...(options.headers || {})
         }
     });
@@ -136,6 +122,8 @@ async function loadCategories() {
             ? data.categories
             : [];
 
+        populateCategorySelect();
+
     } catch (error) {
         console.error("Category loading error:", error);
 
@@ -146,14 +134,29 @@ async function loadCategories() {
     }
 }
 
+function populateCategorySelect(selectedId = "") {
+    if (!elements.categorySelect) return;
+
+    elements.categorySelect.innerHTML = `
+        <option value="">Select a category</option>
+        ${availableCategories
+            .filter(category => category.parent_id === null)
+            .map(category => `
+                <option value="${escapeHTML(category.name)}"
+                    ${String(category.id) === String(selectedId) ? "selected" : ""}>
+                    ${escapeHTML(category.name)}
+                </option>
+            `).join("")}
+        <option value="__other__">Other (Create New Category)</option>
+    `;
+}
+
 /* =========================================
    CATEGORY FIELD
 ========================================= */
 
 function updateCategoryField() {
-    if (!elements.categorySelect || !elements.categoryCustomWrap) {
-        return;
-    }
+    if (!elements.categorySelect || !elements.categoryCustomWrap) return;
 
     const isOther = elements.categorySelect.value === "__other__";
 
@@ -162,58 +165,83 @@ function updateCategoryField() {
     if (isOther) {
         elements.categoryCustom?.focus();
     } else if (elements.categoryCustom) {
-        elements.categoryCustom.value = elements.categorySelect.value;
+        elements.categoryCustom.value = "";
     }
 }
 
 function getSelectedCategoryName() {
-    const selectedCategory = elements.categorySelect?.value || "";
+    const selected = elements.categorySelect?.value || "";
 
-    if (selectedCategory === "__other__") {
+    if (selected === "__other__") {
         return elements.categoryCustom?.value.trim() || "";
     }
 
-    return selectedCategory.trim();
+    return selected.trim();
 }
 
 /* =========================================
-   FIND CATEGORY ID
+   CREATE OR FIND CATEGORY
 ========================================= */
 
-function getCategoryId(categoryName) {
+async function getCategoryId(categoryName) {
     const cleanName = categoryName.trim();
 
     if (!cleanName) {
-        throw new Error("Please select a product category.");
+        throw new Error("Please select or enter a product category.");
     }
 
-    const category = availableCategories.find(item =>
-        String(item.name || "").trim().toLowerCase() ===
-        cleanName.toLowerCase()
+    const existing = availableCategories.find(category =>
+        String(category.name || "").trim().toLowerCase() ===
+        cleanName.toLowerCase() &&
+        category.parent_id === null
     );
 
-    if (!category) {
+    if (existing) {
+        return Number(existing.id);
+    }
+
+    if (elements.categorySelect.value !== "__other__") {
         throw new Error(
-            `"${cleanName}" is not an existing category in your business. Please select an existing category.`
+            "This category is no longer available. Please refresh and try again."
         );
     }
 
-    return Number(category.id);
+    if (cleanName.length > 80) {
+        throw new Error("Category name must be 80 characters or fewer.");
+    }
+
+    const result = await apiRequest("/categories", {
+        method: "POST",
+        body: JSON.stringify({
+            name: cleanName,
+            description: "",
+            icon: "📁",
+            parent_id: null
+        })
+    });
+
+    if (!result.category || !result.category.id) {
+        throw new Error("Category was created, but its ID was not returned.");
+    }
+
+    const newCategory = result.category;
+
+    availableCategories.push(newCategory);
+
+    populateCategorySelect(newCategory.id);
+
+    return Number(newCategory.id);
 }
 
 /* =========================================
-   LIVE PROFIT CALCULATION
+   PROFIT
 ========================================= */
 
 function updateProfit() {
-    if (!elements.buy || !elements.sell || !elements.profit) {
-        return;
-    }
+    if (!elements.buy || !elements.sell || !elements.profit) return;
 
-    const buyingPrice = getNumber(elements.buy.value);
-    const sellingPrice = getNumber(elements.sell.value);
-
-    const profit = sellingPrice - buyingPrice;
+    const profit = getNumber(elements.sell.value) -
+        getNumber(elements.buy.value);
 
     elements.profit.textContent =
         `${profit >= 0 ? "+" : "-"}KES ${Math.abs(profit).toLocaleString("en-KE", {
@@ -226,7 +254,7 @@ function updateProfit() {
 }
 
 /* =========================================
-   VALIDATION HELPERS
+   VALIDATION
 ========================================= */
 
 function getNumber(value) {
@@ -247,9 +275,7 @@ function validateNumber(value, label, wholeNumber = false) {
     const number = Number(value);
 
     if (!Number.isFinite(number) || number < 0) {
-        throw new Error(
-            `${label} must be a valid non-negative number.`
-        );
+        throw new Error(`${label} must be a valid non-negative number.`);
     }
 
     if (wholeNumber && !Number.isInteger(number)) {
@@ -259,21 +285,27 @@ function validateNumber(value, label, wholeNumber = false) {
     return number;
 }
 
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+}
+
 /* =========================================
-   SUCCESS AND ERROR MESSAGES
+   MESSAGES
 ========================================= */
 
 function showMessage(message, type = "success") {
-    if (!elements.banner || !elements.bannerText) {
-        return;
-    }
+    if (!elements.banner || !elements.bannerText) return;
 
     elements.banner.hidden = false;
     elements.bannerText.textContent = message;
 
-    const icon = elements.banner.querySelector(
-        ".material-symbols-outlined"
-    );
+    const icon = elements.banner.querySelector(".material-symbols-outlined");
 
     elements.banner.classList.remove(
         "bg-win-green-tint",
@@ -282,10 +314,7 @@ function showMessage(message, type = "success") {
         "border-error"
     );
 
-    elements.bannerText.classList.remove(
-        "text-win-green",
-        "text-error"
-    );
+    elements.bannerText.classList.remove("text-win-green", "text-error");
 
     if (type === "error") {
         elements.banner.classList.add(
@@ -330,7 +359,7 @@ function hideMessage() {
 }
 
 /* =========================================
-   RESET FORM AFTER SUCCESS
+   RESET
 ========================================= */
 
 function resetProductForm() {
@@ -340,6 +369,8 @@ function resetProductForm() {
     if (elements.alert) elements.alert.value = "0";
     if (elements.buy) elements.buy.value = "0";
     if (elements.sell) elements.sell.value = "0";
+
+    populateCategorySelect();
 
     updateCategoryField();
     updateProfit();
@@ -352,9 +383,7 @@ function resetProductForm() {
 async function saveProduct(event) {
     event.preventDefault();
 
-    if (isSaving) {
-        return;
-    }
+    if (isSaving) return;
 
     hideMessage();
 
@@ -366,7 +395,16 @@ async function saveProduct(event) {
         }
 
         const categoryName = getSelectedCategoryName();
-        const categoryId = getCategoryId(categoryName);
+
+        if (!categoryName) {
+            throw new Error("Please select or enter a product category.");
+        }
+
+        isSaving = true;
+        setSavingState(true);
+
+        // Create a custom category first when "Other" is selected.
+        const categoryId = await getCategoryId(categoryName);
 
         const stockQuantity = validateNumber(
             elements.stock.value,
@@ -399,24 +437,6 @@ async function saveProduct(event) {
             selling_price: sellingPrice
         };
 
-        isSaving = true;
-
-        if (elements.submitButton) {
-            elements.submitButton.disabled = true;
-
-            elements.submitButton.classList.add(
-                "opacity-60",
-                "cursor-not-allowed"
-            );
-
-            elements.submitButton.innerHTML = `
-                <span class="material-symbols-outlined animate-spin" aria-hidden="true">
-                    progress_activity
-                </span>
-                <span>Saving Product...</span>
-            `;
-        }
-
         const result = await apiRequest("/inventory", {
             method: "POST",
             body: JSON.stringify(payload)
@@ -439,21 +459,33 @@ async function saveProduct(event) {
 
     } finally {
         isSaving = false;
-
-        if (elements.submitButton) {
-            elements.submitButton.disabled = false;
-
-            elements.submitButton.classList.remove(
-                "opacity-60",
-                "cursor-not-allowed"
-            );
-
-            elements.submitButton.innerHTML = `
-                <span class="material-symbols-outlined" aria-hidden="true">check</span>
-                <span data-design-text-token="label-lg" class="font-label text-label-lg">
-                    Save Product
-                </span>
-            `;
-        }
+        setSavingState(false);
     }
+}
+
+/* =========================================
+   SUBMIT BUTTON STATE
+========================================= */
+
+function setSavingState(saving) {
+    if (!elements.submitButton) return;
+
+    elements.submitButton.disabled = saving;
+
+    elements.submitButton.classList.toggle("opacity-60", saving);
+    elements.submitButton.classList.toggle("cursor-not-allowed", saving);
+
+    elements.submitButton.innerHTML = saving
+        ? `
+            <span class="material-symbols-outlined animate-spin" aria-hidden="true">
+                progress_activity
+            </span>
+            <span>Saving Product...</span>
+        `
+        : `
+            <span class="material-symbols-outlined" aria-hidden="true">check</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">
+                Save Product
+            </span>
+        `;
 }

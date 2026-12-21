@@ -16,9 +16,6 @@ document.addEventListener("DOMContentLoaded", initializeInventory);
 const elements = {
     search: document.getElementById("inventory-search"),
 
-    categoryContainer: document.getElementById("inventory-category-tabs"),
-    categoryTabs: document.getElementById("inventory-category-tablist"),
-
     productList: document.getElementById("inventory-list"),
     emptyState: document.getElementById("inventory-empty"),
 
@@ -60,7 +57,6 @@ let products = [];
 let categories = [];
 
 let editingProductId = null;
-let selectedCategory = "all";
 let expandedProductId = null;
 
 let inventoryLoading = false;
@@ -187,70 +183,56 @@ async function loadCategories() {
         ? result.categories
         : [];
 
-    renderCategoryTabs();
+    populateEditCategoryOptions();
 }
 
 /* =========================================
-   CATEGORY TABS
+   EDIT CATEGORY OPTIONS
 ========================================= */
 
-function renderCategoryTabs() {
-    if (!elements.categoryTabs) return;
+function populateEditCategoryOptions() {
+    if (!elements.categorySelect) return;
 
-    if (categories.length === 0) {
-        if (elements.categoryContainer) {
-            elements.categoryContainer.hidden = true;
-        }
+    const currentValue = elements.categorySelect.value;
 
-        return;
-    }
+    elements.categorySelect.innerHTML = `
+        <option value="">Select a category</option>
 
-    if (elements.categoryContainer) {
-        elements.categoryContainer.hidden = false;
-    }
+        ${categories.map(category => `
+            <option value="${escapeHTML(category.name)}">
+                ${escapeHTML(category.name)}
+            </option>
+        `).join("")}
 
-    elements.categoryTabs.innerHTML = `
-        <button
-            type="button"
-            role="tab"
-            data-category="all"
-            aria-selected="${selectedCategory === "all"}"
-            class="px-3 py-2 rounded-md whitespace-nowrap shrink-0 ${
-                selectedCategory === "all"
-                    ? "bg-win-green-tint text-win-green"
-                    : "text-on-surface-muted"
-            }">
-
-            <span class="font-label text-label-md">
-                All
-            </span>
-
-        </button>
-
-        ${categories.map(category => {
-            const id = String(category.id);
-            const active = selectedCategory === id;
-
-            return `
-                <button
-                    type="button"
-                    role="tab"
-                    data-category="${escapeHTML(id)}"
-                    aria-selected="${active}"
-                    class="px-3 py-2 rounded-md whitespace-nowrap shrink-0 ${
-                        active
-                            ? "bg-win-green-tint text-win-green"
-                            : "text-on-surface-muted"
-                    }">
-
-                    <span class="font-label text-label-md">
-                        ${escapeHTML(category.name)}
-                    </span>
-
-                </button>
-            `;
-        }).join("")}
+        <option value="__other__">Other (Enter category)</option>
     `;
+
+    if (
+        currentValue &&
+        Array.from(elements.categorySelect.options).some(
+            option => option.value === currentValue
+        )
+    ) {
+        elements.categorySelect.value = currentValue;
+    }
+}
+
+/* =========================================
+   CATEGORY HELPERS
+========================================= */
+
+function getProductCategoryName(product) {
+    if (product.category_name) {
+        return String(product.category_name).trim();
+    }
+
+    const category = categories.find(item =>
+        String(item.id) === String(product.category_id)
+    );
+
+    return category?.name
+        ? String(category.name).trim()
+        : "";
 }
 
 /* =========================================
@@ -273,16 +255,6 @@ async function loadProducts() {
     products = Array.isArray(result.products)
         ? result.products
         : [];
-
-    if (
-        selectedCategory !== "all" &&
-        !categories.some(category =>
-            String(category.id) === selectedCategory
-        )
-    ) {
-        selectedCategory = "all";
-        renderCategoryTabs();
-    }
 
     if (
         expandedProductId !== null &&
@@ -314,18 +286,11 @@ function renderProducts() {
         ).toLowerCase();
 
         const categoryName = String(
-            product.category_name || "Uncategorised"
+            getProductCategoryName(product) || "Uncategorised"
         ).toLowerCase();
 
-        const matchesSearch =
-            name.includes(search) ||
+        return name.includes(search) ||
             categoryName.includes(search);
-
-        const matchesCategory =
-            selectedCategory === "all" ||
-            String(product.category_id || "") === selectedCategory;
-
-        return matchesSearch && matchesCategory;
     });
 
     if (filteredProducts.length === 0) {
@@ -382,7 +347,7 @@ function renderProducts() {
                         </h3>
 
                         <p class="mt-1 font-body text-label-sm text-on-surface-muted truncate">
-                            ${escapeHTML(product.category_name || "Uncategorised")}
+                            ${escapeHTML(getProductCategoryName(product) || "Uncategorised")}
                         </p>
 
                     </div>
@@ -522,22 +487,8 @@ function updateStatistics() {
 }
 
 /* =========================================
-   CATEGORY DROPDOWN HELPERS
+   EDIT CATEGORY HELPERS
 ========================================= */
-
-function getProductCategoryName(product) {
-    if (product.category_name) {
-        return String(product.category_name).trim();
-    }
-
-    const category = categories.find(item =>
-        String(item.id) === String(product.category_id)
-    );
-
-    return category?.name
-        ? String(category.name).trim()
-        : "";
-}
 
 function setCustomCategoryVisibility(show) {
     if (!elements.categoryCustomWrap) return;
@@ -556,16 +507,13 @@ function setEditCategory(product) {
         return;
     }
 
-    const matchingOption = Array.from(
-        elements.categorySelect.options
-    ).find(option =>
-        option.value !== "__other__" &&
-        option.value.trim().toLowerCase() ===
-            categoryName.toLowerCase()
+    const matchingCategory = categories.find(category =>
+        String(category.name).trim().toLowerCase() ===
+        categoryName.toLowerCase()
     );
 
-    if (matchingOption) {
-        elements.categorySelect.value = matchingOption.value;
+    if (matchingCategory) {
+        elements.categorySelect.value = matchingCategory.name;
 
         if (elements.categoryCustomInput) {
             elements.categoryCustomInput.value = "";
@@ -576,20 +524,14 @@ function setEditCategory(product) {
     }
 
     if (categoryName) {
-        const otherOption = Array.from(
-            elements.categorySelect.options
-        ).find(option => option.value === "__other__");
+        elements.categorySelect.value = "__other__";
 
-        if (otherOption) {
-            elements.categorySelect.value = "__other__";
-
-            if (elements.categoryCustomInput) {
-                elements.categoryCustomInput.value = categoryName;
-            }
-
-            setCustomCategoryVisibility(true);
-            return;
+        if (elements.categoryCustomInput) {
+            elements.categoryCustomInput.value = categoryName;
         }
+
+        setCustomCategoryVisibility(true);
+        return;
     }
 
     elements.categorySelect.value = "";
@@ -608,15 +550,15 @@ function getSelectedCategoryName() {
         ).trim();
     }
 
-    const selectedValue = elements.categorySelect.value;
-
-    if (selectedValue === "__other__") {
+    if (elements.categorySelect.value === "__other__") {
         return String(
             elements.categoryCustomInput?.value || ""
         ).trim();
     }
 
-    return String(selectedValue || "").trim();
+    return String(
+        elements.categorySelect.value || ""
+    ).trim();
 }
 
 /* =========================================
@@ -766,9 +708,14 @@ async function saveProductChanges(event) {
         return;
     }
 
+    if (!categoryName) {
+        alert("Please select or enter a category.");
+        return;
+    }
+
     if (categoryId === null) {
         alert(
-            "Please enter a category that already exists, or leave it blank."
+            "This category does not exist yet. Please select an existing category."
         );
         return;
     }
@@ -929,25 +876,6 @@ function handleProductClick(event) {
 }
 
 /* =========================================
-   FILTER EVENTS
-========================================= */
-
-function handleCategoryClick(event) {
-    const button = event.target.closest(
-        "button[data-category]"
-    );
-
-    if (!button) return;
-
-    selectedCategory = button.dataset.category;
-
-    expandedProductId = null;
-
-    renderCategoryTabs();
-    renderProducts();
-}
-
-/* =========================================
    REFRESH INVENTORY
 ========================================= */
 
@@ -972,8 +900,6 @@ async function refreshInventory() {
         inventoryLoading = false;
     }
 }
-
-/* Make refresh function available to HTML */
 
 window.refreshInventory = refreshInventory;
 
@@ -1002,11 +928,6 @@ function bindEvents() {
             expandedProductId = null;
             renderProducts();
         }
-    );
-
-    elements.categoryTabs?.addEventListener(
-        "click",
-        handleCategoryClick
     );
 
     elements.productList?.addEventListener(
@@ -1059,6 +980,10 @@ function bindEvents() {
 
             if (!isOther && elements.categoryCustomInput) {
                 elements.categoryCustomInput.value = "";
+            }
+
+            if (isOther) {
+                elements.categoryCustomInput?.focus();
             }
         }
     );
