@@ -23,7 +23,10 @@ function initializeAddProduct() {
     elements.form = document.getElementById("add-product-form");
 
     elements.name = document.getElementById("product-name");
-    elements.category = document.getElementById("product-category");
+
+    elements.categorySelect = document.getElementById("product-category-select");
+    elements.categoryCustom = document.getElementById("product-category");
+    elements.categoryCustomWrap = document.getElementById("product-category-custom-wrap");
 
     elements.stock = document.getElementById("product-stock");
     elements.alert = document.getElementById("product-alert");
@@ -48,32 +51,26 @@ function initializeAddProduct() {
         return;
     }
 
-    /* Back to Inventory */
-
-    const backButton = document.querySelector("header button");
-
-    backButton?.addEventListener("click", () => {
-        window.location.href = "/inventory.html";
-    });
-
     /* Stock controls */
 
     elements.minus?.addEventListener("click", () => {
         const current = getInteger(elements.stock.value);
-
         elements.stock.value = Math.max(0, current - 1);
     });
 
     elements.plus?.addEventListener("click", () => {
         const current = getInteger(elements.stock.value);
-
         elements.stock.value = current + 1;
     });
 
     /* Live profit calculation */
 
-    elements.buy.addEventListener("input", updateProfit);
-    elements.sell.addEventListener("input", updateProfit);
+    elements.buy?.addEventListener("input", updateProfit);
+    elements.sell?.addEventListener("input", updateProfit);
+
+    /* Category selection */
+
+    elements.categorySelect?.addEventListener("change", updateCategoryField);
 
     /* Hide old message when editing */
 
@@ -83,6 +80,7 @@ function initializeAddProduct() {
 
     elements.form.addEventListener("submit", saveProduct);
 
+    updateCategoryField();
     updateProfit();
 
     loadCategories();
@@ -114,7 +112,6 @@ async function apiRequest(endpoint, options = {}) {
 
     if (response.status === 401) {
         window.location.href = "/login.html";
-
         throw new Error("Your session has expired. Please log in again.");
     }
 
@@ -150,6 +147,36 @@ async function loadCategories() {
 }
 
 /* =========================================
+   CATEGORY FIELD
+========================================= */
+
+function updateCategoryField() {
+    if (!elements.categorySelect || !elements.categoryCustomWrap) {
+        return;
+    }
+
+    const isOther = elements.categorySelect.value === "__other__";
+
+    elements.categoryCustomWrap.hidden = !isOther;
+
+    if (isOther) {
+        elements.categoryCustom?.focus();
+    } else if (elements.categoryCustom) {
+        elements.categoryCustom.value = elements.categorySelect.value;
+    }
+}
+
+function getSelectedCategoryName() {
+    const selectedCategory = elements.categorySelect?.value || "";
+
+    if (selectedCategory === "__other__") {
+        return elements.categoryCustom?.value.trim() || "";
+    }
+
+    return selectedCategory.trim();
+}
+
+/* =========================================
    FIND CATEGORY ID
 ========================================= */
 
@@ -157,7 +184,7 @@ function getCategoryId(categoryName) {
     const cleanName = categoryName.trim();
 
     if (!cleanName) {
-        return null;
+        throw new Error("Please select a product category.");
     }
 
     const category = availableCategories.find(item =>
@@ -167,7 +194,7 @@ function getCategoryId(categoryName) {
 
     if (!category) {
         throw new Error(
-            `"${cleanName}" is not an existing category in your business. Please enter an existing category.`
+            `"${cleanName}" is not an existing category in your business. Please select an existing category.`
         );
     }
 
@@ -179,6 +206,10 @@ function getCategoryId(categoryName) {
 ========================================= */
 
 function updateProfit() {
+    if (!elements.buy || !elements.sell || !elements.profit) {
+        return;
+    }
+
     const buyingPrice = getNumber(elements.buy.value);
     const sellingPrice = getNumber(elements.sell.value);
 
@@ -190,15 +221,8 @@ function updateProfit() {
             maximumFractionDigits: 2
         })}`;
 
-    elements.profit.classList.toggle(
-        "text-win-green",
-        profit >= 0
-    );
-
-    elements.profit.classList.toggle(
-        "text-error",
-        profit < 0
-    );
+    elements.profit.classList.toggle("text-win-green", profit >= 0);
+    elements.profit.classList.toggle("text-error", profit < 0);
 }
 
 /* =========================================
@@ -207,22 +231,16 @@ function updateProfit() {
 
 function getNumber(value) {
     const number = Number(value);
-
     return Number.isFinite(number) ? number : 0;
 }
 
 function getInteger(value) {
     const number = Number.parseInt(value, 10);
-
     return Number.isFinite(number) ? number : 0;
 }
 
 function validateNumber(value, label, wholeNumber = false) {
-    if (
-        value === "" ||
-        value === null ||
-        value === undefined
-    ) {
+    if (value === "" || value === null || value === undefined) {
         throw new Error(`${label} is required.`);
     }
 
@@ -246,8 +264,11 @@ function validateNumber(value, label, wholeNumber = false) {
 ========================================= */
 
 function showMessage(message, type = "success") {
-    elements.banner.hidden = false;
+    if (!elements.banner || !elements.bannerText) {
+        return;
+    }
 
+    elements.banner.hidden = false;
     elements.bannerText.textContent = message;
 
     const icon = elements.banner.querySelector(
@@ -315,11 +336,12 @@ function hideMessage() {
 function resetProductForm() {
     elements.form.reset();
 
-    elements.stock.value = "0";
-    elements.alert.value = "0";
-    elements.buy.value = "0";
-    elements.sell.value = "0";
+    if (elements.stock) elements.stock.value = "0";
+    if (elements.alert) elements.alert.value = "0";
+    if (elements.buy) elements.buy.value = "0";
+    if (elements.sell) elements.sell.value = "0";
 
+    updateCategoryField();
     updateProfit();
 }
 
@@ -343,9 +365,8 @@ async function saveProduct(event) {
             throw new Error("Product name is required.");
         }
 
-        const categoryId = getCategoryId(
-            elements.category.value
-        );
+        const categoryName = getSelectedCategoryName();
+        const categoryId = getCategoryId(categoryName);
 
         const stockQuantity = validateNumber(
             elements.stock.value,
@@ -380,19 +401,21 @@ async function saveProduct(event) {
 
         isSaving = true;
 
-        elements.submitButton.disabled = true;
+        if (elements.submitButton) {
+            elements.submitButton.disabled = true;
 
-        elements.submitButton.classList.add(
-            "opacity-60",
-            "cursor-not-allowed"
-        );
+            elements.submitButton.classList.add(
+                "opacity-60",
+                "cursor-not-allowed"
+            );
 
-        elements.submitButton.innerHTML = `
-            <span class="material-symbols-outlined animate-spin" aria-hidden="true">
-                progress_activity
-            </span>
-            <span>Saving Product...</span>
-        `;
+            elements.submitButton.innerHTML = `
+                <span class="material-symbols-outlined animate-spin" aria-hidden="true">
+                    progress_activity
+                </span>
+                <span>Saving Product...</span>
+            `;
+        }
 
         const result = await apiRequest("/inventory", {
             method: "POST",
@@ -417,18 +440,20 @@ async function saveProduct(event) {
     } finally {
         isSaving = false;
 
-        elements.submitButton.disabled = false;
+        if (elements.submitButton) {
+            elements.submitButton.disabled = false;
 
-        elements.submitButton.classList.remove(
-            "opacity-60",
-            "cursor-not-allowed"
-        );
+            elements.submitButton.classList.remove(
+                "opacity-60",
+                "cursor-not-allowed"
+            );
 
-        elements.submitButton.innerHTML = `
-            <span class="material-symbols-outlined" aria-hidden="true">check</span>
-            <span data-design-text-token="label-lg" class="font-label text-label-lg">
-                Save Product
-            </span>
-        `;
+            elements.submitButton.innerHTML = `
+                <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">
+                    Save Product
+                </span>
+            `;
+        }
     }
 }

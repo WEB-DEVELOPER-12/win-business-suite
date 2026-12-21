@@ -26,7 +26,11 @@ const elements = {
     editForm: document.getElementById("edit-product-form"),
 
     editName: document.getElementById("edit-product-name"),
-    editCategory: document.getElementById("edit-product-category"),
+
+    categorySelect: document.getElementById("edit-product-category-select"),
+    categoryCustomWrap: document.getElementById("edit-product-category-custom-wrap"),
+    categoryCustomInput: document.getElementById("edit-product-category"),
+
     editStock: document.getElementById("edit-product-stock"),
     editAlert: document.getElementById("edit-product-alert"),
 
@@ -44,13 +48,8 @@ const elements = {
         '#edit-product-form button[type="submit"]'
     ),
 
-    stockValue: document.querySelector(
-        '[aria-label="Stock Summary"] > div:first-child p'
-    ),
-
-    lowStock: document.querySelector(
-        '[aria-label="Stock Summary"] > div:last-child p'
-    )
+    stockValue: document.getElementById("inventory-stock-value"),
+    lowStock: document.getElementById("inventory-low-stock")
 };
 
 /* =========================================
@@ -369,8 +368,6 @@ function renderProducts() {
                 class="border-b border-outline-subtle last:border-b-0"
                 data-product-id="${id}">
 
-                <!-- PRODUCT SUMMARY -->
-
                 <button
                     type="button"
                     data-action="toggle"
@@ -407,8 +404,6 @@ function renderProducts() {
                     </span>
 
                 </button>
-
-                <!-- EXPANDED PRODUCT DETAILS -->
 
                 <div
                     class="px-3 pb-4 ${expanded ? "" : "hidden"}"
@@ -457,8 +452,6 @@ function renderProducts() {
                         </div>
 
                     </div>
-
-                    <!-- PRODUCT ACTIONS -->
 
                     <div class="flex items-center justify-center gap-8 pt-4">
 
@@ -529,6 +522,104 @@ function updateStatistics() {
 }
 
 /* =========================================
+   CATEGORY DROPDOWN HELPERS
+========================================= */
+
+function getProductCategoryName(product) {
+    if (product.category_name) {
+        return String(product.category_name).trim();
+    }
+
+    const category = categories.find(item =>
+        String(item.id) === String(product.category_id)
+    );
+
+    return category?.name
+        ? String(category.name).trim()
+        : "";
+}
+
+function setCustomCategoryVisibility(show) {
+    if (!elements.categoryCustomWrap) return;
+
+    elements.categoryCustomWrap.hidden = !show;
+}
+
+function setEditCategory(product) {
+    const categoryName = getProductCategoryName(product);
+
+    if (!elements.categorySelect) {
+        if (elements.categoryCustomInput) {
+            elements.categoryCustomInput.value = categoryName;
+        }
+
+        return;
+    }
+
+    const matchingOption = Array.from(
+        elements.categorySelect.options
+    ).find(option =>
+        option.value !== "__other__" &&
+        option.value.trim().toLowerCase() ===
+            categoryName.toLowerCase()
+    );
+
+    if (matchingOption) {
+        elements.categorySelect.value = matchingOption.value;
+
+        if (elements.categoryCustomInput) {
+            elements.categoryCustomInput.value = "";
+        }
+
+        setCustomCategoryVisibility(false);
+        return;
+    }
+
+    if (categoryName) {
+        const otherOption = Array.from(
+            elements.categorySelect.options
+        ).find(option => option.value === "__other__");
+
+        if (otherOption) {
+            elements.categorySelect.value = "__other__";
+
+            if (elements.categoryCustomInput) {
+                elements.categoryCustomInput.value = categoryName;
+            }
+
+            setCustomCategoryVisibility(true);
+            return;
+        }
+    }
+
+    elements.categorySelect.value = "";
+
+    if (elements.categoryCustomInput) {
+        elements.categoryCustomInput.value = "";
+    }
+
+    setCustomCategoryVisibility(false);
+}
+
+function getSelectedCategoryName() {
+    if (!elements.categorySelect) {
+        return String(
+            elements.categoryCustomInput?.value || ""
+        ).trim();
+    }
+
+    const selectedValue = elements.categorySelect.value;
+
+    if (selectedValue === "__other__") {
+        return String(
+            elements.categoryCustomInput?.value || ""
+        ).trim();
+    }
+
+    return String(selectedValue || "").trim();
+}
+
+/* =========================================
    EDIT PRODUCT
 ========================================= */
 
@@ -536,30 +627,34 @@ function openEditPanel(product) {
     if (!elements.editPanel) return;
 
     editingProductId = Number(product.id);
-
     expandedProductId = null;
 
-    elements.editName.value =
-        product.product_name || "";
+    if (elements.editName) {
+        elements.editName.value =
+            product.product_name || "";
+    }
 
-    const category = categories.find(item =>
-        String(item.id) === String(product.category_id)
-    );
+    setEditCategory(product);
 
-    elements.editCategory.value =
-        category?.name || "";
+    if (elements.editStock) {
+        elements.editStock.value =
+            product.stock_quantity ?? 0;
+    }
 
-    elements.editStock.value =
-        product.stock_quantity ?? 0;
+    if (elements.editAlert) {
+        elements.editAlert.value =
+            product.low_stock_level ?? 5;
+    }
 
-    elements.editAlert.value =
-        product.low_stock_level ?? 5;
+    if (elements.buyingPrice) {
+        elements.buyingPrice.value =
+            product.buying_price ?? 0;
+    }
 
-    elements.buyingPrice.value =
-        product.buying_price ?? 0;
-
-    elements.sellingPrice.value =
-        product.selling_price ?? 0;
+    if (elements.sellingPrice) {
+        elements.sellingPrice.value =
+            product.selling_price ?? 0;
+    }
 
     updateProfitPreview();
 
@@ -581,6 +676,8 @@ function closeEditPanel() {
     }
 
     elements.editForm?.reset();
+
+    setCustomCategoryVisibility(false);
 
     updateProfitPreview();
 }
@@ -657,10 +754,9 @@ async function saveProductChanges(event) {
     if (!product) return;
 
     const productName =
-        elements.editName.value.trim();
+        elements.editName?.value.trim() || "";
 
-    const categoryName =
-        elements.editCategory.value.trim();
+    const categoryName = getSelectedCategoryName();
 
     const categoryId =
         getCategoryId(categoryName);
@@ -682,11 +778,11 @@ async function saveProductChanges(event) {
         category_id: categoryId,
         description: product.description || "",
 
-        selling_price: elements.sellingPrice.value,
-        buying_price: elements.buyingPrice.value,
+        selling_price: elements.sellingPrice?.value,
+        buying_price: elements.buyingPrice?.value,
 
-        stock_quantity: elements.editStock.value,
-        low_stock_level: elements.editAlert.value
+        stock_quantity: elements.editStock?.value,
+        low_stock_level: elements.editAlert?.value
     };
 
     const numericFields = [
@@ -698,6 +794,7 @@ async function saveProductChanges(event) {
 
     if (
         numericFields.some(value =>
+            value === undefined ||
             value === "" ||
             !Number.isFinite(Number(value)) ||
             Number(value) < 0
@@ -852,7 +949,6 @@ function handleCategoryClick(event) {
 
 /* =========================================
    REFRESH INVENTORY
-   Connected to the new HTML pull indicator
 ========================================= */
 
 async function refreshInventory() {
@@ -877,11 +973,11 @@ async function refreshInventory() {
     }
 }
 
-/* Make refresh function available to HTML indicator */
+/* Make refresh function available to HTML */
 
 window.refreshInventory = refreshInventory;
 
-/* Also support the inventory:refresh event */
+/* Support inventory:refresh event */
 
 document.addEventListener(
     "inventory:refresh",
@@ -952,6 +1048,20 @@ function bindEvents() {
         "input",
         updateProfitPreview
     );
+
+    elements.categorySelect?.addEventListener(
+        "change",
+        () => {
+            const isOther =
+                elements.categorySelect.value === "__other__";
+
+            setCustomCategoryVisibility(isOther);
+
+            if (!isOther && elements.categoryCustomInput) {
+                elements.categoryCustomInput.value = "";
+            }
+        }
+    );
 }
 
 /* =========================================
@@ -964,6 +1074,8 @@ async function initializeInventory() {
     if (elements.editPanel) {
         elements.editPanel.hidden = true;
     }
+
+    setCustomCategoryVisibility(false);
 
     try {
         await loadCategories();
