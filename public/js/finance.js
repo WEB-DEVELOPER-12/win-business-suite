@@ -1,4 +1,4 @@
-```javascript
+
 "use strict";
 
 /* =========================================
@@ -15,7 +15,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const financeEmpty = document.getElementById("finance-empty");
     const searchInput = document.getElementById("finance-search");
     const tabs = document.querySelectorAll('[role="tab"][data-type]');
-    const rowTemplate = document.getElementById("cashflow-row-template");
+    const rowTemplate = document.getElementById("transactions-row-template");
 
     const incomeElement = document.getElementById("finance-income-total");
     const expensesElement = document.getElementById("finance-expense-total");
@@ -119,10 +119,12 @@ document.addEventListener("DOMContentLoaded", () => {
         if (financeEmpty) {
             financeEmpty.textContent = message;
             financeEmpty.classList.remove("hidden");
+            financeEmpty.hidden = false;
         }
 
         if (financeList) {
             financeList.classList.add("hidden");
+            financeList.hidden = true;
             financeList.innerHTML = "";
         }
     }
@@ -136,6 +138,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const data = await apiRequest(`${API}/summary`);
             const summary = data.summary || {};
 
+            // Total income = sales revenue + additional income.
             const totalIncome =
                 Number(summary.sales_revenue || 0) +
                 Number(summary.other_income || 0);
@@ -179,7 +182,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 end_date: getKenyaToday(),
                 page: "1",
                 limit: "100",
-                status: "all"
+                status: "active"
             });
 
             const data = await apiRequest(
@@ -241,12 +244,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (filtered.length === 0) {
             financeList.classList.add("hidden");
+            financeList.hidden = true;
 
             financeEmpty.textContent = transactions.length === 0
                 ? "No cashflow entries yet."
                 : "No matching cashflow entries.";
 
             financeEmpty.classList.remove("hidden");
+            financeEmpty.hidden = false;
             return;
         }
 
@@ -257,7 +262,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         financeEmpty.classList.add("hidden");
+        financeEmpty.hidden = true;
+
         financeList.classList.remove("hidden");
+        financeList.hidden = false;
 
         filtered.forEach(transaction => {
             const type = String(
@@ -283,16 +291,20 @@ document.addEventListener("DOMContentLoaded", () => {
             );
 
             const fragment = rowTemplate.content.cloneNode(true);
-            const row = fragment.querySelector("[data-cashflow-row]");
+            const row = fragment.querySelector("[data-transactions-row]");
 
-            if (!row) return;
+            if (!row) {
+                console.error("Finance transaction row element not found.");
+                return;
+            }
 
+            // Keep the row's type synchronized with the transaction.
             row.dataset.type = isIncome ? "Income" : "Expense";
 
-            const titleElement = row.querySelector("[data-cashflow-title]");
-            const typeElement = row.querySelector("[data-cashflow-type]");
-            const metaElement = row.querySelector("[data-cashflow-meta]");
-            const amountElement = row.querySelector("[data-cashflow-amount]");
+            const titleElement = row.querySelector("[data-transactions-title]");
+            const typeElement = row.querySelector("[data-transactions-type]");
+            const metaElement = row.querySelector("[data-transactions-meta]");
+            const amountElement = row.querySelector("[data-transactions-amount]");
 
             if (titleElement) {
                 titleElement.textContent = description;
@@ -369,6 +381,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     /* =========================================
        REFRESH FUNCTION
+       Used by Finance pull-to-refresh.
     ========================================= */
 
     window.refreshFinance = async function () {
@@ -385,4 +398,3 @@ document.addEventListener("DOMContentLoaded", () => {
     updateTabs();
     window.refreshFinance();
 });
-```
