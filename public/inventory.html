@@ -153,12 +153,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <section aria-label="Stock Summary" class="grid grid-cols-2 items-stretch gap-gutter-md">
         <div data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-subtle rounded-md p-gutter-md flex flex-col gap-gutter-xs h-full min-w-0">
           <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Stock value</span>
-          <p data-design-text-token="title-md" class="font-metric text-title-md text-on-surface tabular-nums">KES 0</p>
+          <p id="inventory-stock-value" data-design-text-token="title-md" class="font-metric text-title-md text-on-surface tabular-nums">KES 0</p>
         </div>
 
         <div data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-subtle rounded-md p-gutter-md flex flex-col gap-gutter-xs h-full min-w-0">
           <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Low stock</span>
-          <p data-design-text-token="title-md" class="font-metric text-title-md text-warning tabular-nums">0 items</p>
+          <p id="inventory-low-stock" data-design-text-token="title-md" class="font-metric text-title-md text-warning tabular-nums">0 items</p>
         </div>
       </section>
 
@@ -173,10 +173,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="relative flex items-center bg-surface border border-outline-subtle rounded-md px-gutter-md py-gutter-sm focus-within:border-win-green">
           <span class="material-symbols-outlined text-on-surface-muted mr-gutter-sm shrink-0" aria-hidden="true">search</span>
           <input id="inventory-search" type="search" placeholder="Search products..." aria-label="Search products" data-design-text-token="body-md" class="w-full bg-transparent border-0 p-0 font-body text-body-md text-on-surface placeholder:text-on-surface-subtle focus:ring-0 focus:outline-none">
-        </div>
-
-        <div id="inventory-category-tabs" hidden data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="bg-surface border border-outline-subtle rounded-md p-gutter-xs overflow-x-auto">
-          <div id="inventory-category-tablist" role="tablist" aria-label="Product categories" class="flex items-center gap-gutter-xs"></div>
         </div>
       </section>
 
@@ -206,7 +202,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
           <div class="flex flex-col gap-gutter-xs">
             <label for="edit-product-category" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Category</label>
-            <input id="edit-product-category" type="text" placeholder="e.g. Electronics, Clothing, Food" data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-subtle focus:border-win-green focus:ring-0 focus:outline-none">
+            <input id="edit-product-category" type="text" required placeholder="e.g. Electronics, Clothing, Food" data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-subtle focus:border-win-green focus:ring-0 focus:outline-none">
           </div>
 
           <div class="grid grid-cols-2 gap-gutter-md">

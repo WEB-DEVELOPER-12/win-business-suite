@@ -3,7 +3,7 @@
 
 /* =========================================
    WIN BUSINESS SUITE — ADD PRODUCT
-   V1: Add products and create custom categories.
+   V1: Free-text product categories.
 ========================================= */
 
 const API_BASE = "/api";
@@ -22,10 +22,7 @@ document.addEventListener("DOMContentLoaded", initializeAddProduct);
 function initializeAddProduct() {
     elements.form = document.getElementById("add-product-form");
     elements.name = document.getElementById("product-name");
-
-    elements.categorySelect = document.getElementById("product-category-select");
-    elements.categoryCustom = document.getElementById("product-category");
-    elements.categoryCustomWrap = document.getElementById("product-category-custom-wrap");
+    elements.category = document.getElementById("product-category");
 
     elements.stock = document.getElementById("product-stock");
     elements.alert = document.getElementById("product-alert");
@@ -63,14 +60,10 @@ function initializeAddProduct() {
     elements.buy?.addEventListener("input", updateProfit);
     elements.sell?.addEventListener("input", updateProfit);
 
-    elements.categorySelect?.addEventListener("change", updateCategoryField);
-
     elements.form.addEventListener("input", hideMessage);
     elements.form.addEventListener("submit", saveProduct);
 
-    updateCategoryField();
     updateProfit();
-
     loadCategories();
 }
 
@@ -122,61 +115,9 @@ async function loadCategories() {
             ? data.categories
             : [];
 
-        populateCategorySelect();
-
     } catch (error) {
         console.error("Category loading error:", error);
-
-        showMessage(
-            "Could not load your business categories. Please refresh and try again.",
-            "error"
-        );
     }
-}
-
-function populateCategorySelect(selectedId = "") {
-    if (!elements.categorySelect) return;
-
-    elements.categorySelect.innerHTML = `
-        <option value="">Select a category</option>
-        ${availableCategories
-            .filter(category => category.parent_id === null)
-            .map(category => `
-                <option value="${escapeHTML(category.name)}"
-                    ${String(category.id) === String(selectedId) ? "selected" : ""}>
-                    ${escapeHTML(category.name)}
-                </option>
-            `).join("")}
-        <option value="__other__">Other (Create New Category)</option>
-    `;
-}
-
-/* =========================================
-   CATEGORY FIELD
-========================================= */
-
-function updateCategoryField() {
-    if (!elements.categorySelect || !elements.categoryCustomWrap) return;
-
-    const isOther = elements.categorySelect.value === "__other__";
-
-    elements.categoryCustomWrap.hidden = !isOther;
-
-    if (isOther) {
-        elements.categoryCustom?.focus();
-    } else if (elements.categoryCustom) {
-        elements.categoryCustom.value = "";
-    }
-}
-
-function getSelectedCategoryName() {
-    const selected = elements.categorySelect?.value || "";
-
-    if (selected === "__other__") {
-        return elements.categoryCustom?.value.trim() || "";
-    }
-
-    return selected.trim();
 }
 
 /* =========================================
@@ -184,32 +125,28 @@ function getSelectedCategoryName() {
 ========================================= */
 
 async function getCategoryId(categoryName) {
-    const cleanName = categoryName.trim();
+    const cleanName = String(categoryName || "").trim();
 
     if (!cleanName) {
-        throw new Error("Please select or enter a product category.");
-    }
-
-    const existing = availableCategories.find(category =>
-        String(category.name || "").trim().toLowerCase() ===
-        cleanName.toLowerCase() &&
-        category.parent_id === null
-    );
-
-    if (existing) {
-        return Number(existing.id);
-    }
-
-    if (elements.categorySelect.value !== "__other__") {
-        throw new Error(
-            "This category is no longer available. Please refresh and try again."
-        );
+        throw new Error("Please enter a product category.");
     }
 
     if (cleanName.length > 80) {
         throw new Error("Category name must be 80 characters or fewer.");
     }
 
+    // Reuse an existing category if its name matches.
+    const existing = availableCategories.find(category =>
+        String(category.name || "").trim().toLowerCase() ===
+        cleanName.toLowerCase() &&
+        category.parent_id == null
+    );
+
+    if (existing) {
+        return Number(existing.id);
+    }
+
+    // Create a new category automatically.
     const result = await apiRequest("/categories", {
         method: "POST",
         body: JSON.stringify({
@@ -221,16 +158,12 @@ async function getCategoryId(categoryName) {
     });
 
     if (!result.category || !result.category.id) {
-        throw new Error("Category was created, but its ID was not returned.");
+        throw new Error("The category was created, but its ID was not returned.");
     }
 
-    const newCategory = result.category;
+    availableCategories.push(result.category);
 
-    availableCategories.push(newCategory);
-
-    populateCategorySelect(newCategory.id);
-
-    return Number(newCategory.id);
+    return Number(result.category.id);
 }
 
 /* =========================================
@@ -240,7 +173,8 @@ async function getCategoryId(categoryName) {
 function updateProfit() {
     if (!elements.buy || !elements.sell || !elements.profit) return;
 
-    const profit = getNumber(elements.sell.value) -
+    const profit =
+        getNumber(elements.sell.value) -
         getNumber(elements.buy.value);
 
     elements.profit.textContent =
@@ -283,16 +217,6 @@ function validateNumber(value, label, wholeNumber = false) {
     }
 
     return number;
-}
-
-function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, character => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    })[character]);
 }
 
 /* =========================================
@@ -370,9 +294,6 @@ function resetProductForm() {
     if (elements.buy) elements.buy.value = "0";
     if (elements.sell) elements.sell.value = "0";
 
-    populateCategorySelect();
-
-    updateCategoryField();
     updateProfit();
 }
 
@@ -389,22 +310,18 @@ async function saveProduct(event) {
 
     try {
         const productName = elements.name.value.trim();
+        const categoryName = elements.category.value.trim();
 
         if (!productName) {
             throw new Error("Product name is required.");
         }
 
-        const categoryName = getSelectedCategoryName();
-
         if (!categoryName) {
-            throw new Error("Please select or enter a product category.");
+            throw new Error("Please enter a product category.");
         }
 
         isSaving = true;
         setSavingState(true);
-
-        // Create a custom category first when "Other" is selected.
-        const categoryId = await getCategoryId(categoryName);
 
         const stockQuantity = validateNumber(
             elements.stock.value,
@@ -427,6 +344,8 @@ async function saveProduct(event) {
             elements.sell.value,
             "Selling price"
         );
+
+        const categoryId = await getCategoryId(categoryName);
 
         const payload = {
             product_name: productName,

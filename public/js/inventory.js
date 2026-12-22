@@ -4,6 +4,7 @@
 /* =========================================
    WIN BUSINESS SUITE — INVENTORY
    Black & Green Inventory Design
+   Free-text categories
    Existing APIs and functionality preserved
 ========================================= */
 
@@ -23,10 +24,7 @@ const elements = {
     editForm: document.getElementById("edit-product-form"),
 
     editName: document.getElementById("edit-product-name"),
-
-    categorySelect: document.getElementById("edit-product-category-select"),
-    categoryCustomWrap: document.getElementById("edit-product-category-custom-wrap"),
-    categoryCustomInput: document.getElementById("edit-product-category"),
+    categoryInput: document.getElementById("edit-product-category"),
 
     editStock: document.getElementById("edit-product-stock"),
     editAlert: document.getElementById("edit-product-alert"),
@@ -182,39 +180,6 @@ async function loadCategories() {
     categories = Array.isArray(result.categories)
         ? result.categories
         : [];
-
-    populateEditCategoryOptions();
-}
-
-/* =========================================
-   EDIT CATEGORY OPTIONS
-========================================= */
-
-function populateEditCategoryOptions() {
-    if (!elements.categorySelect) return;
-
-    const currentValue = elements.categorySelect.value;
-
-    elements.categorySelect.innerHTML = `
-        <option value="">Select a category</option>
-
-        ${categories.map(category => `
-            <option value="${escapeHTML(category.name)}">
-                ${escapeHTML(category.name)}
-            </option>
-        `).join("")}
-
-        <option value="__other__">Other (Enter category)</option>
-    `;
-
-    if (
-        currentValue &&
-        Array.from(elements.categorySelect.options).some(
-            option => option.value === currentValue
-        )
-    ) {
-        elements.categorySelect.value = currentValue;
-    }
 }
 
 /* =========================================
@@ -233,6 +198,20 @@ function getProductCategoryName(product) {
     return category?.name
         ? String(category.name).trim()
         : "";
+}
+
+function setEditCategory(product) {
+    const categoryName = getProductCategoryName(product);
+
+    if (elements.categoryInput) {
+        elements.categoryInput.value = categoryName;
+    }
+}
+
+function getSelectedCategoryName() {
+    return String(
+        elements.categoryInput?.value || ""
+    ).trim();
 }
 
 /* =========================================
@@ -487,81 +466,6 @@ function updateStatistics() {
 }
 
 /* =========================================
-   EDIT CATEGORY HELPERS
-========================================= */
-
-function setCustomCategoryVisibility(show) {
-    if (!elements.categoryCustomWrap) return;
-
-    elements.categoryCustomWrap.hidden = !show;
-}
-
-function setEditCategory(product) {
-    const categoryName = getProductCategoryName(product);
-
-    if (!elements.categorySelect) {
-        if (elements.categoryCustomInput) {
-            elements.categoryCustomInput.value = categoryName;
-        }
-
-        return;
-    }
-
-    const matchingCategory = categories.find(category =>
-        String(category.name).trim().toLowerCase() ===
-        categoryName.toLowerCase()
-    );
-
-    if (matchingCategory) {
-        elements.categorySelect.value = matchingCategory.name;
-
-        if (elements.categoryCustomInput) {
-            elements.categoryCustomInput.value = "";
-        }
-
-        setCustomCategoryVisibility(false);
-        return;
-    }
-
-    if (categoryName) {
-        elements.categorySelect.value = "__other__";
-
-        if (elements.categoryCustomInput) {
-            elements.categoryCustomInput.value = categoryName;
-        }
-
-        setCustomCategoryVisibility(true);
-        return;
-    }
-
-    elements.categorySelect.value = "";
-
-    if (elements.categoryCustomInput) {
-        elements.categoryCustomInput.value = "";
-    }
-
-    setCustomCategoryVisibility(false);
-}
-
-function getSelectedCategoryName() {
-    if (!elements.categorySelect) {
-        return String(
-            elements.categoryCustomInput?.value || ""
-        ).trim();
-    }
-
-    if (elements.categorySelect.value === "__other__") {
-        return String(
-            elements.categoryCustomInput?.value || ""
-        ).trim();
-    }
-
-    return String(
-        elements.categorySelect.value || ""
-    ).trim();
-}
-
-/* =========================================
    EDIT PRODUCT
 ========================================= */
 
@@ -619,8 +523,6 @@ function closeEditPanel() {
 
     elements.editForm?.reset();
 
-    setCustomCategoryVisibility(false);
-
     updateProfitPreview();
 }
 
@@ -662,22 +564,54 @@ function adjustStock(amount) {
 
 /* =========================================
    CATEGORY NAME TO CATEGORY ID
+   Reuse existing or create new category
 ========================================= */
 
-function getCategoryId(categoryName) {
-    const name = String(
-        categoryName || ""
-    ).trim();
+async function getCategoryId(categoryName) {
+    const name = String(categoryName || "").trim();
 
-    if (!name) return "";
+    if (!name) {
+        throw new Error("Please enter a category.");
+    }
 
-    const match = categories.find(category =>
-        String(category.name)
-            .trim()
-            .toLowerCase() === name.toLowerCase()
+    if (name.length > 80) {
+        throw new Error(
+            "Category name cannot exceed 80 characters."
+        );
+    }
+
+    // Get the latest categories before checking.
+    await loadCategories();
+
+    const existingCategory = categories.find(category =>
+        String(category.name || "").trim().toLowerCase() ===
+        name.toLowerCase()
     );
 
-    return match ? String(match.id) : null;
+    if (existingCategory) {
+        return String(existingCategory.id);
+    }
+
+    // Create a new business category.
+    const result = await apiRequest("/api/categories", {
+        method: "POST",
+        body: JSON.stringify({
+            name: name,
+            description: "",
+            icon: "📁",
+            parent_id: null
+        })
+    });
+
+    if (!result.category || !result.category.id) {
+        throw new Error(
+            "The new category could not be created."
+        );
+    }
+
+    categories.push(result.category);
+
+    return String(result.category.id);
 }
 
 /* =========================================
@@ -700,29 +634,18 @@ async function saveProductChanges(event) {
 
     const categoryName = getSelectedCategoryName();
 
-    const categoryId =
-        getCategoryId(categoryName);
-
     if (!productName) {
         alert("Please enter the product name.");
         return;
     }
 
     if (!categoryName) {
-        alert("Please select or enter a category.");
-        return;
-    }
-
-    if (categoryId === null) {
-        alert(
-            "This category does not exist yet. Please select an existing category."
-        );
+        alert("Please enter a category.");
         return;
     }
 
     const productData = {
         product_name: productName,
-        category_id: categoryId,
         description: product.description || "",
 
         selling_price: elements.sellingPrice?.value,
@@ -758,6 +681,11 @@ async function saveProductChanges(event) {
     }
 
     try {
+        // Reuse an existing category or create a new one.
+        const categoryId = await getCategoryId(categoryName);
+
+        productData.category_id = categoryId;
+
         const result = await apiRequest(
             `/api/inventory/${editingProductId}`,
             {
@@ -969,24 +897,6 @@ function bindEvents() {
         "input",
         updateProfitPreview
     );
-
-    elements.categorySelect?.addEventListener(
-        "change",
-        () => {
-            const isOther =
-                elements.categorySelect.value === "__other__";
-
-            setCustomCategoryVisibility(isOther);
-
-            if (!isOther && elements.categoryCustomInput) {
-                elements.categoryCustomInput.value = "";
-            }
-
-            if (isOther) {
-                elements.categoryCustomInput?.focus();
-            }
-        }
-    );
 }
 
 /* =========================================
@@ -999,8 +909,6 @@ async function initializeInventory() {
     if (elements.editPanel) {
         elements.editPanel.hidden = true;
     }
-
-    setCustomCategoryVisibility(false);
 
     try {
         await loadCategories();

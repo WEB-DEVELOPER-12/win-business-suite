@@ -105,9 +105,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     <!-- Contextual Task Flow Header -->
     <header class="px-page-margin pt-gutter-lg pb-gutter-md flex items-center gap-gutter-md">
-      <button type="button" aria-label="Back to Inventory" class="inline-flex items-center justify-center w-10 h-10 rounded-DEFAULT bg-surface border border-outline-subtle text-on-surface">
+      <a href="/inventory.html" aria-label="Back to Inventory" class="inline-flex items-center justify-center w-10 h-10 rounded-DEFAULT bg-surface border border-outline-subtle text-on-surface hover:border-outline transition-colors duration-state-change ease-state-change shrink-0">
         <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
-      </button>
+      </a>
       <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-background">Add Product</h1>
     </header>
 
@@ -125,7 +125,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
           <div class="flex flex-col gap-gutter-xs">
             <label for="product-category" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Category</label>
-            <input id="product-category" type="text" placeholder="e.g. Electronics, Clothing, Hardware" data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-subtle focus:border-win-green focus:ring-0 focus:outline-none">
+            <input id="product-category" type="text" required placeholder="e.g. Electronics, Clothing, Food" data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-subtle focus:border-win-green focus:ring-0 focus:outline-none">
           </div>
 
           <div class="grid grid-cols-2 gap-gutter-md">
