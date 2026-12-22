@@ -3,12 +3,13 @@
 
 /* =========================================
    WIN BUSINESS SUITE — DEBTORS PAGE
-   Redesigned black-and-green UI
 
-   V1 RULE:
-   Each card represents one debt transaction.
-   Payments and balances remain customer-level.
-   Delete remains inactive in V1.
+   V1:
+   - Each card represents one debt transaction.
+   - Payments and balances remain customer-level.
+   - Edit functionality removed.
+   - Delete permanently removes the debtor.
+   - Record Payment opens a separate page.
 ========================================= */
 
 const API_BASE = "/api";
@@ -17,8 +18,8 @@ let debtors = [];
 let debtorTransactions = new Map();
 let activeStatus = "all";
 let activeSearch = "";
-let selectedDebtor = null;
-let selectedPaymentMethod = "cash";
+let debtorPendingDeletion = null;
+let isDeletingDebtor = false;
 
 /* =========================================
    ELEMENTS
@@ -29,11 +30,10 @@ const debtorsList = document.getElementById("debtors-list");
 const debtorsEmpty = document.getElementById("debtors-empty");
 const debtorTemplate = document.getElementById("debtor-row-template");
 
-const editPanel = document.getElementById("edit-debtor-panel");
-const editForm = document.getElementById("edit-debtor-form");
-
-const paymentPanel = document.getElementById("record-payment-panel");
-const paymentForm = document.getElementById("record-payment-form");
+const deleteConfirm = document.getElementById("delete-debtor-confirm");
+const deleteTarget = document.getElementById("delete-debtor-target");
+const deleteYes = document.getElementById("delete-debtor-yes");
+const deleteNo = document.getElementById("delete-debtor-no");
 
 /* =========================================
    GENERAL HELPERS
@@ -56,15 +56,6 @@ function escapeHTML(value) {
         '"': "&quot;",
         "'": "&#039;"
     })[character]);
-}
-
-function getKenyaDate() {
-    return new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Africa/Nairobi",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit"
-    }).format(new Date());
 }
 
 function formatDate(value) {
@@ -125,15 +116,16 @@ function getDebtorStatus(debtor) {
 async function apiRequest(url, options = {}) {
     const response = await fetch(`${API_BASE}${url}`, {
         credentials: "same-origin",
+        ...options,
         headers: {
             "Content-Type": "application/json",
             ...(options.headers || {})
-        },
-        ...options
+        }
     });
 
     if (response.status === 401) {
         window.location.href = "/login.html";
+
         throw new Error(
             "Your session has expired. Please log in again."
         );
@@ -201,6 +193,7 @@ async function loadDebtors() {
     if (!debtorsList || !debtorsEmpty) return;
 
     debtorsList.hidden = false;
+
     debtorsList.innerHTML = `
         <div class="p-5 text-center text-sm text-on-surface-muted">
             Loading debtors...
@@ -255,6 +248,7 @@ async function loadDebtors() {
         debtorsEmpty.textContent = error.message;
 
         showNotice(error.message);
+
         throw error;
     }
 }
@@ -406,7 +400,6 @@ function appendDebtorCard(debtor, transaction) {
 
     const debtorId = getDebtorId(debtor);
     const name = getDebtorName(debtor);
-    const phone = debtor.phone || "No phone number";
 
     const balance = getBalance(debtor);
     const paid = getTotalPaid(debtor);
@@ -433,7 +426,7 @@ function appendDebtorCard(debtor, transaction) {
         ? Number(transaction.id)
         : 0;
 
-    /* Card identity and filtering attributes */
+    /* Card identity */
 
     card.dataset.status = isPaid ? "Paid" : "Unpaid";
     card.dataset.name = name.toLowerCase();
@@ -447,6 +440,12 @@ function appendDebtorCard(debtor, transaction) {
     setText(card, "[data-debtor-due]", dueDate);
     setText(card, "[data-debtor-detail-amount]", formatKES(transactionTotal));
 
+    setText(
+        card,
+        "[data-debtor-initial]",
+        name.charAt(0).toUpperCase()
+    );
+
     const statusElement = card.querySelector("[data-debtor-status]");
 
     if (statusElement) {
@@ -457,13 +456,36 @@ function appendDebtorCard(debtor, transaction) {
         statusElement.classList.toggle("text-warning", !isPaid);
     }
 
-    /* Customer-level information in the expanded details */
-
     const amountElement = card.querySelector("[data-debtor-amount]");
 
     if (amountElement) {
         amountElement.classList.toggle("text-win-green", isPaid);
         amountElement.classList.toggle("text-warning", !isPaid);
+    }
+
+    /* Progress information */
+
+    const progressLabel = card.querySelector(
+        "[data-debtor-progress-label]"
+    );
+
+    const progressBar = card.querySelector(
+        "[data-debtor-progress-bar]"
+    );
+
+    const totalRecorded = getTotalDebt(debtor);
+
+    const paidPercentage = totalRecorded > 0
+        ? Math.min(100, Math.max(0, (paid / totalRecorded) * 100))
+        : 0;
+
+    if (progressLabel) {
+        progressLabel.textContent =
+            `${Math.round(paidPercentage)}% paid`;
+    }
+
+    if (progressBar) {
+        progressBar.style.width = `${paidPercentage}%`;
     }
 
     /* Transaction items */
@@ -529,18 +551,11 @@ function appendDebtorCard(debtor, transaction) {
             : transactionDate;
     }
 
-    /* Customer-level paid and unpaid figures */
+    /* Customer-level payment information */
 
-    const paidElement = card.querySelector("[data-debtor-paid]");
-    const balanceElement = card.querySelector("[data-debtor-balance]");
-
-    if (paidElement) {
-        paidElement.textContent = formatKES(paid);
-    }
-
-    if (balanceElement) {
-        balanceElement.textContent = formatKES(balance);
-    }
+    setText(card, "[data-debtor-paid]", formatKES(paid));
+    setText(card, "[data-debtor-remaining]", formatKES(balance));
+    setText(card, "[data-debtor-balance]", formatKES(balance));
 
     /* Transaction note */
 
@@ -558,7 +573,6 @@ function appendDebtorCard(debtor, transaction) {
     /* Action buttons */
 
     setActionData(card, '[data-action="payment"]', debtorId);
-    setActionData(card, '[data-action="edit"]', debtorId);
     setActionData(card, '[data-action="whatsapp"]', debtorId);
     setActionData(card, '[data-action="delete"]', debtorId);
 
@@ -576,7 +590,7 @@ function appendDebtorCard(debtor, transaction) {
         }
     }
 
-    /* WhatsApp action */
+    /* WhatsApp */
 
     const whatsappButton = card.querySelector(
         '[data-action="whatsapp"]'
@@ -594,16 +608,16 @@ function appendDebtorCard(debtor, transaction) {
         }
     }
 
-    /* Delete stays inactive in V1 */
+    /* Delete */
 
     const deleteButton = card.querySelector(
         '[data-action="delete"]'
     );
 
     if (deleteButton) {
-        deleteButton.disabled = true;
-        deleteButton.setAttribute("aria-disabled", "true");
-        deleteButton.title = "Delete is not available in V1";
+        deleteButton.disabled = false;
+        deleteButton.removeAttribute("aria-disabled");
+        deleteButton.title = "Delete debtor";
     }
 
     /* Expandable details */
@@ -684,29 +698,10 @@ function initializeSearch() {
 }
 
 /* =========================================
-   CLOSE PANELS
+   DELETE CONFIRMATION
 ========================================= */
 
-function closeEditPanel() {
-    if (editPanel) editPanel.hidden = true;
-    selectedDebtor = null;
-}
-
-function closePaymentPanel() {
-    if (paymentPanel) paymentPanel.hidden = true;
-    selectedDebtor = null;
-}
-
-function closeAllPanels() {
-    closeEditPanel();
-    closePaymentPanel();
-}
-
-/* =========================================
-   EDIT DEBTOR
-========================================= */
-
-async function openEditPanel(debtorId) {
+function openDeleteConfirmation(debtorId) {
     const debtor = debtors.find(
         item => getDebtorId(item) === Number(debtorId)
     );
@@ -716,322 +711,118 @@ async function openEditPanel(debtorId) {
         return;
     }
 
-    closeAllPanels();
-
-    selectedDebtor = debtor;
-
-    try {
-        const response = await apiRequest(
-            `/debtors/${debtorId}`
-        );
-
-        const details = response.debtor || debtor;
-
-        document.getElementById("edit-debtor-name").value =
-            details.full_name || getDebtorName(debtor);
-
-        document.getElementById("edit-debtor-phone").value =
-            details.phone || debtor.phone || "";
-
-        document.getElementById("edit-debtor-note").value =
-            details.notes || "";
-
-        const dueInput = document.getElementById("edit-debtor-due");
-        const totalInput = document.getElementById("edit-debtor-total");
-        const paidInput = document.getElementById("edit-debtor-paid");
-
-        dueInput.value = "Transaction-specific";
-        totalInput.value = getTotalDebt(debtor);
-        paidInput.value = getTotalPaid(debtor);
-
-        dueInput.readOnly = true;
-        totalInput.readOnly = true;
-        paidInput.readOnly = true;
-
-        dueInput.classList.add("opacity-60");
-        totalInput.classList.add("opacity-60");
-        paidInput.classList.add("opacity-60");
-
-        document.getElementById("edit-debtor-unpaid").textContent =
-            formatKES(getBalance(debtor));
-
-        editPanel.hidden = false;
-
-        editPanel.scrollIntoView({
-            behavior: "smooth",
-            block: "center"
-        });
-
-    } catch (error) {
-        console.error("Could not open debtor:", error);
-        showNotice(error.message);
-    }
-}
-
-async function saveDebtor(event) {
-    event.preventDefault();
-
-    if (!selectedDebtor) return;
-
-    const debtorId = getDebtorId(selectedDebtor);
-
-    const name = document.getElementById(
-        "edit-debtor-name"
-    ).value.trim();
-
-    const phone = document.getElementById(
-        "edit-debtor-phone"
-    ).value.trim();
-
-    const notes = document.getElementById(
-        "edit-debtor-note"
-    ).value.trim();
-
-    if (!name) {
-        showNotice("Please enter the customer's name.");
+    if (!deleteConfirm || !deleteYes || !deleteNo) {
+        showNotice("Delete confirmation panel is missing.");
         return;
     }
 
-    const submitButton = editForm.querySelector(
-        'button[type="submit"]'
-    );
+    debtorPendingDeletion = debtor;
 
-    const originalHTML = submitButton.innerHTML;
-
-    submitButton.disabled = true;
-    submitButton.textContent = "Saving...";
-
-    try {
-        await apiRequest(`/debtors/${debtorId}`, {
-            method: "PUT",
-            body: JSON.stringify({
-                full_name: name,
-                phone: phone,
-                notes: notes,
-                credit_limit: Number(
-                    selectedDebtor.credit_limit || 0
-                ),
-                credit_enabled: Boolean(
-                    selectedDebtor.credit_enabled
-                )
-            })
-        });
-
-        closeEditPanel();
-
-        showNotice(
-            "Debtor details updated successfully.",
-            "success"
-        );
-
-        await loadDebtors();
-
-    } catch (error) {
-        console.error("Saving debtor failed:", error);
-        showNotice(error.message);
-
-    } finally {
-        submitButton.disabled = false;
-        submitButton.innerHTML = originalHTML;
-    }
-}
-
-/* =========================================
-   RECORD PAYMENT PANEL
-========================================= */
-
-function openPaymentPanel(debtorId) {
-    const debtor = debtors.find(
-        item => getDebtorId(item) === Number(debtorId)
-    );
-
-    if (!debtor) {
-        showNotice("Debtor could not be found.");
-        return;
+    if (deleteTarget) {
+        deleteTarget.textContent = getDebtorName(debtor);
     }
 
-    if (getBalance(debtor) <= 0) {
-        showNotice("This customer has no outstanding balance.");
-        return;
-    }
+    deleteConfirm.hidden = false;
 
-    closeAllPanels();
-
-    selectedDebtor = debtor;
-    selectedPaymentMethod = "cash";
-
-    document.getElementById("pay-debtor-name").textContent =
-        getDebtorName(debtor);
-
-    document.getElementById("pay-debtor-meta").textContent =
-        debtor.phone || "No phone number";
-
-    document.getElementById("pay-debtor-unpaid").textContent =
-        `Unpaid ${formatKES(getBalance(debtor))}`;
-
-    document.getElementById("pay-debtor-paid").textContent =
-        `Paid ${formatKES(getTotalPaid(debtor))}`;
-
-    document.getElementById("payment-amount").value = "0";
-    document.getElementById("payment-note").value = "";
-
-    updateRemainingBalance();
-    updatePaymentMethodButtons();
-
-    paymentPanel.hidden = false;
-
-    paymentPanel.scrollIntoView({
+    deleteConfirm.scrollIntoView({
         behavior: "smooth",
         block: "center"
     });
 }
 
-/* =========================================
-   PAYMENT METHOD BUTTONS
-========================================= */
+function closeDeleteConfirmation() {
+    if (isDeletingDebtor) return;
 
-function updatePaymentMethodButtons() {
-    document.querySelectorAll("[data-pay-method]").forEach(button => {
-        const method = button.dataset.payMethod === "M-Pesa"
-            ? "mpesa"
-            : "cash";
+    if (deleteConfirm) {
+        deleteConfirm.hidden = true;
+    }
 
-        const active = method === selectedPaymentMethod;
-
-        button.setAttribute(
-            "aria-pressed",
-            active ? "true" : "false"
-        );
-
-        button.classList.toggle("bg-win-green-tint", active);
-        button.classList.toggle("text-win-green", active);
-        button.classList.toggle("border-win-green", active);
-
-        button.classList.toggle("bg-surface-elevated", !active);
-        button.classList.toggle("text-on-surface-muted", !active);
-        button.classList.toggle("border-outline", !active);
-    });
-}
-
-function initializePaymentMethods() {
-    document.querySelectorAll("[data-pay-method]").forEach(button => {
-        button.addEventListener("click", () => {
-            selectedPaymentMethod =
-                button.dataset.payMethod === "M-Pesa"
-                    ? "mpesa"
-                    : "cash";
-
-            updatePaymentMethodButtons();
-        });
-    });
+    debtorPendingDeletion = null;
 }
 
 /* =========================================
-   REMAINING BALANCE PREVIEW
+   DELETE DEBTOR — BACKEND REQUEST
 ========================================= */
 
-function updateRemainingBalance() {
-    if (!selectedDebtor) return;
-
-    const amount = Number(
-        document.getElementById("payment-amount").value || 0
-    );
-
-    const balance = getBalance(selectedDebtor);
-    const remaining = balance - amount;
-
-    const display = document.getElementById(
-        "remaining-balance"
-    );
-
-    display.textContent = formatKES(remaining);
-
-    display.classList.toggle("text-error", remaining < 0);
-    display.classList.toggle(
-        "text-warning",
-        remaining >= 0 && remaining > 0
-    );
-    display.classList.toggle("text-win-green", remaining === 0);
-}
-
-/* =========================================
-   SUBMIT PAYMENT
-========================================= */
-
-async function submitPayment(event) {
-    event.preventDefault();
-
-    if (!selectedDebtor) return;
-
-    const debtorId = getDebtorId(selectedDebtor);
-
-    const amount = Number(
-        document.getElementById("payment-amount").value
-    );
-
-    const balance = getBalance(selectedDebtor);
-
-    const notes = document.getElementById(
-        "payment-note"
-    ).value.trim();
-
-    if (!Number.isFinite(amount) || amount <= 0) {
-        showNotice("Enter a valid payment amount.");
+async function confirmDeleteDebtor() {
+    if (!debtorPendingDeletion || isDeletingDebtor) {
         return;
     }
 
-    if (amount > balance) {
-        showNotice(
-            "Payment cannot be greater than the outstanding balance."
-        );
-        return;
+    const debtorId = getDebtorId(debtorPendingDeletion);
+    const debtorName = getDebtorName(debtorPendingDeletion);
+
+    isDeletingDebtor = true;
+
+    const originalText = deleteYes
+        ? deleteYes.textContent
+        : "Delete";
+
+    if (deleteYes) {
+        deleteYes.disabled = true;
+        deleteYes.textContent = "Deleting...";
     }
 
-    const paymentType = Math.abs(amount - balance) < 0.01
-        ? "full"
-        : "partial";
-
-    const submitButton = paymentForm.querySelector(
-        'button[type="submit"]'
-    );
-
-    const originalHTML = submitButton.innerHTML;
-
-    submitButton.disabled = true;
-    submitButton.textContent = "Processing...";
+    if (deleteNo) {
+        deleteNo.disabled = true;
+    }
 
     try {
-        await apiRequest(
-            `/debtors/${debtorId}/payments`,
-            {
-                method: "POST",
-                body: JSON.stringify({
-                    amount: amount,
-                    payment_type: paymentType,
-                    payment_method: selectedPaymentMethod,
-                    payment_date: getKenyaDate(),
-                    notes: notes
-                })
-            }
+        await apiRequest(`/debtors/${debtorId}`, {
+            method: "DELETE"
+        });
+
+        debtors = debtors.filter(
+            debtor => getDebtorId(debtor) !== debtorId
         );
 
-        closePaymentPanel();
+        debtorTransactions.delete(debtorId);
+
+        debtorPendingDeletion = null;
+
+        if (deleteConfirm) {
+            deleteConfirm.hidden = true;
+        }
+
+        updateSummary();
+        renderDebtors();
 
         showNotice(
-            "Payment recorded successfully.",
+            `${debtorName} was deleted successfully.`,
             "success"
         );
 
         await loadDebtors();
 
     } catch (error) {
-        console.error("Recording payment failed:", error);
-        showNotice(error.message);
+        console.error("Deleting debtor failed:", error);
+
+        showNotice(error.message || "Could not delete this debtor.");
 
     } finally {
-        submitButton.disabled = false;
-        submitButton.innerHTML = originalHTML;
+        isDeletingDebtor = false;
+
+        if (deleteYes) {
+            deleteYes.disabled = false;
+            deleteYes.textContent = originalText;
+        }
+
+        if (deleteNo) {
+            deleteNo.disabled = false;
+        }
     }
+}
+
+function initializeDeleteConfirmation() {
+    deleteYes?.addEventListener("click", confirmDeleteDebtor);
+
+    deleteNo?.addEventListener("click", closeDeleteConfirmation);
+
+    deleteConfirm?.addEventListener("click", event => {
+        if (event.target === deleteConfirm) {
+            closeDeleteConfirmation();
+        }
+    });
 }
 
 /* =========================================
@@ -1044,7 +835,6 @@ function initializeCardActions() {
     debtorsList.addEventListener("click", event => {
         const actionElement = event.target.closest("[data-action]");
         const toggleButton = event.target.closest("[data-debtor-toggle]");
-
         const card = event.target.closest("[data-debtor-row]");
 
         if (!card) return;
@@ -1094,17 +884,18 @@ function initializeCardActions() {
 
         const action = actionElement.dataset.action;
 
-        if (action === "edit") {
-            openEditPanel(debtorId);
-            return;
-        }
+        /* OPEN STANDALONE PAYMENT PAGE */
 
         if (action === "payment") {
             if (!actionElement.disabled) {
-                openPaymentPanel(debtorId);
+                window.location.href =
+                    `/record-payment.html?id=${encodeURIComponent(debtorId)}`;
             }
+
             return;
         }
+
+        /* WHATSAPP */
 
         if (action === "whatsapp") {
             const debtor = debtors.find(
@@ -1126,46 +917,13 @@ function initializeCardActions() {
             return;
         }
 
+        /* DELETE */
+
         if (action === "delete") {
-            /* Delete is intentionally inactive in V1. */
+            openDeleteConfirmation(debtorId);
             return;
         }
     });
-}
-
-/* =========================================
-   PANEL BUTTONS
-========================================= */
-
-function initializePanelButtons() {
-    document.getElementById("edit-debtor-close")
-        ?.addEventListener("click", closeEditPanel);
-
-    document.getElementById("edit-debtor-cancel")
-        ?.addEventListener("click", closeEditPanel);
-
-    document.getElementById("record-payment-close")
-        ?.addEventListener("click", closePaymentPanel);
-
-    document.getElementById("record-payment-cancel")
-        ?.addEventListener("click", closePaymentPanel);
-}
-
-/* =========================================
-   FORM EVENTS
-========================================= */
-
-function initializeForms() {
-    if (editForm) {
-        editForm.addEventListener("submit", saveDebtor);
-    }
-
-    if (paymentForm) {
-        paymentForm.addEventListener("submit", submitPayment);
-    }
-
-    document.getElementById("payment-amount")
-        ?.addEventListener("input", updateRemainingBalance);
 }
 
 /* =========================================
@@ -1200,9 +958,7 @@ document.addEventListener("DOMContentLoaded", () => {
     initializeStatusTabs();
     initializeSearch();
     initializeCardActions();
-    initializePaymentMethods();
-    initializePanelButtons();
-    initializeForms();
+    initializeDeleteConfirmation();
     initializeNavigation();
 
     loadDebtors().catch(() => {

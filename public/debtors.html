@@ -129,6 +129,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     .win-ptr-spin {
       animation: win-ptr-spin 700ms linear infinite;
     }
+    [data-debtor-toggle] .debtor-chevron {
+      transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    [data-debtor-toggle][aria-expanded="true"] .debtor-chevron {
+      transform: rotate(180deg);
+    }
   </style>
 </head>
 <body class="bg-background text-on-background font-body antialiased">
@@ -192,180 +198,111 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <!-- Debtors List -->
       <section aria-label="Accounts" class="flex flex-col gap-gutter-sm">
-        <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Accounts</h2>
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Accounts</h2>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Tap a card for actions</span>
+        </div>
 
-        <div id="debtors-list" hidden class="bg-surface border border-outline-subtle rounded-md divide-y divide-outline-subtle overflow-hidden"></div>
+        <div id="debtors-list" hidden class="flex flex-col gap-gutter-sm"></div>
 
         <template id="debtor-row-template">
-          <div data-debtor-row data-status="Unpaid" data-name class="flex flex-col">
-            <button type="button" data-debtor-toggle aria-expanded="false" class="w-full px-gutter-md py-gutter-md flex items-center justify-between gap-gutter-md text-left">
-              <div class="flex items-center gap-gutter-sm min-w-0">
-                <span data-debtor-name data-design-text-token="body-md" class="font-body text-body-md text-on-surface truncate"></span>
-                <span data-debtor-status data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-xs py-0.5 rounded-DEFAULT bg-surface-elevated text-error shrink-0"></span>
+          <article data-debtor-row data-status="Unpaid" data-name class="bg-surface border border-outline-subtle rounded-md overflow-hidden">
+            <button type="button" data-debtor-toggle aria-expanded="false" class="w-full p-gutter-md flex flex-col gap-gutter-sm text-left">
+              <div class="flex items-center justify-between gap-gutter-sm w-full">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <div class="w-10 h-10 rounded-full bg-surface-elevated border border-outline-subtle flex items-center justify-center shrink-0">
+                    <span data-debtor-initial data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">D</span>
+                  </div>
+                  <div class="flex flex-col gap-0.5 min-w-0">
+                    <span data-debtor-name data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate"></span>
+                    <span data-debtor-status data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted truncate"></span>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-gutter-xs shrink-0">
+                  <div class="flex flex-col items-end gap-0.5">
+                    <span data-debtor-amount data-design-text-token="label-lg" class="font-metric text-label-lg text-error tabular-nums">KES 0</span>
+                    <span data-debtor-progress-label data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">0% paid</span>
+                  </div>
+                  <span class="material-symbols-outlined debtor-chevron text-on-surface-muted" aria-hidden="true">expand_more</span>
+                </div>
               </div>
-              <span data-debtor-amount data-design-text-token="label-lg" class="font-metric text-label-lg text-error tabular-nums shrink-0">KES 0</span>
+
+              <div class="w-full h-1 bg-surface-elevated rounded-full overflow-hidden">
+                <div data-debtor-progress-bar class="h-full bg-win-green rounded-full" style="width: 0%;"></div>
+              </div>
             </button>
-            <div data-debtor-details hidden class="px-gutter-md pb-gutter-md pt-gutter-sm border-t border-outline-subtle bg-surface-elevated flex flex-col gap-gutter-sm">
+
+            <div data-debtor-details hidden class="px-gutter-md pb-gutter-md pt-gutter-sm border-t border-outline-subtle flex flex-col gap-gutter-md">
+              <div class="bg-surface-elevated border border-outline-subtle rounded-DEFAULT px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
+                <div data-debtor-items data-design-text-token="label-md" class="font-label text-label-md text-on-surface min-w-0"></div>
+                <span data-debtor-detail-amount data-design-text-token="label-md" class="font-metric text-label-md text-error tabular-nums">KES 0</span>
+              </div>
+
               <div class="grid grid-cols-3 gap-gutter-sm">
                 <div class="flex flex-col gap-0.5 min-w-0">
                   <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Due date</span>
                   <span data-debtor-due data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums"></span>
                 </div>
                 <div class="flex flex-col gap-0.5 min-w-0">
-                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Items</span>
-                  <span data-debtor-items data-design-text-token="label-md" class="font-label text-label-md text-on-surface"></span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Paid</span>
+                  <span data-debtor-paid data-design-text-token="label-md" class="font-metric text-label-md text-win-green tabular-nums">KES 0</span>
                 </div>
                 <div class="flex flex-col items-end gap-0.5 min-w-0">
-                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Amount</span>
-                  <span data-debtor-detail-amount data-design-text-token="label-md" class="font-metric text-label-md text-error tabular-nums">KES 0</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Remaining</span>
+                  <span data-debtor-remaining data-design-text-token="label-md" class="font-metric text-label-md text-error tabular-nums">KES 0</span>
                 </div>
               </div>
-              <div class="grid grid-cols-4 gap-gutter-xs pt-gutter-xs">
-                <button type="button" data-action="payment" class="px-gutter-xs py-gutter-xs rounded-DEFAULT bg-win-green-tint text-win-green inline-flex items-center justify-center gap-1 whitespace-nowrap">
-                  <span class="material-symbols-outlined text-sm" aria-hidden="true">payments</span>
-                  <span data-design-text-token="label-sm" class="font-label text-label-sm">Pay</span>
+
+              <div class="flex items-center gap-gutter-xs pt-gutter-xs border-t border-outline-subtle">
+                <button type="button" data-action="payment" class="flex-1 inline-flex items-center justify-center gap-1.5 bg-win-green-tint text-win-green px-gutter-md py-gutter-sm rounded-DEFAULT">
+                  <span class="material-symbols-outlined text-lg" aria-hidden="true">payments</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Record Payment</span>
                 </button>
-                <button type="button" data-action="edit" class="px-gutter-xs py-gutter-xs rounded-DEFAULT bg-surface border border-outline text-on-surface inline-flex items-center justify-center gap-1 whitespace-nowrap">
-                  <span class="material-symbols-outlined text-sm" aria-hidden="true">edit</span>
-                  <span data-design-text-token="label-sm" class="font-label text-label-sm">Edit</span>
+                <button type="button" data-action="call" aria-label="Call debtor" class="w-10 h-10 inline-flex items-center justify-center rounded-DEFAULT bg-surface-elevated border border-outline-subtle text-on-surface">
+                  <span class="material-symbols-outlined text-lg" aria-hidden="true">call</span>
                 </button>
-                <button type="button" data-action="whatsapp" class="px-gutter-xs py-gutter-xs rounded-DEFAULT bg-win-green-tint text-win-green inline-flex items-center justify-center gap-1 whitespace-nowrap">
-                  <span class="material-symbols-outlined text-sm" aria-hidden="true">chat</span>
-                  <span data-design-text-token="label-sm" class="font-label text-label-sm">Chat</span>
+                <button type="button" data-action="whatsapp" aria-label="WhatsApp debtor" class="w-10 h-10 inline-flex items-center justify-center rounded-DEFAULT bg-surface-elevated border border-outline-subtle text-win-green">
+                  <span class="material-symbols-outlined text-lg" aria-hidden="true">chat</span>
                 </button>
-                <button type="button" data-action="delete" class="px-gutter-xs py-gutter-xs rounded-DEFAULT bg-surface border border-outline text-error inline-flex items-center justify-center gap-1 whitespace-nowrap">
-                  <span class="material-symbols-outlined text-sm" aria-hidden="true">delete</span>
-                  <span data-design-text-token="label-sm" class="font-label text-label-sm">Delete</span>
+                <button type="button" data-action="delete" aria-label="Delete debtor" class="w-10 h-10 inline-flex items-center justify-center rounded-DEFAULT bg-surface-elevated border border-outline-subtle text-error">
+                  <span class="material-symbols-outlined text-lg" aria-hidden="true">delete</span>
                 </button>
               </div>
             </div>
-          </div>
+          </article>
         </template>
 
+        <!-- Inline Delete Warning Confirmation (shown when Delete is clicked) -->
+        <div id="delete-debtor-confirm" hidden role="alertdialog" aria-labelledby="delete-confirm-title" class="bg-surface border border-error/40 rounded-md p-gutter-md flex flex-col gap-gutter-md">
+          <div class="flex items-start gap-gutter-sm">
+            <div class="w-9 h-9 rounded-DEFAULT bg-error/15 text-error flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+            </div>
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span id="delete-confirm-title" data-design-text-token="title-md" class="font-title text-title-md text-error">Delete Debtor Account?</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Are you sure you want to delete <strong id="delete-debtor-target" class="text-on-surface font-medium">this debtor</strong>? This cannot be undone.</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <button type="button" id="delete-debtor-no" class="w-full inline-flex items-center justify-center bg-surface-elevated border border-outline text-on-surface px-gutter-md py-gutter-sm rounded-DEFAULT">
+              <span data-design-text-token="label-md" class="font-label text-label-md">No</span>
+            </button>
+            <button type="button" id="delete-debtor-yes" class="w-full inline-flex items-center justify-center gap-1.5 bg-error text-on-error px-gutter-md py-gutter-sm rounded-DEFAULT">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">delete</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Yes</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Inline Delete Status Message -->
+        <div id="delete-debtor-feedback" hidden role="status" aria-live="polite" class="bg-surface border border-outline-subtle rounded-md px-gutter-md py-gutter-sm flex items-center gap-gutter-sm">
+          <span id="delete-feedback-icon" class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">check_circle</span>
+          <span id="delete-feedback-text" data-design-text-token="label-md" class="font-label text-label-md text-win-green">Deleted successfully.</span>
+        </div>
+
         <p id="debtors-empty" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted text-center py-gutter-xl">No debtors recorded yet.</p>
-      </section>
-
-      <!-- Inline Edit Debtor Form (shown when Edit is clicked on an expanded debtor) -->
-      <section id="edit-debtor-panel" hidden aria-label="Edit Debtor" class="bg-surface border border-outline-subtle rounded-md p-gutter-lg flex flex-col gap-gutter-md">
-        <div class="flex items-center justify-between gap-gutter-md">
-          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Edit Debtor</h2>
-          <button type="button" id="edit-debtor-close" aria-label="Close edit debtor form" class="inline-flex items-center justify-center w-8 h-8 rounded-DEFAULT bg-surface-elevated border border-outline-subtle text-on-surface-muted hover:text-on-surface">
-            <span class="material-symbols-outlined" aria-hidden="true">close</span>
-          </button>
-        </div>
-
-        <form id="edit-debtor-form" class="flex flex-col gap-gutter-md">
-          <div class="flex flex-col gap-gutter-xs">
-            <label for="edit-debtor-name" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Customer Name</label>
-            <input id="edit-debtor-name" type="text" data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-win-green focus:ring-0 focus:outline-none">
-          </div>
-
-          <div class="grid grid-cols-2 gap-gutter-md">
-            <div class="flex flex-col gap-gutter-xs">
-              <label for="edit-debtor-phone" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Phone Number</label>
-              <input id="edit-debtor-phone" type="tel" data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface tabular-nums focus:border-win-green focus:ring-0 focus:outline-none">
-            </div>
-
-            <div class="flex flex-col gap-gutter-xs">
-              <label for="edit-debtor-due" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Due Date</label>
-              <input id="edit-debtor-due" type="text" data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface tabular-nums focus:border-win-green focus:ring-0 focus:outline-none">
-            </div>
-          </div>
-
-          <div class="flex flex-col gap-gutter-xs">
-            <label for="edit-debtor-note" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Items / Note</label>
-            <input id="edit-debtor-note" type="text" data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-win-green focus:ring-0 focus:outline-none">
-          </div>
-
-          <div class="grid grid-cols-2 gap-gutter-md">
-            <div class="flex flex-col gap-gutter-xs">
-              <label for="edit-debtor-total" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Total Debt (KES)</label>
-              <input id="edit-debtor-total" type="number" min="0" value="0" data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface tabular-nums focus:border-win-green focus:ring-0 focus:outline-none">
-            </div>
-
-            <div class="flex flex-col gap-gutter-xs">
-              <label for="edit-debtor-paid" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Paid (KES)</label>
-              <input id="edit-debtor-paid" type="number" min="0" value="0" data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface tabular-nums focus:border-win-green focus:ring-0 focus:outline-none">
-            </div>
-          </div>
-
-          <div class="pt-gutter-sm border-t border-outline-subtle flex items-center justify-between gap-gutter-md">
-            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Unpaid Balance</span>
-            <span id="edit-debtor-unpaid" data-design-text-token="metric-md" class="font-metric text-metric-md text-error tabular-nums">KES 0</span>
-          </div>
-
-          <div class="grid grid-cols-2 gap-gutter-md">
-            <button type="button" id="edit-debtor-cancel" class="w-full inline-flex items-center justify-center bg-surface-elevated border border-outline text-on-surface px-gutter-lg py-gutter-md rounded-md hover:opacity-90 transition-opacity duration-state-change ease-state-change">
-              <span data-design-text-token="label-lg" class="font-label text-label-lg">Cancel</span>
-            </button>
-
-            <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-win-green text-on-win-green px-gutter-lg py-gutter-md rounded-md transition-opacity duration-state-change ease-state-change hover:opacity-90">
-              <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
-              <span data-design-text-token="label-lg" class="font-label text-label-lg">Save Changes</span>
-            </button>
-          </div>
-        </form>
-      </section>
-
-      <!-- Inline Record Payment Form (shown when Record Payment is clicked on an expanded debtor) -->
-      <section id="record-payment-panel" hidden aria-label="Record Payment" class="bg-surface border border-outline-subtle rounded-md p-gutter-lg flex flex-col gap-gutter-md">
-        <div class="flex items-center justify-between gap-gutter-md">
-          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Record Payment</h2>
-          <button type="button" id="record-payment-close" aria-label="Close record payment form" class="inline-flex items-center justify-center w-8 h-8 rounded-DEFAULT bg-surface-elevated border border-outline-subtle text-on-surface-muted hover:text-on-surface">
-            <span class="material-symbols-outlined" aria-hidden="true">close</span>
-          </button>
-        </div>
-
-        <div class="bg-surface-elevated border border-outline-subtle rounded-md p-gutter-md flex items-center justify-between gap-gutter-md">
-          <div class="flex flex-col gap-gutter-xs min-w-0">
-            <span id="pay-debtor-name" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Customer</span>
-            <span id="pay-debtor-meta" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted tabular-nums"></span>
-          </div>
-          <div class="flex flex-col items-end gap-gutter-xs shrink-0">
-            <span id="pay-debtor-unpaid" data-design-text-token="label-lg" class="font-label text-label-lg text-error tabular-nums">Unpaid KES 0</span>
-            <span id="pay-debtor-paid" data-design-text-token="label-md" class="font-label text-label-md text-win-green tabular-nums">Paid KES 0</span>
-          </div>
-        </div>
-
-        <form id="record-payment-form" class="flex flex-col gap-gutter-md">
-          <div class="flex flex-col gap-gutter-xs">
-            <label for="payment-amount" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Amount Received (KES)</label>
-            <input id="payment-amount" type="number" min="1" value="0" data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface tabular-nums focus:border-win-green focus:ring-0 focus:outline-none">
-          </div>
-
-          <div class="flex flex-col gap-gutter-xs">
-            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Payment Method</span>
-            <div class="grid grid-cols-2 gap-gutter-sm">
-              <button type="button" data-pay-method="Cash" aria-pressed="true" class="px-gutter-md py-gutter-sm rounded-DEFAULT bg-win-green-tint text-win-green border border-win-green">
-                <span data-design-text-token="label-md" class="font-label text-label-md">Cash</span>
-              </button>
-              <button type="button" data-pay-method="M-Pesa" aria-pressed="false" class="px-gutter-md py-gutter-sm rounded-DEFAULT bg-surface-elevated text-on-surface-muted border border-outline">
-                <span data-design-text-token="label-md" class="font-label text-label-md">M-Pesa</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="flex flex-col gap-gutter-xs">
-            <label for="payment-note" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Reference / Note</label>
-            <input id="payment-note" type="text" placeholder="e.g. Partial settlement" data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-subtle focus:border-win-green focus:ring-0 focus:outline-none">
-          </div>
-
-          <div class="pt-gutter-sm border-t border-outline-subtle flex items-center justify-between gap-gutter-md">
-            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Remaining Balance</span>
-            <span id="remaining-balance" data-design-text-token="metric-md" class="font-metric text-metric-md text-warning tabular-nums">KES 0</span>
-          </div>
-
-          <div class="grid grid-cols-2 gap-gutter-md">
-            <button type="button" id="record-payment-cancel" class="w-full inline-flex items-center justify-center bg-surface-elevated border border-outline text-on-surface px-gutter-lg py-gutter-md rounded-md hover:opacity-90 transition-opacity duration-state-change ease-state-change">
-              <span data-design-text-token="label-lg" class="font-label text-label-lg">Cancel</span>
-            </button>
-
-            <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-win-green text-on-win-green px-gutter-lg py-gutter-md rounded-md transition-opacity duration-state-change ease-state-change hover:opacity-90">
-              <span class="material-symbols-outlined" aria-hidden="true">payments</span>
-              <span data-design-text-token="label-lg" class="font-label text-label-lg">Confirm Payment</span>
-            </button>
-          </div>
-        </form>
       </section>
 
     </main>

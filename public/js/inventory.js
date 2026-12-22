@@ -5,7 +5,7 @@
    WIN BUSINESS SUITE — INVENTORY
    Black & Green Inventory Design
    Free-text categories
-   Existing APIs and functionality preserved
+   Standalone Edit Product page
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", initializeInventory);
@@ -16,33 +16,8 @@ document.addEventListener("DOMContentLoaded", initializeInventory);
 
 const elements = {
     search: document.getElementById("inventory-search"),
-
     productList: document.getElementById("inventory-list"),
     emptyState: document.getElementById("inventory-empty"),
-
-    editPanel: document.getElementById("edit-product-panel"),
-    editForm: document.getElementById("edit-product-form"),
-
-    editName: document.getElementById("edit-product-name"),
-    categoryInput: document.getElementById("edit-product-category"),
-
-    editStock: document.getElementById("edit-product-stock"),
-    editAlert: document.getElementById("edit-product-alert"),
-
-    buyingPrice: document.getElementById("edit-buying-price"),
-    sellingPrice: document.getElementById("edit-selling-price"),
-    profit: document.getElementById("edit-profit-per-unit"),
-
-    closeEdit: document.getElementById("edit-product-close"),
-    cancelEdit: document.getElementById("edit-product-cancel"),
-
-    stockMinus: document.getElementById("edit-stock-minus"),
-    stockPlus: document.getElementById("edit-stock-plus"),
-
-    saveEdit: document.querySelector(
-        '#edit-product-form button[type="submit"]'
-    ),
-
     stockValue: document.getElementById("inventory-stock-value"),
     lowStock: document.getElementById("inventory-low-stock")
 };
@@ -54,9 +29,7 @@ const elements = {
 let products = [];
 let categories = [];
 
-let editingProductId = null;
 let expandedProductId = null;
-
 let inventoryLoading = false;
 
 /* =========================================
@@ -200,20 +173,6 @@ function getProductCategoryName(product) {
         : "";
 }
 
-function setEditCategory(product) {
-    const categoryName = getProductCategoryName(product);
-
-    if (elements.categoryInput) {
-        elements.categoryInput.value = categoryName;
-    }
-}
-
-function getSelectedCategoryName() {
-    return String(
-        elements.categoryInput?.value || ""
-    ).trim();
-}
-
 /* =========================================
    LOAD PRODUCTS
 ========================================= */
@@ -301,7 +260,6 @@ function renderProducts() {
         const selling = Number(product.selling_price || 0);
 
         const stockValue = quantity * buying;
-
         const status = getStockStatus(product);
 
         const expanded =
@@ -466,254 +424,6 @@ function updateStatistics() {
 }
 
 /* =========================================
-   EDIT PRODUCT
-========================================= */
-
-function openEditPanel(product) {
-    if (!elements.editPanel) return;
-
-    editingProductId = Number(product.id);
-    expandedProductId = null;
-
-    if (elements.editName) {
-        elements.editName.value =
-            product.product_name || "";
-    }
-
-    setEditCategory(product);
-
-    if (elements.editStock) {
-        elements.editStock.value =
-            product.stock_quantity ?? 0;
-    }
-
-    if (elements.editAlert) {
-        elements.editAlert.value =
-            product.low_stock_level ?? 5;
-    }
-
-    if (elements.buyingPrice) {
-        elements.buyingPrice.value =
-            product.buying_price ?? 0;
-    }
-
-    if (elements.sellingPrice) {
-        elements.sellingPrice.value =
-            product.selling_price ?? 0;
-    }
-
-    updateProfitPreview();
-
-    elements.editPanel.hidden = false;
-
-    elements.editPanel.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-    });
-
-    renderProducts();
-}
-
-function closeEditPanel() {
-    editingProductId = null;
-
-    if (elements.editPanel) {
-        elements.editPanel.hidden = true;
-    }
-
-    elements.editForm?.reset();
-
-    updateProfitPreview();
-}
-
-function updateProfitPreview() {
-    const buying = Number(
-        elements.buyingPrice?.value || 0
-    );
-
-    const selling = Number(
-        elements.sellingPrice?.value || 0
-    );
-
-    if (!elements.profit) return;
-
-    elements.profit.textContent =
-        `KES ${formatMoney(selling - buying)}`;
-
-    elements.profit.classList.toggle(
-        "text-error",
-        selling < buying
-    );
-
-    elements.profit.classList.toggle(
-        "text-win-green",
-        selling >= buying
-    );
-}
-
-function adjustStock(amount) {
-    if (!elements.editStock) return;
-
-    const current = Number(
-        elements.editStock.value || 0
-    );
-
-    elements.editStock.value =
-        Math.max(0, current + amount);
-}
-
-/* =========================================
-   CATEGORY NAME TO CATEGORY ID
-   Reuse existing or create new category
-========================================= */
-
-async function getCategoryId(categoryName) {
-    const name = String(categoryName || "").trim();
-
-    if (!name) {
-        throw new Error("Please enter a category.");
-    }
-
-    if (name.length > 80) {
-        throw new Error(
-            "Category name cannot exceed 80 characters."
-        );
-    }
-
-    // Get the latest categories before checking.
-    await loadCategories();
-
-    const existingCategory = categories.find(category =>
-        String(category.name || "").trim().toLowerCase() ===
-        name.toLowerCase()
-    );
-
-    if (existingCategory) {
-        return String(existingCategory.id);
-    }
-
-    // Create a new business category.
-    const result = await apiRequest("/api/categories", {
-        method: "POST",
-        body: JSON.stringify({
-            name: name,
-            description: "",
-            icon: "📁",
-            parent_id: null
-        })
-    });
-
-    if (!result.category || !result.category.id) {
-        throw new Error(
-            "The new category could not be created."
-        );
-    }
-
-    categories.push(result.category);
-
-    return String(result.category.id);
-}
-
-/* =========================================
-   SAVE PRODUCT EDIT
-========================================= */
-
-async function saveProductChanges(event) {
-    event.preventDefault();
-
-    if (!editingProductId) return;
-
-    const product = products.find(item =>
-        Number(item.id) === editingProductId
-    );
-
-    if (!product) return;
-
-    const productName =
-        elements.editName?.value.trim() || "";
-
-    const categoryName = getSelectedCategoryName();
-
-    if (!productName) {
-        alert("Please enter the product name.");
-        return;
-    }
-
-    if (!categoryName) {
-        alert("Please enter a category.");
-        return;
-    }
-
-    const productData = {
-        product_name: productName,
-        description: product.description || "",
-
-        selling_price: elements.sellingPrice?.value,
-        buying_price: elements.buyingPrice?.value,
-
-        stock_quantity: elements.editStock?.value,
-        low_stock_level: elements.editAlert?.value
-    };
-
-    const numericFields = [
-        productData.selling_price,
-        productData.buying_price,
-        productData.stock_quantity,
-        productData.low_stock_level
-    ];
-
-    if (
-        numericFields.some(value =>
-            value === undefined ||
-            value === "" ||
-            !Number.isFinite(Number(value)) ||
-            Number(value) < 0
-        )
-    ) {
-        alert(
-            "Prices, stock and low stock alert must be valid non-negative numbers."
-        );
-        return;
-    }
-
-    if (elements.saveEdit) {
-        elements.saveEdit.disabled = true;
-    }
-
-    try {
-        // Reuse an existing category or create a new one.
-        const categoryId = await getCategoryId(categoryName);
-
-        productData.category_id = categoryId;
-
-        const result = await apiRequest(
-            `/api/inventory/${editingProductId}`,
-            {
-                method: "PUT",
-                body: JSON.stringify(productData)
-            }
-        );
-
-        closeEditPanel();
-
-        await loadProducts();
-
-        alert(
-            result.message ||
-            "Product updated successfully."
-        );
-
-    } catch (error) {
-        alert(error.message);
-
-    } finally {
-        if (elements.saveEdit) {
-            elements.saveEdit.disabled = false;
-        }
-    }
-}
-
-/* =========================================
    DELETE PRODUCT
 ========================================= */
 
@@ -739,13 +449,6 @@ async function deleteProduct(product, button) {
             Number(product.id)
         ) {
             expandedProductId = null;
-        }
-
-        if (
-            Number(editingProductId) ===
-            Number(product.id)
-        ) {
-            closeEditPanel();
         }
 
         await loadProducts();
@@ -794,7 +497,9 @@ function handleProductClick(event) {
     }
 
     if (action === "edit") {
-        openEditPanel(product);
+        window.location.href =
+            `/edit-product.html?id=${encodeURIComponent(id)}`;
+
         return;
     }
 
@@ -862,41 +567,6 @@ function bindEvents() {
         "click",
         handleProductClick
     );
-
-    elements.editForm?.addEventListener(
-        "submit",
-        saveProductChanges
-    );
-
-    elements.closeEdit?.addEventListener(
-        "click",
-        closeEditPanel
-    );
-
-    elements.cancelEdit?.addEventListener(
-        "click",
-        closeEditPanel
-    );
-
-    elements.stockMinus?.addEventListener(
-        "click",
-        () => adjustStock(-1)
-    );
-
-    elements.stockPlus?.addEventListener(
-        "click",
-        () => adjustStock(1)
-    );
-
-    elements.buyingPrice?.addEventListener(
-        "input",
-        updateProfitPreview
-    );
-
-    elements.sellingPrice?.addEventListener(
-        "input",
-        updateProfitPreview
-    );
 }
 
 /* =========================================
@@ -905,10 +575,6 @@ function bindEvents() {
 
 async function initializeInventory() {
     bindEvents();
-
-    if (elements.editPanel) {
-        elements.editPanel.hidden = true;
-    }
 
     try {
         await loadCategories();

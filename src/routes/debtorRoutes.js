@@ -1,4 +1,3 @@
-
 "use strict";
 
 const express = require("express");
@@ -541,7 +540,6 @@ router.post("/:id/transactions", async (req, res) => {
     const items = req.body.items;
     const notes = cleanText(req.body.notes, 1000);
 
-    // One fixed KSh discount applies to the entire transaction.
     const rawDiscount =
         req.body.discount_amount !== undefined
             ? req.body.discount_amount
@@ -563,7 +561,6 @@ router.post("/:id/transactions", async (req, res) => {
         });
     }
 
-    // Due date is optional. If provided, it must be a real YYYY-MM-DD date.
     const rawDueDate = req.body.due_date;
     let dueDate = null;
 
@@ -729,7 +726,6 @@ router.post("/:id/transactions", async (req, res) => {
             );
         }
 
-        // The final debt is the subtotal after subtracting the discount.
         const finalTotal = roundMoney(
             subtotal - discountAmount
         );
@@ -1055,7 +1051,6 @@ router.post("/:id/transactions", async (req, res) => {
 
 // ======================================================
 // RECORD DEBTOR PAYMENT
-// Existing customer-level payment workflow retained.
 // ======================================================
 
 router.post("/:id/payments", async (req, res) => {
@@ -1957,6 +1952,88 @@ router.get("/:id/history", async (req, res) => {
         res.status(500).json({
             success: false,
             message: "Could not load debtor history."
+        });
+    }
+});
+
+// ======================================================
+// DELETE DEBTOR
+// ======================================================
+
+router.delete("/:id", async (req, res) => {
+    const businessId = req.session.user.business_id;
+    const debtorId = validId(req.params.id);
+
+    if (!debtorId) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid debtor ID."
+        });
+    }
+
+    let transactionStarted = false;
+
+    try {
+        await run("BEGIN IMMEDIATE TRANSACTION");
+        transactionStarted = true;
+
+        const debtor = await getDebtorForUpdate(
+            businessId,
+            debtorId
+        );
+
+        if (!debtor) {
+            throw Object.assign(
+                new Error("Debtor not found."),
+                { statusCode: 404 }
+            );
+        }
+
+        const result = await run(
+            `DELETE FROM customers
+             WHERE id = ?
+               AND business_id = ?`,
+            [debtorId, businessId]
+        );
+
+        if (result.changes !== 1) {
+            throw Object.assign(
+                new Error("Debtor not found or already deleted."),
+                { statusCode: 404 }
+            );
+        }
+
+        await run("COMMIT");
+        transactionStarted = false;
+
+        return res.json({
+            success: true,
+            message: "Debtor deleted successfully.",
+            debtor_id: debtorId
+        });
+
+    } catch (error) {
+        if (transactionStarted) {
+            try {
+                await run("ROLLBACK");
+            } catch (rollbackError) {
+                console.error(
+                    "Delete debtor rollback error:",
+                    rollbackError.message
+                );
+            }
+        }
+
+        console.error(
+            "Delete debtor error:",
+            error.message
+        );
+
+        return res.status(error.statusCode || 500).json({
+            success: false,
+            message: error.statusCode
+                ? error.message
+                : "Could not delete this debtor. No changes were saved."
         });
     }
 });
