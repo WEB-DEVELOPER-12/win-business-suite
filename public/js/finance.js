@@ -1,4 +1,4 @@
-
+```javascript
 "use strict";
 
 /* =========================================
@@ -136,7 +136,6 @@ document.addEventListener("DOMContentLoaded", () => {
             const data = await apiRequest(`${API}/summary`);
             const summary = data.summary || {};
 
-            // Total income = sales revenue + additional income.
             const totalIncome =
                 Number(summary.sales_revenue || 0) +
                 Number(summary.other_income || 0);
@@ -180,7 +179,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 end_date: getKenyaToday(),
                 page: "1",
                 limit: "100",
-                status: "active"
+                status: "all"
             });
 
             const data = await apiRequest(
@@ -288,7 +287,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (!row) return;
 
-            // Keep the row's type synchronized with the transaction.
             row.dataset.type = isIncome ? "Income" : "Expense";
 
             const titleElement = row.querySelector("[data-cashflow-title]");
@@ -371,7 +369,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     /* =========================================
        REFRESH FUNCTION
-       Used by Finance pull-to-refresh.
     ========================================= */
 
     window.refreshFinance = async function () {
@@ -388,3 +385,4 @@ document.addEventListener("DOMContentLoaded", () => {
     updateTabs();
     window.refreshFinance();
 });
+```
