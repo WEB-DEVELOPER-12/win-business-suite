@@ -7,7 +7,6 @@
    V1:
    - Each card represents one debt transaction.
    - Payments and balances remain customer-level.
-   - Edit functionality removed.
    - Delete permanently removes the debtor.
    - Record Payment opens a separate page.
 ========================================= */
@@ -388,6 +387,10 @@ function setActionData(card, selector, debtorId) {
     }
 }
 
+/* =========================================
+   APPEND DEBTOR CARD
+========================================= */
+
 function appendDebtorCard(debtor, transaction) {
     const fragment = debtorTemplate.content.cloneNode(true);
 
@@ -426,14 +429,10 @@ function appendDebtorCard(debtor, transaction) {
         ? Number(transaction.id)
         : 0;
 
-    /* Card identity */
-
     card.dataset.status = isPaid ? "Paid" : "Unpaid";
     card.dataset.name = name.toLowerCase();
     card.dataset.debtorId = String(debtorId);
     card.dataset.transactionId = String(transactionId);
-
-    /* Main card information */
 
     setText(card, "[data-debtor-name]", name);
     setText(card, "[data-debtor-amount]", formatKES(transactionTotal));
@@ -463,8 +462,6 @@ function appendDebtorCard(debtor, transaction) {
         amountElement.classList.toggle("text-warning", !isPaid);
     }
 
-    /* Progress information */
-
     const progressLabel = card.querySelector(
         "[data-debtor-progress-label]"
     );
@@ -487,8 +484,6 @@ function appendDebtorCard(debtor, transaction) {
     if (progressBar) {
         progressBar.style.width = `${paidPercentage}%`;
     }
-
-    /* Transaction items */
 
     const itemsContainer = card.querySelector("[data-debtor-items]");
 
@@ -541,8 +536,6 @@ function appendDebtorCard(debtor, transaction) {
         }
     }
 
-    /* Transaction date and reference */
-
     const dateElement = card.querySelector("[data-debtor-date]");
 
     if (dateElement) {
@@ -551,13 +544,9 @@ function appendDebtorCard(debtor, transaction) {
             : transactionDate;
     }
 
-    /* Customer-level payment information */
-
     setText(card, "[data-debtor-paid]", formatKES(paid));
     setText(card, "[data-debtor-remaining]", formatKES(balance));
     setText(card, "[data-debtor-balance]", formatKES(balance));
-
-    /* Transaction note */
 
     const noteElement = card.querySelector("[data-debtor-note]");
 
@@ -570,24 +559,41 @@ function appendDebtorCard(debtor, transaction) {
         }
     }
 
-    /* Action buttons */
+    /* =====================================
+       ACTION BUTTONS
+    ===================================== */
 
     setActionData(card, '[data-action="payment"]', debtorId);
+    setActionData(card, '[data-action="call"]', debtorId);
     setActionData(card, '[data-action="whatsapp"]', debtorId);
     setActionData(card, '[data-action="delete"]', debtorId);
+
+    /* Record Payment: always clickable */
 
     const paymentButton = card.querySelector(
         '[data-action="payment"]'
     );
 
     if (paymentButton) {
-        paymentButton.disabled = balance <= 0;
+        paymentButton.disabled = false;
+        paymentButton.removeAttribute("aria-disabled");
+        paymentButton.title = "Record Payment";
+    }
 
-        if (balance <= 0) {
-            paymentButton.setAttribute("aria-disabled", "true");
-        } else {
-            paymentButton.removeAttribute("aria-disabled");
-        }
+    /* Call: enable when a phone number exists */
+
+    const phoneNumber = normalizePhone(debtor.phone);
+
+    const callButton = card.querySelector(
+        '[data-action="call"]'
+    );
+
+    if (callButton) {
+        callButton.disabled = false;
+        callButton.removeAttribute("aria-disabled");
+        callButton.title = phoneNumber
+            ? "Call debtor"
+            : "No phone number available";
     }
 
     /* WhatsApp */
@@ -596,16 +602,13 @@ function appendDebtorCard(debtor, transaction) {
         '[data-action="whatsapp"]'
     );
 
-    const phoneNumber = normalizePhone(debtor.phone);
-
     if (whatsappButton) {
         whatsappButton.disabled = !phoneNumber;
 
-        if (!phoneNumber) {
-            whatsappButton.setAttribute("aria-disabled", "true");
-        } else {
-            whatsappButton.removeAttribute("aria-disabled");
-        }
+        whatsappButton.setAttribute(
+            "aria-disabled",
+            phoneNumber ? "false" : "true"
+        );
     }
 
     /* Delete */
@@ -619,8 +622,6 @@ function appendDebtorCard(debtor, transaction) {
         deleteButton.removeAttribute("aria-disabled");
         deleteButton.title = "Delete debtor";
     }
-
-    /* Expandable details */
 
     const details = card.querySelector("[data-debtor-details]");
 
@@ -660,20 +661,9 @@ function initializeStatusTabs() {
                     active ? "true" : "false"
                 );
 
-                item.classList.toggle(
-                    "bg-win-green-tint",
-                    active
-                );
-
-                item.classList.toggle(
-                    "text-win-green",
-                    active
-                );
-
-                item.classList.toggle(
-                    "text-on-surface-muted",
-                    !active
-                );
+                item.classList.toggle("bg-win-green-tint", active);
+                item.classList.toggle("text-win-green", active);
+                item.classList.toggle("text-on-surface-muted", !active);
             });
 
             renderDebtors();
@@ -741,7 +731,7 @@ function closeDeleteConfirmation() {
 }
 
 /* =========================================
-   DELETE DEBTOR — BACKEND REQUEST
+   DELETE DEBTOR
 ========================================= */
 
 async function confirmDeleteDebtor() {
@@ -777,7 +767,6 @@ async function confirmDeleteDebtor() {
         );
 
         debtorTransactions.delete(debtorId);
-
         debtorPendingDeletion = null;
 
         if (deleteConfirm) {
@@ -796,7 +785,6 @@ async function confirmDeleteDebtor() {
 
     } catch (error) {
         console.error("Deleting debtor failed:", error);
-
         showNotice(error.message || "Could not delete this debtor.");
 
     } finally {
@@ -815,14 +803,7 @@ async function confirmDeleteDebtor() {
 
 function initializeDeleteConfirmation() {
     deleteYes?.addEventListener("click", confirmDeleteDebtor);
-
     deleteNo?.addEventListener("click", closeDeleteConfirmation);
-
-    deleteConfirm?.addEventListener("click", event => {
-        if (event.target === deleteConfirm) {
-            closeDeleteConfirmation();
-        }
-    });
 }
 
 /* =========================================
@@ -839,14 +820,10 @@ function initializeCardActions() {
 
         if (!card) return;
 
-        const debtorId = Number(card.dataset.debtorId);
-
         /* Expand / collapse card */
 
         if (toggleButton) {
-            const details = card.querySelector(
-                "[data-debtor-details]"
-            );
+            const details = card.querySelector("[data-debtor-details]");
 
             if (!details) return;
 
@@ -857,54 +834,70 @@ function initializeCardActions() {
                 details.hidden ? "false" : "true"
             );
 
-            const label = toggleButton.querySelector(
-                "[data-toggle-label]"
-            );
-
-            if (label) {
-                label.textContent = details.hidden
-                    ? "Details"
-                    : "Hide";
-            }
-
-            const icon = toggleButton.querySelector(
-                ".material-symbols-outlined"
-            );
-
-            if (icon) {
-                icon.textContent = details.hidden
-                    ? "expand_more"
-                    : "expand_less";
-            }
-
             return;
         }
 
-        if (!actionElement) return;
+        if (!actionElement || actionElement.disabled) return;
 
         const action = actionElement.dataset.action;
 
-        /* OPEN STANDALONE PAYMENT PAGE */
+        const debtorId = Number(
+            actionElement.dataset.debtorId ||
+            card.dataset.debtorId
+        );
+
+        if (!debtorId) {
+            showNotice("Could not identify this debtor.");
+            return;
+        }
+
+        /* Record Payment */
 
         if (action === "payment") {
-            if (!actionElement.disabled) {
-                window.location.href =
-                    `/record-payment.html?id=${encodeURIComponent(debtorId)}`;
-            }
+            event.preventDefault();
+            event.stopPropagation();
+
+            window.location.assign(
+                `/record-payment.html?id=${encodeURIComponent(debtorId)}`
+            );
 
             return;
         }
 
-        /* WHATSAPP */
+        /* Call */
 
-        if (action === "whatsapp") {
+        if (action === "call") {
+            event.preventDefault();
+            event.stopPropagation();
+
             const debtor = debtors.find(
                 item => getDebtorId(item) === debtorId
             );
 
-            if (!debtor) return;
+            const phone = String(debtor?.phone || "").trim();
+            const dialNumber = phone.replace(/[^\d+]/g, "");
 
-            const phoneNumber = normalizePhone(debtor.phone);
+            if (!dialNumber) {
+                showNotice("This debtor has no phone number.");
+                return;
+            }
+
+            window.location.href = `tel:${dialNumber}`;
+
+            return;
+        }
+
+        /* WhatsApp */
+
+        if (action === "whatsapp") {
+            event.preventDefault();
+            event.stopPropagation();
+
+            const debtor = debtors.find(
+                item => getDebtorId(item) === debtorId
+            );
+
+            const phoneNumber = normalizePhone(debtor?.phone);
 
             if (phoneNumber) {
                 window.open(
@@ -912,16 +905,20 @@ function initializeCardActions() {
                     "_blank",
                     "noopener,noreferrer"
                 );
+            } else {
+                showNotice("This debtor has no valid phone number.");
             }
 
             return;
         }
 
-        /* DELETE */
+        /* Delete */
 
         if (action === "delete") {
+            event.preventDefault();
+            event.stopPropagation();
+
             openDeleteConfirmation(debtorId);
-            return;
         }
     });
 }

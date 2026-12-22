@@ -4,8 +4,17 @@
 /* =========================================
    WIN BUSINESS SUITE — INVENTORY
    Black & Green Inventory Design
-   Free-text categories
-   Standalone Edit Product page
+
+   V1:
+   - View products
+   - Display actual stock quantities
+   - Search products
+   - Expand product details
+   - Sell Item
+   - Stock Value and Low Stock summaries
+   - Pull to refresh
+
+   No Edit or Delete functionality.
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", initializeInventory);
@@ -18,6 +27,7 @@ const elements = {
     search: document.getElementById("inventory-search"),
     productList: document.getElementById("inventory-list"),
     emptyState: document.getElementById("inventory-empty"),
+    template: document.getElementById("inventory-product-template"),
     stockValue: document.getElementById("inventory-stock-value"),
     lowStock: document.getElementById("inventory-low-stock")
 };
@@ -28,7 +38,6 @@ const elements = {
 
 let products = [];
 let categories = [];
-
 let expandedProductId = null;
 let inventoryLoading = false;
 
@@ -85,6 +94,22 @@ function getProductDate(product) {
     );
 }
 
+function getProductCategoryName(product) {
+    if (product.category_name) {
+        return String(product.category_name).trim();
+    }
+
+    const category = categories.find(item =>
+        String(item.id) === String(product.category_id)
+    );
+
+    return category?.name
+        ? String(category.name).trim()
+        : product.category
+            ? String(product.category).trim()
+            : "";
+}
+
 function getStockStatus(product) {
     const quantity = Number(product.stock_quantity || 0);
     const alertLevel = Number(product.low_stock_level || 0);
@@ -109,6 +134,14 @@ function getStockStatus(product) {
     };
 }
 
+function setText(root, selector, value) {
+    const element = root.querySelector(selector);
+
+    if (element) {
+        element.textContent = value;
+    }
+}
+
 /* =========================================
    API REQUEST
 ========================================= */
@@ -117,12 +150,10 @@ async function apiRequest(url, options = {}) {
     const response = await fetch(url, {
         credentials: "same-origin",
         ...options,
-
         headers: {
             ...(options.body
                 ? { "Content-Type": "application/json" }
                 : {}),
-
             ...(options.headers || {})
         }
     });
@@ -156,38 +187,10 @@ async function loadCategories() {
 }
 
 /* =========================================
-   CATEGORY HELPERS
-========================================= */
-
-function getProductCategoryName(product) {
-    if (product.category_name) {
-        return String(product.category_name).trim();
-    }
-
-    const category = categories.find(item =>
-        String(item.id) === String(product.category_id)
-    );
-
-    return category?.name
-        ? String(category.name).trim()
-        : "";
-}
-
-/* =========================================
    LOAD PRODUCTS
 ========================================= */
 
 async function loadProducts() {
-    if (elements.productList) {
-        elements.productList.hidden = false;
-
-        elements.productList.innerHTML = `
-            <p class="p-4 text-center text-on-surface-muted">
-                Loading products...
-            </p>
-        `;
-    }
-
     const result = await apiRequest("/api/inventory");
 
     products = Array.isArray(result.products)
@@ -208,6 +211,166 @@ async function loadProducts() {
 }
 
 /* =========================================
+   RENDER PRODUCT CARD
+========================================= */
+
+function createProductCard(product) {
+    if (!elements.template?.content) {
+        throw new Error(
+            "Inventory product template was not found."
+        );
+    }
+
+    const fragment = elements.template.content.cloneNode(true);
+
+    const card = fragment.querySelector("[data-inventory-card]");
+
+    if (!card) {
+        throw new Error(
+            "The product template is missing data-inventory-card."
+        );
+    }
+
+    const id = Number(product.id);
+    const quantity = Number(product.stock_quantity || 0);
+    const buying = Number(product.buying_price || 0);
+    const selling = Number(product.selling_price || 0);
+    const alertLevel = Number(product.low_stock_level || 0);
+
+    const category =
+        getProductCategoryName(product) || "Uncategorised";
+
+    const profit = selling - buying;
+    const status = getStockStatus(product);
+
+    const expanded =
+        Number(expandedProductId) === id;
+
+    card.dataset.productId = String(id);
+
+    const toggle = card.querySelector(
+        "[data-inventory-toggle]"
+    );
+
+    if (toggle) {
+        toggle.dataset.id = String(id);
+        toggle.setAttribute(
+            "aria-expanded",
+            String(expanded)
+        );
+    }
+
+    const initial = String(
+        product.product_name || "?"
+    ).trim().charAt(0).toUpperCase();
+
+    setText(card, "[data-inventory-initial]", initial);
+
+    setText(
+        card,
+        "[data-inventory-name]",
+        product.product_name || "Unnamed product"
+    );
+
+    setText(
+        card,
+        "[data-inventory-meta]",
+        category
+    );
+
+    // Display actual stock quantity.
+    setText(
+        card,
+        "[data-inventory-quantity]",
+        `${formatQuantity(quantity)} units`
+    );
+
+    setText(
+        card,
+        "[data-inventory-price]",
+        `KSh ${formatMoney(selling)}`
+    );
+
+    const statusLabel = card.querySelector(
+        "[data-inventory-status-label]"
+    );
+
+    if (statusLabel) {
+        statusLabel.textContent = status.label;
+        statusLabel.className =
+            `${statusLabel.className.replace(
+                /text-(error|warning|win-green)/g,
+                ""
+            )} ${status.className}`;
+    }
+
+    const stockBar = card.querySelector(
+        "[data-inventory-stock-bar]"
+    );
+
+    if (stockBar) {
+        stockBar.style.width =
+            quantity <= 0
+                ? "0%"
+                : quantity <= alertLevel
+                    ? "50%"
+                    : "100%";
+    }
+
+    const details = card.querySelector(
+        "[data-inventory-details]"
+    );
+
+    if (details) {
+        details.hidden = !expanded;
+        details.classList.toggle("hidden", !expanded);
+    }
+
+    setText(
+        card,
+        "[data-inventory-buying]",
+        `KSh ${formatMoney(buying)}`
+    );
+
+    setText(
+        card,
+        "[data-inventory-selling]",
+        `KSh ${formatMoney(selling)}`
+    );
+
+    setText(
+        card,
+        "[data-inventory-profit]",
+        `KSh ${formatMoney(profit)}`
+    );
+
+    setText(
+        card,
+        "[data-inventory-category]",
+        category
+    );
+
+    setText(
+        card,
+        "[data-inventory-alert]",
+        alertLevel > 0
+            ? `Low stock alert at ${formatQuantity(alertLevel)} units`
+            : "No low-stock alert set"
+    );
+
+    const sellButton = card.querySelector(
+        '[data-action="sell"]'
+    );
+
+    if (sellButton) {
+        sellButton.dataset.id = String(id);
+        sellButton.disabled = quantity <= 0;
+    }
+
+    return fragment;
+}
+
+/* =========================================
    RENDER PRODUCTS
 ========================================= */
 
@@ -223,20 +386,20 @@ function renderProducts() {
             product.product_name || ""
         ).toLowerCase();
 
-        const categoryName = String(
+        const category = String(
             getProductCategoryName(product) || "Uncategorised"
         ).toLowerCase();
 
         return name.includes(search) ||
-            categoryName.includes(search);
+            category.includes(search);
     });
 
     if (filteredProducts.length === 0) {
+        elements.productList.replaceChildren();
         elements.productList.hidden = true;
 
         if (elements.emptyState) {
             elements.emptyState.hidden = false;
-
             elements.emptyState.textContent =
                 search || products.length > 0
                     ? "No matching products found."
@@ -246,152 +409,18 @@ function renderProducts() {
         return;
     }
 
+    const fragment = document.createDocumentFragment();
+
+    filteredProducts.forEach(product => {
+        fragment.appendChild(createProductCard(product));
+    });
+
+    elements.productList.replaceChildren(fragment);
     elements.productList.hidden = false;
 
     if (elements.emptyState) {
         elements.emptyState.hidden = true;
     }
-
-    elements.productList.innerHTML = filteredProducts.map(product => {
-        const id = Number(product.id);
-
-        const quantity = Number(product.stock_quantity || 0);
-        const buying = Number(product.buying_price || 0);
-        const selling = Number(product.selling_price || 0);
-
-        const stockValue = quantity * buying;
-        const status = getStockStatus(product);
-
-        const expanded =
-            Number(expandedProductId) === id;
-
-        return `
-            <article
-                class="border-b border-outline-subtle last:border-b-0"
-                data-product-id="${id}">
-
-                <button
-                    type="button"
-                    data-action="toggle"
-                    data-id="${id}"
-                    aria-expanded="${expanded}"
-                    class="w-full flex items-center justify-between gap-3 px-3 py-4 text-left active:bg-surface-elevated transition-colors">
-
-                    <div class="min-w-0 flex-1">
-
-                        <h3 class="font-label text-body-md font-semibold text-on-surface truncate">
-                            ${escapeHTML(product.product_name)}
-                        </h3>
-
-                        <p class="mt-1 font-body text-label-sm text-on-surface-muted truncate">
-                            ${escapeHTML(getProductCategoryName(product) || "Uncategorised")}
-                        </p>
-
-                    </div>
-
-                    <div class="shrink-0 text-right">
-
-                        <p class="font-metric text-metric-md text-on-surface tabular-nums">
-                            ${formatQuantity(quantity)}
-                        </p>
-
-                        <p class="font-label text-label-sm ${status.className}">
-                            ${status.label}
-                        </p>
-
-                    </div>
-
-                    <span class="material-symbols-outlined text-on-surface-muted text-lg">
-                        ${expanded ? "expand_less" : "expand_more"}
-                    </span>
-
-                </button>
-
-                <div
-                    class="px-3 pb-4 ${expanded ? "" : "hidden"}"
-                    data-product-details>
-
-                    <div class="grid grid-cols-2 gap-3 rounded-md bg-surface-elevated p-3">
-
-                        <div>
-                            <p class="font-label text-label-sm text-on-surface-muted">
-                                Buying Price
-                            </p>
-
-                            <p class="mt-1 font-metric text-body-md text-on-surface">
-                                KSh ${formatMoney(buying)}
-                            </p>
-                        </div>
-
-                        <div>
-                            <p class="font-label text-label-sm text-on-surface-muted">
-                                Selling Price
-                            </p>
-
-                            <p class="mt-1 font-metric text-body-md text-on-surface">
-                                KSh ${formatMoney(selling)}
-                            </p>
-                        </div>
-
-                        <div>
-                            <p class="font-label text-label-sm text-on-surface-muted">
-                                Stock Value
-                            </p>
-
-                            <p class="mt-1 font-metric text-body-md text-on-surface">
-                                KSh ${formatMoney(stockValue)}
-                            </p>
-                        </div>
-
-                        <div>
-                            <p class="font-label text-label-sm text-on-surface-muted">
-                                Date Added
-                            </p>
-
-                            <p class="mt-1 font-body text-body-md text-on-surface">
-                                ${escapeHTML(formatDate(getProductDate(product)))}
-                            </p>
-                        </div>
-
-                    </div>
-
-                    <div class="flex items-center justify-center gap-8 pt-4">
-
-                        <button
-                            type="button"
-                            data-action="edit"
-                            data-id="${id}"
-                            class="inline-flex items-center gap-2 text-win-green font-label text-label-md">
-
-                            <span class="material-symbols-outlined">
-                                edit
-                            </span>
-
-                            Edit
-
-                        </button>
-
-                        <button
-                            type="button"
-                            data-action="delete"
-                            data-id="${id}"
-                            class="inline-flex items-center gap-2 text-error font-label text-label-md">
-
-                            <span class="material-symbols-outlined">
-                                delete
-                            </span>
-
-                            Delete
-
-                        </button>
-
-                    </div>
-
-                </div>
-
-            </article>
-        `;
-    }).join("");
 }
 
 /* =========================================
@@ -424,88 +453,50 @@ function updateStatistics() {
 }
 
 /* =========================================
-   DELETE PRODUCT
-========================================= */
-
-async function deleteProduct(product, button) {
-    const confirmed = confirm(
-        `Are you sure you want to delete ${product.product_name}?`
-    );
-
-    if (!confirmed) return;
-
-    button.disabled = true;
-
-    try {
-        const result = await apiRequest(
-            `/api/inventory/${product.id}`,
-            {
-                method: "DELETE"
-            }
-        );
-
-        if (
-            Number(expandedProductId) ===
-            Number(product.id)
-        ) {
-            expandedProductId = null;
-        }
-
-        await loadProducts();
-
-        alert(
-            result.message ||
-            "Product deleted successfully."
-        );
-
-    } catch (error) {
-        alert(error.message);
-
-    } finally {
-        button.disabled = false;
-    }
-}
-
-/* =========================================
    PRODUCT EVENTS
 ========================================= */
 
 function handleProductClick(event) {
-    const button = event.target.closest(
-        "button[data-action]"
+    const sellButton = event.target.closest(
+        'button[data-action="sell"]'
     );
 
-    if (!button) return;
+    if (sellButton) {
+        const id = Number(sellButton.dataset.id);
 
-    const action = button.dataset.action;
-    const id = Number(button.dataset.id);
+        const product = products.find(item =>
+            Number(item.id) === id
+        );
 
-    const product = products.find(item =>
-        Number(item.id) === id
-    );
+        if (!product) return;
 
-    if (!product) return;
+        if (Number(product.stock_quantity || 0) <= 0) {
+            alert("This product is out of stock.");
+            return;
+        }
 
-    if (action === "toggle") {
-        expandedProductId =
-            Number(expandedProductId) === id
-                ? null
-                : id;
-
-        renderProducts();
-        return;
-    }
-
-    if (action === "edit") {
         window.location.href =
-            `/edit-product.html?id=${encodeURIComponent(id)}`;
+            `/sell.html?productId=${encodeURIComponent(id)}`;
 
         return;
     }
 
-    if (action === "delete") {
-        deleteProduct(product, button);
-    }
+    const toggle = event.target.closest(
+        "[data-inventory-toggle]"
+    );
+
+    if (!toggle) return;
+
+    const id = Number(toggle.dataset.id);
+
+    if (!id) return;
+
+    expandedProductId =
+        Number(expandedProductId) === id
+            ? null
+            : id;
+
+    renderProducts();
 }
 
 /* =========================================
@@ -536,7 +527,9 @@ async function refreshInventory() {
 
 window.refreshInventory = refreshInventory;
 
-/* Support inventory:refresh event */
+/* =========================================
+   INVENTORY REFRESH EVENT
+========================================= */
 
 document.addEventListener(
     "inventory:refresh",
@@ -587,13 +580,13 @@ async function initializeInventory() {
         );
 
         if (elements.productList) {
-            elements.productList.hidden = false;
+            elements.productList.replaceChildren();
+            elements.productList.hidden = true;
+        }
 
-            elements.productList.innerHTML = `
-                <p class="p-4 text-center text-error">
-                    ${escapeHTML(error.message)}
-                </p>
-            `;
+        if (elements.emptyState) {
+            elements.emptyState.hidden = false;
+            elements.emptyState.textContent = error.message;
         }
     }
 }

@@ -5,6 +5,7 @@
    WIN BUSINESS SUITE — ADD SALE
    Single Product Sale
    Existing Backend Integration
+   Inventory → Sell Item Integration
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", initializeNewSale);
@@ -167,6 +168,27 @@ async function loadSaleData() {
 
         populateProducts();
         populateDebtors();
+
+        // Automatically select product sent from Inventory
+        const requestedProductId = Number(
+            new URLSearchParams(window.location.search).get("productId")
+        );
+
+        if (requestedProductId > 0) {
+            const requestedProduct = products.find(
+                product => product.id === requestedProductId
+            );
+
+            if (requestedProduct) {
+                elements.product.value = String(requestedProductId);
+                handleProductChange();
+            } else {
+                showMessage(
+                    "The requested product could not be found. Please select a product.",
+                    "error"
+                );
+            }
+        }
 
     } catch (error) {
         console.error("Add Sale loading error:", error);
@@ -682,11 +704,15 @@ function setSavingState(saving) {
         saving
     );
 
-    elements.submit.querySelector(
+    const buttonText = elements.submit.querySelector(
         "span:last-child"
-    ).textContent = saving
-        ? "Recording Sale..."
-        : "Record Sale";
+    );
+
+    if (buttonText) {
+        buttonText.textContent = saving
+            ? "Recording Sale..."
+            : "Record Sale";
+    }
 }
 
 /* =========================================

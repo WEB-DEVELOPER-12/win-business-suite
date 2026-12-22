@@ -129,6 +129,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     .win-ptr-spin {
       animation: win-ptr-spin 700ms linear infinite;
     }
+    [data-inventory-toggle] .inventory-chevron {
+      transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    [data-inventory-toggle][aria-expanded="true"] .inventory-chevron {
+      transform: rotate(180deg);
+    }
   </style>
 </head>
 <body class="bg-background text-on-background font-body antialiased">
@@ -168,8 +174,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <span data-design-text-token="label-lg" class="font-label text-label-lg">Add Product</span>
       </a>
 
-      <!-- Search & Product Category Filter -->
-      <section aria-label="Search and filter inventory" class="flex flex-col gap-gutter-sm">
+      <!-- Inventory Search -->
+      <section aria-label="Search inventory" class="flex flex-col gap-gutter-sm">
         <div class="relative flex items-center bg-surface border border-outline-subtle rounded-md px-gutter-md py-gutter-sm focus-within:border-win-green">
           <span class="material-symbols-outlined text-on-surface-muted mr-gutter-sm shrink-0" aria-hidden="true">search</span>
           <input id="inventory-search" type="search" placeholder="Search products..." aria-label="Search products" data-design-text-token="body-md" class="w-full bg-transparent border-0 p-0 font-body text-body-md text-on-surface placeholder:text-on-surface-subtle focus:ring-0 focus:outline-none">
@@ -178,81 +184,77 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <!-- Products & Stock Levels List -->
       <section aria-label="Products" class="flex flex-col gap-gutter-sm">
-        <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Products</h2>
-
-        <div id="inventory-list" hidden class="bg-surface border border-outline-subtle rounded-md divide-y divide-outline-subtle overflow-hidden"></div>
-
-        <p id="inventory-empty" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted text-center py-gutter-xl">No products added yet.</p>
-      </section>
-
-      <!-- Inline Edit Product Form (shown when Edit is clicked on an expanded product) -->
-      <section id="edit-product-panel" hidden aria-label="Edit Product" class="bg-surface border border-outline-subtle rounded-md p-gutter-lg flex flex-col gap-gutter-md">
-        <div class="flex items-center justify-between gap-gutter-md">
-          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Edit Product</h2>
-          <button type="button" id="edit-product-close" aria-label="Close edit product form" class="inline-flex items-center justify-center w-8 h-8 rounded-DEFAULT bg-surface-elevated border border-outline-subtle text-on-surface-muted hover:text-on-surface">
-            <span class="material-symbols-outlined" aria-hidden="true">close</span>
-          </button>
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Products</h2>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Tap a card for actions</span>
         </div>
 
-        <form id="edit-product-form" class="flex flex-col gap-gutter-md">
-          <div class="flex flex-col gap-gutter-xs">
-            <label for="edit-product-name" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Product Name</label>
-            <input id="edit-product-name" type="text" data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-win-green focus:ring-0 focus:outline-none">
-          </div>
+        <div id="inventory-list" hidden class="flex flex-col gap-gutter-sm"></div>
 
-          <div class="flex flex-col gap-gutter-xs">
-            <label for="edit-product-category" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Category</label>
-            <input id="edit-product-category" type="text" required placeholder="e.g. Electronics, Clothing, Food" data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-subtle focus:border-win-green focus:ring-0 focus:outline-none">
-          </div>
+        <template id="inventory-product-template">
+          <article data-inventory-card data-status="in-stock" class="bg-surface border border-outline-subtle rounded-md overflow-hidden">
+            <button type="button" data-inventory-toggle aria-expanded="false" class="w-full p-gutter-md flex flex-col gap-gutter-sm text-left">
+              <div class="flex items-center justify-between gap-gutter-sm w-full">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <div data-inventory-initial-wrap class="w-10 h-10 rounded-full bg-win-green-tint border border-outline-subtle flex items-center justify-center shrink-0">
+                    <span data-inventory-initial data-design-text-token="label-lg" class="font-label text-label-lg text-win-green">P</span>
+                  </div>
+                  <div class="flex flex-col gap-0.5 min-w-0">
+                    <span data-inventory-name data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate"></span>
+                    <div class="flex items-center gap-1.5 min-w-0 text-on-surface-muted">
+                      <span data-inventory-meta data-design-text-token="label-sm" class="font-label text-label-sm truncate"></span>
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm shrink-0" aria-hidden="true">·</span>
+                      <span data-inventory-quantity data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums shrink-0">0 units</span>
+                    </div>
+                  </div>
+                </div>
 
-          <div class="grid grid-cols-2 gap-gutter-md">
-            <div class="flex flex-col gap-gutter-xs">
-              <label for="edit-product-stock" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Current Stock</label>
-              <div class="flex items-center bg-surface-elevated border border-outline rounded-DEFAULT overflow-hidden">
-                <button type="button" id="edit-stock-minus" aria-label="Decrease stock" class="px-gutter-md py-gutter-sm text-on-surface-muted hover:text-on-surface">
-                  <span class="material-symbols-outlined" aria-hidden="true">remove</span>
-                </button>
-                <input id="edit-product-stock" type="number" min="0" value="0" data-design-text-token="body-md" class="w-full bg-transparent border-0 p-0 text-center font-body text-body-md text-on-surface tabular-nums focus:ring-0 focus:outline-none">
-                <button type="button" id="edit-stock-plus" aria-label="Increase stock" class="px-gutter-md py-gutter-sm text-on-surface-muted hover:text-on-surface">
-                  <span class="material-symbols-outlined" aria-hidden="true">add</span>
+                <div class="flex items-center gap-gutter-xs shrink-0">
+                  <div class="flex flex-col items-end gap-0.5">
+                    <span data-inventory-price data-design-text-token="label-lg" class="font-metric text-label-lg text-on-surface tabular-nums">KES 0</span>
+                    <span data-inventory-status-label data-design-text-token="label-sm" class="font-label text-label-sm text-win-green">In stock</span>
+                  </div>
+                  <span class="material-symbols-outlined inventory-chevron text-on-surface-muted" aria-hidden="true">expand_more</span>
+                </div>
+              </div>
+
+              <div class="w-full h-1 bg-surface-elevated rounded-full overflow-hidden">
+                <div data-inventory-stock-bar class="h-full bg-win-green rounded-full" style="width: 0%;"></div>
+              </div>
+            </button>
+
+            <div data-inventory-details hidden class="px-gutter-md pb-gutter-md pt-gutter-sm border-t border-outline-subtle flex flex-col gap-gutter-md">
+              <div class="grid grid-cols-3 gap-gutter-sm">
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Buying</span>
+                  <span data-inventory-buying data-design-text-token="label-md" class="font-metric text-label-md text-on-surface tabular-nums">KES 0</span>
+                </div>
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Selling</span>
+                  <span data-inventory-selling data-design-text-token="label-md" class="font-metric text-label-md text-on-surface tabular-nums">KES 0</span>
+                </div>
+                <div class="flex flex-col items-end gap-0.5 min-w-0">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Profit</span>
+                  <span data-inventory-profit data-design-text-token="label-md" class="font-metric text-label-md text-win-green tabular-nums">+KES 0</span>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-gutter-sm text-on-surface-muted">
+                <span data-inventory-category data-design-text-token="label-sm" class="font-label text-label-sm"></span>
+                <span data-inventory-alert data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums"></span>
+              </div>
+
+              <div class="flex items-center gap-gutter-xs pt-gutter-xs border-t border-outline-subtle">
+                <button type="button" data-action="sell" class="flex-1 inline-flex items-center justify-center gap-1.5 bg-win-green-tint text-win-green px-gutter-md py-gutter-sm rounded-DEFAULT">
+                  <span class="material-symbols-outlined text-lg" aria-hidden="true">point_of_sale</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Sell Item</span>
                 </button>
               </div>
             </div>
+          </article>
+        </template>
 
-            <div class="flex flex-col gap-gutter-xs">
-              <label for="edit-product-alert" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Low Stock Alert</label>
-              <input id="edit-product-alert" type="number" min="0" value="5" data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface tabular-nums focus:border-win-green focus:ring-0 focus:outline-none">
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-gutter-md">
-            <div class="flex flex-col gap-gutter-xs">
-              <label for="edit-buying-price" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Buying Price (KES)</label>
-              <input id="edit-buying-price" type="number" min="0" value="0" data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface tabular-nums focus:border-win-green focus:ring-0 focus:outline-none">
-            </div>
-
-            <div class="flex flex-col gap-gutter-xs">
-              <label for="edit-selling-price" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Selling Price (KES)</label>
-              <input id="edit-selling-price" type="number" min="0" value="0" data-design-text-token="body-md" class="w-full bg-surface-elevated border border-outline rounded-DEFAULT px-gutter-md py-gutter-sm font-body text-body-md text-on-surface tabular-nums focus:border-win-green focus:ring-0 focus:outline-none">
-            </div>
-          </div>
-
-          <div class="pt-gutter-sm border-t border-outline-subtle flex items-center justify-between gap-gutter-md">
-            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Profit per Unit</span>
-            <span id="edit-profit-per-unit" data-design-text-token="metric-md" class="font-metric text-metric-md text-win-green tabular-nums">KES 0</span>
-          </div>
-
-          <div class="grid grid-cols-2 gap-gutter-md">
-            <button type="button" id="edit-product-cancel" class="w-full inline-flex items-center justify-center bg-surface-elevated border border-outline text-on-surface px-gutter-lg py-gutter-md rounded-md hover:opacity-90 transition-opacity duration-state-change ease-state-change">
-              <span data-design-text-token="label-lg" class="font-label text-label-lg">Cancel</span>
-            </button>
-
-            <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-win-green text-on-win-green px-gutter-lg py-gutter-md rounded-md transition-opacity duration-state-change ease-state-change hover:opacity-90">
-              <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
-              <span data-design-text-token="label-lg" class="font-label text-label-lg">Save Changes</span>
-            </button>
-          </div>
-        </form>
+        <p id="inventory-empty" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted text-center py-gutter-xl">No products added yet.</p>
       </section>
 
     </main>

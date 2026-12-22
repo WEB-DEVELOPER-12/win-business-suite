@@ -1,0 +1,323 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Overview — WIN Business Suite</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#000000',
+        'on-background': '#FFFFFF',
+        'surface': '#101010',
+        'on-surface': '#FFFFFF',
+        'surface-elevated': '#1C1B1B',
+        'on-surface-elevated': '#E5E2E1',
+        'surface-inactive': '#161616',
+        'on-surface-muted': '#929090',
+        'on-surface-subtle': '#787776',
+        'win-green': '#00C98B',
+        'on-win-green': '#002113',
+        'win-green-tint': '#003824',
+        'outline': '#313030',
+        'outline-subtle': '#1C1B1B',
+        'warning': '#FFB693',
+        'on-warning': '#351000',
+        'error': '#FF5449',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'metric': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'metric-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'metric-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    @view-transition { navigation: auto; }
+    @keyframes win-page-enter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .win-page-content {
+      animation: win-page-enter 200ms cubic-bezier(0.2, 0, 0, 1) both;
+      transition: opacity 140ms ease-out, transform 140ms ease-out;
+    }
+    .win-page-content.is-leaving {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+    [data-component-id="tabs-with-icon"] [role="tab"] {
+      transition: color 120ms ease-out, transform 120ms ease-out;
+    }
+    [data-component-id="tabs-with-icon"] [role="tab"]:active {
+      transform: scale(0.94);
+    }
+    [data-component-id="tabs-with-icon"] [role="tab"] .material-symbols-outlined {
+      transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    [data-component-id="tabs-with-icon"] [role="tab"][aria-selected="true"] .material-symbols-outlined {
+      transform: translateY(-1px) scale(1.08);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+
+  <div class="min-h-[884px] bg-background text-on-background flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Page Heading & Settings Trigger -->
+    <header class="win-page-content px-page-margin pt-gutter-lg pb-gutter-md flex items-center justify-between gap-gutter-md">
+      <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-background">Overview</h1>
+
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <a href="../notifications/Notifications.html" aria-label="Notifications" class="relative w-9 h-9 rounded-DEFAULT bg-surface border border-outline-subtle text-on-surface-muted hover:text-on-surface hover:border-outline flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+        </a>
+
+        <a href="/settings.html" aria-label="Settings" class="w-9 h-9 rounded-DEFAULT bg-surface border border-outline-subtle text-on-surface-muted hover:text-on-surface hover:border-outline flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined" aria-hidden="true">settings</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Business Overview Section -->
+    <main class="win-page-content px-page-margin flex-1 flex flex-col gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Business Overview</h2>
+
+        <section aria-label="Business Overview" class="grid grid-cols-2 items-stretch gap-gutter-md">
+
+          <!-- Sales Summary Card -->
+          <a href="/sales.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface border border-outline-subtle rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full transition-colors duration-state-change ease-state-change hover:border-outline">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-muted">Sales</h3>
+              <span class="w-8 h-8 rounded-DEFAULT bg-win-green-tint text-win-green flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined" aria-hidden="true">point_of_sale</span>
+              </span>
+            </header>
+            <div class="flex flex-col gap-gutter-xs">
+              <p data-design-text-token="metric-lg" class="font-metric text-metric-lg text-win-green tabular-nums">KES 0</p>
+              <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Today&#39;s Sales</p>
+            </div>
+          </a>
+
+          <!-- Debt Summary Card -->
+          <a href="/debtors.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface border border-outline-subtle rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full transition-colors duration-state-change ease-state-change hover:border-outline">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-muted">Debt</h3>
+              <span class="w-8 h-8 rounded-DEFAULT bg-surface-elevated text-on-surface-muted flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined" aria-hidden="true">receipt_long</span>
+              </span>
+            </header>
+            <div class="flex flex-col gap-gutter-xs">
+              <p data-design-text-token="metric-lg" class="font-metric text-metric-lg text-on-surface tabular-nums">KES 0</p>
+              <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Outstanding Debt</p>
+            </div>
+          </a>
+
+          <!-- Finance Summary Card -->
+          <a href="/finance.html" data-component-id="card-interactive" data-component-variant="interactive" data-component-type="card" class="bg-surface border border-outline-subtle rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full transition-colors duration-state-change ease-state-change hover:border-outline">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-muted">Finance</h3>
+              <span class="w-8 h-8 rounded-DEFAULT bg-win-green-tint text-win-green flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined" aria-hidden="true">account_balance_wallet</span>
+              </span>
+            </header>
+            <div class="flex flex-col gap-gutter-xs">
+              <p data-design-text-token="metric-lg" class="font-metric text-metric-lg text-win-green tabular-nums">KES 0</p>
+              <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Finance summary</p>
+            </div>
+          </a>
+
+          <!-- Inventory Summary Card -->
+          <a href="/inventory.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface border border-outline-subtle rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full transition-colors duration-state-change ease-state-change hover:border-outline">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-muted">Inventory</h3>
+              <span class="w-8 h-8 rounded-DEFAULT bg-surface-elevated text-on-surface-muted flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined" aria-hidden="true">inventory_2</span>
+              </span>
+            </header>
+            <div class="flex flex-col gap-gutter-xs">
+              <p data-design-text-token="metric-lg" class="font-metric text-metric-lg text-on-surface tabular-nums">KES 0</p>
+              <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Inventory summary</p>
+            </div>
+          </a>
+
+        </section>
+      </div>
+
+      <!-- Quick Actions Section -->
+      <section aria-label="Quick Actions" class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Quick Actions</h2>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <a href="/sell.html" class="bg-win-green text-on-win-green rounded-md px-gutter-md py-gutter-md flex items-center gap-gutter-sm transition-opacity duration-state-change ease-state-change hover:opacity-90">
+            <span class="material-symbols-outlined shrink-0" aria-hidden="true">add_circle</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Add Sale</span>
+          </a>
+
+          <a href="/add-product.html" class="bg-surface border border-outline-subtle hover:border-outline text-on-surface rounded-md px-gutter-md py-gutter-md flex items-center gap-gutter-sm transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">inventory_2</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Add Product</span>
+          </a>
+
+          <a href="/add-debtor.html" class="bg-surface border border-outline-subtle hover:border-outline text-on-surface rounded-md px-gutter-md py-gutter-md flex items-center gap-gutter-sm transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-warning shrink-0" aria-hidden="true">receipt_long</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Add Debt</span>
+          </a>
+
+          <a href="/add-expense.html" class="bg-surface border border-outline-subtle hover:border-outline text-on-surface rounded-md px-gutter-md py-gutter-md flex items-center gap-gutter-sm transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-error shrink-0" aria-hidden="true">north_east</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Add Expense</span>
+          </a>
+
+          <a href="/add-income.html" class="bg-surface border border-outline-subtle hover:border-outline text-on-surface rounded-md px-gutter-md py-gutter-md flex items-center gap-gutter-sm transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">south_west</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Add Income</span>
+          </a>
+
+          <a href="/view-reports.html" class="bg-surface border border-outline-subtle hover:border-outline text-on-surface rounded-md px-gutter-md py-gutter-md flex items-center gap-gutter-sm transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-on-surface-muted shrink-0" aria-hidden="true">bar_chart</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">View Report</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- WIN AI Icon Positioned Above Bottom Navigation (Reserved for Future Version) -->
+    <div class="fixed bottom-20 right-page-margin z-20">
+      <div data-component-id="badge-status-inactive" data-component-type="badge" data-component-variant="status" role="button" aria-disabled="true" aria-label="WIN AI reserved for future version" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-win-green text-on-win-green cursor-not-allowed select-none">
+        <span class="material-symbols-outlined text-on-win-green" aria-hidden="true">auto_awesome</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-win-green">WIN AI</span>
+      </div>
+    </div>
+
+    <!-- Fixed Bottom Navigation (Exactly Five Modules) -->
+    <nav aria-label="Primary modules" data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon" class="fixed bottom-0 left-0 right-0 z-30 bg-surface border-t border-outline-subtle px-gutter-xs py-gutter-sm">
+      <div role="tablist" aria-label="Primary modules" class="grid grid-cols-5 items-center">
+        <a href="/dashboard.html" role="tab" id="tab-overview" aria-selected="true" tabindex="0" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-win-green">
+          <span class="material-symbols-outlined" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Overview</span>
+        </a>
+
+        <a href="/sales.html" role="tab" id="tab-sales" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-muted">
+          <span class="material-symbols-outlined" aria-hidden="true">point_of_sale</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Sales</span>
+        </a>
+
+        <a href="/inventory.html" role="tab" id="tab-inventory" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-muted">
+          <span class="material-symbols-outlined" aria-hidden="true">inventory_2</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Inventory</span>
+        </a>
+
+        <a href="/debtors.html" role="tab" id="tab-debtors" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-muted">
+          <span class="material-symbols-outlined" aria-hidden="true">group</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Debtors</span>
+        </a>
+
+        <a href="/finance.html" role="tab" id="tab-finance" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-muted">
+          <span class="material-symbols-outlined" aria-hidden="true">account_balance_wallet</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Finance</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      var navTabs = document.querySelectorAll('[data-component-id="tabs-with-icon"] [role="tab"]');
+      var contentEls = document.querySelectorAll('.win-page-content');
+      navTabs.forEach(function (tab) {
+        tab.addEventListener('click', function (e) {
+          var href = tab.getAttribute('href');
+          if (!href || tab.getAttribute('aria-selected') === 'true') {
+            e.preventDefault();
+            return;
+          }
+          e.preventDefault();
+          navTabs.forEach(function (t) {
+            var active = t === tab;
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+            t.classList.toggle('text-win-green', active);
+            t.classList.toggle('text-on-surface-muted', !active);
+          });
+          contentEls.forEach(function (el) {
+            el.classList.add('is-leaving');
+          });
+          setTimeout(function () {
+            window.location.href = href;
+          }, 130);
+        });
+      });
+    })();
+  </script>
+
+  <script src="/js/dashboard.js"></script>
+
+
+
+</body></html>
