@@ -2,12 +2,24 @@
 "use strict";
 
 const express = require("express");
+const crypto = require("crypto");
 const pool = require("../config/postgresDatabase");
 const requireAuth = require("../middleware/requireAuth");
+
+const {
+    initializeTransaction,
+    verifyTransaction
+} = require("../services/paystackService");
 
 const router = express.Router();
 
 router.use(requireAuth);
+
+const PLANS = {
+    monthly: 1000,
+    annual: 10000
+};
+
 
 // GET CURRENT BUSINESS SUBSCRIPTION
 router.get("/", async (req, res) => {
@@ -27,17 +39,15 @@ router.get("/", async (req, res) => {
                 CASE
                     WHEN status = 'trial'
                          AND (
-                             NULLIF(trial_ends_at::text, '') IS NULL
-                             OR NULLIF(trial_ends_at::text, '')::timestamptz
-                                <= CURRENT_TIMESTAMP
+                            trial_ends_at IS NULL
+                            OR trial_ends_at <= CURRENT_TIMESTAMP
                          )
                     THEN 'expired'
 
                     WHEN status = 'active'
                          AND (
-                             NULLIF(current_period_end::text, '') IS NULL
-                             OR NULLIF(current_period_end::text, '')::timestamptz
-                                <= CURRENT_TIMESTAMP
+                            current_period_end IS NULL
+                            OR current_period_end <= CURRENT_TIMESTAMP
                          )
                     THEN 'expired'
 
@@ -46,22 +56,20 @@ router.get("/", async (req, res) => {
 
                 CASE
                     WHEN status = 'trial'
-                         AND NULLIF(trial_ends_at::text, '') IS NOT NULL
+                         AND trial_ends_at IS NOT NULL
                     THEN GREATEST(
                         0,
                         FLOOR(EXTRACT(EPOCH FROM (
-                            NULLIF(trial_ends_at::text, '')::timestamptz
-                            - CURRENT_TIMESTAMP
+                            trial_ends_at - CURRENT_TIMESTAMP
                         )))::integer
                     )
 
                     WHEN status = 'active'
-                         AND NULLIF(current_period_end::text, '') IS NOT NULL
+                         AND current_period_end IS NOT NULL
                     THEN GREATEST(
                         0,
                         FLOOR(EXTRACT(EPOCH FROM (
-                            NULLIF(current_period_end::text, '')::timestamptz
-                            - CURRENT_TIMESTAMP
+                            current_period_end - CURRENT_TIMESTAMP
                         )))::integer
                     )
 
@@ -85,26 +93,18 @@ router.get("/", async (req, res) => {
 
         const currentStatus = subscription.current_status;
 
-        const isViewOnly = currentStatus === "expired";
-
         return res.json({
             success: true,
             subscription: {
                 business_id: subscription.business_id,
                 plan_name: subscription.plan_name,
                 status: currentStatus,
-
-                is_view_only: isViewOnly,
-
+                is_view_only: currentStatus === "expired",
                 trial_started_at: subscription.trial_started_at,
                 trial_ends_at: subscription.trial_ends_at,
-
                 current_period_start: subscription.current_period_start,
                 current_period_end: subscription.current_period_end,
-
-                remaining_seconds: Number(
-                    subscription.remaining_seconds
-                )
+                remaining_seconds: Number(subscription.remaining_seconds)
             }
         });
 
@@ -118,6 +118,7 @@ router.get("/", async (req, res) => {
     }
 });
 
+
 // START THE 7-DAY FREE TRIAL
 router.post("/start-trial", async (req, res) => {
     const businessId = req.session.user.business_id;
@@ -127,10 +128,8 @@ router.post("/start-trial", async (req, res) => {
             `UPDATE subscriptions
              SET
                 status = 'trial',
-                trial_started_at = CURRENT_TIMESTAMP::text,
-                trial_ends_at = (
-                    CURRENT_TIMESTAMP + INTERVAL '7 days'
-                )::text
+                trial_started_at = CURRENT_TIMESTAMP,
+                trial_ends_at = CURRENT_TIMESTAMP + INTERVAL '7 days'
              WHERE business_id = $1
                AND status = 'pending'
                AND trial_started_at IS NULL
@@ -178,6 +177,369 @@ router.post("/start-trial", async (req, res) => {
         });
     }
 });
+
+
+// INITIALIZE PAYSTACK CHECKOUT
+router.post("/paystack/initialize", async (req, res) => {
+    const businessId = req.session.user.business_id;
+    const userId = req.session.user.id;
+    const billingCycle = req.body.billing_cycle;
+
+    if (!PLANS[billingCycle]) {
+        return res.status(400).json({
+            success: false,
+            message: "Please select a valid billing cycle."
+        });
+    }
+
+    const amount = PLANS[billingCycle];
+    const reference = `WIN-${Date.now()}-${crypto.randomUUID()}`;
+
+    try {
+        const userResult = await pool.query(
+            `SELECT email
+             FROM users
+             WHERE id = $1
+             LIMIT 1`,
+            [userId]
+        );
+
+        const email = userResult.rows[0]?.email;
+
+        if (!email) {
+            return res.status(400).json({
+                success: false,
+                message: "A valid account email is required for payment."
+            });
+        }
+
+        const appUrl = process.env.APP_URL;
+
+        if (!appUrl) {
+            return res.status(500).json({
+                success: false,
+                message: "Payment callback URL is not configured."
+            });
+        }
+
+        // RETURN CUSTOMER TO SUBSCRIPTION PAGE AFTER CHECKOUT
+        const callbackUrl =
+            `${appUrl.replace(/\/+$/, "")}/subscription.html?payment=paystack`;
+
+        const payment = await initializeTransaction({
+            email,
+            amount,
+            reference,
+            callbackUrl,
+            metadata: {
+                business_id: String(businessId),
+                user_id: String(userId),
+                billing_cycle: billingCycle,
+                plan_name: "WIN Pro"
+            }
+        });
+
+        if (!payment || payment.status !== true || !payment.data) {
+            console.error("Paystack initialization failed:", payment);
+
+            return res.status(502).json({
+                success: false,
+                message: "Could not initialize your payment. Please try again."
+            });
+        }
+
+        const authorizationUrl = payment.data.authorization_url;
+        const accessCode = payment.data.access_code;
+
+        if (!authorizationUrl) {
+            return res.status(502).json({
+                success: false,
+                message: "Paystack did not return a checkout link."
+            });
+        }
+
+        await pool.query(
+            `INSERT INTO paystack_transactions (
+                business_id,
+                user_id,
+                billing_cycle,
+                amount,
+                currency,
+                reference,
+                access_code,
+                authorization_url,
+                status
+            )
+            VALUES ($1, $2, $3, $4, 'KES', $5, $6, $7, 'pending')`,
+            [
+                businessId,
+                userId,
+                billingCycle,
+                amount,
+                reference,
+                accessCode || null,
+                authorizationUrl
+            ]
+        );
+
+        return res.status(201).json({
+            success: true,
+            message: "Payment initialized successfully.",
+            reference,
+            authorization_url: authorizationUrl,
+            access_code: accessCode || null,
+            amount,
+            currency: "KES",
+            billing_cycle: billingCycle
+        });
+
+    } catch (error) {
+        console.error("Paystack initialization error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Could not initialize your payment."
+        });
+    }
+});
+
+
+// VERIFY PAYSTACK PAYMENT AND ACTIVATE WIN PRO
+router.post("/paystack/verify", async (req, res) => {
+    const reference = String(req.body.reference || "").trim();
+
+    if (!reference || reference.length > 100) {
+        return res.status(400).json({
+            success: false,
+            message: "A valid payment reference is required."
+        });
+    }
+
+    try {
+        const paymentResult = await pool.query(
+            `SELECT *
+             FROM paystack_transactions
+             WHERE reference = $1
+               AND business_id = $2
+             LIMIT 1`,
+            [reference, req.session.user.business_id]
+        );
+
+        const transaction = paymentResult.rows[0];
+
+        if (!transaction) {
+            return res.status(404).json({
+                success: false,
+                message: "Payment transaction could not be found."
+            });
+        }
+
+        if (transaction.status === "success") {
+            return res.json({
+                success: true,
+                message: "This payment has already been verified.",
+                already_verified: true,
+                reference
+            });
+        }
+
+        if (transaction.status !== "pending") {
+            return res.status(409).json({
+                success: false,
+                message: "This payment is no longer pending."
+            });
+        }
+
+        const verification = await verifyTransaction(reference);
+
+        if (
+            !verification ||
+            verification.status !== true ||
+            !verification.data
+        ) {
+            return res.status(502).json({
+                success: false,
+                message: "Could not verify payment with Paystack."
+            });
+        }
+
+        const verifiedPayment = verification.data;
+
+        const expectedAmount = Number(transaction.amount) * 100;
+        const actualAmount = Number(verifiedPayment.amount);
+
+        const paymentIsValid =
+            verifiedPayment.status === "success" &&
+            verifiedPayment.reference === reference &&
+            verifiedPayment.currency === "KES" &&
+            actualAmount === expectedAmount;
+
+        if (!paymentIsValid) {
+            // Do not mark pending or abandoned transactions as failed.
+            // Only mark a confirmed Paystack failure as failed.
+            if (verifiedPayment.status === "failed") {
+                await pool.query(
+                    `UPDATE paystack_transactions
+                     SET
+                        status = 'failed',
+                        gateway_response = $1,
+                        updated_at = CURRENT_TIMESTAMP
+                     WHERE reference = $2
+                       AND business_id = $3
+                       AND status = 'pending'`,
+                    [
+                        String(
+                            verifiedPayment.gateway_response ||
+                            "Payment failed"
+                        ),
+                        reference,
+                        req.session.user.business_id
+                    ]
+                );
+            }
+
+            return res.status(400).json({
+                success: false,
+                message: verifiedPayment.status === "success"
+                    ? "Payment details did not match the expected amount or currency."
+                    : "Payment has not been completed successfully."
+            });
+        }
+
+        const client = await pool.connect();
+
+        try {
+            await client.query("BEGIN");
+
+            const lockedResult = await client.query(
+                `SELECT *
+                 FROM paystack_transactions
+                 WHERE reference = $1
+                   AND business_id = $2
+                 FOR UPDATE`,
+                [reference, req.session.user.business_id]
+            );
+
+            const lockedTransaction = lockedResult.rows[0];
+
+            if (!lockedTransaction) {
+                await client.query("ROLLBACK");
+
+                return res.status(404).json({
+                    success: false,
+                    message: "Payment transaction could not be found."
+                });
+            }
+
+            if (lockedTransaction.status === "success") {
+                await client.query("COMMIT");
+
+                return res.json({
+                    success: true,
+                    message: "This payment has already been verified.",
+                    already_verified: true,
+                    reference
+                });
+            }
+
+            if (lockedTransaction.status !== "pending") {
+                await client.query("ROLLBACK");
+
+                return res.status(409).json({
+                    success: false,
+                    message: "This payment is no longer pending."
+                });
+            }
+
+            const subscriptionResult = await client.query(
+                `UPDATE subscriptions
+                 SET
+                    plan_name = 'WIN Pro',
+                    status = 'active',
+                    billing_cycle = $1,
+                    activation_type = 'paystack',
+
+                    current_period_start = CASE
+                        WHEN status = 'active'
+                             AND current_period_end > CURRENT_TIMESTAMP
+                        THEN current_period_start
+                        ELSE CURRENT_TIMESTAMP
+                    END,
+
+                    current_period_end =
+                        GREATEST(
+                            COALESCE(current_period_end, CURRENT_TIMESTAMP),
+                            CURRENT_TIMESTAMP
+                        )
+                        + CASE
+                            WHEN $1 = 'annual'
+                            THEN INTERVAL '1 year'
+                            ELSE INTERVAL '1 month'
+                          END,
+
+                    updated_at = CURRENT_TIMESTAMP
+
+                 WHERE business_id = $2
+                 RETURNING
+                    business_id,
+                    plan_name,
+                    status,
+                    billing_cycle,
+                    current_period_start,
+                    current_period_end`,
+                [
+                    lockedTransaction.billing_cycle,
+                    lockedTransaction.business_id
+                ]
+            );
+
+            if (subscriptionResult.rowCount === 0) {
+                throw new Error("Subscription record was not found.");
+            }
+
+            await client.query(
+                `UPDATE paystack_transactions
+                 SET
+                    status = 'success',
+                    gateway_response = $1,
+                    paid_at = CURRENT_TIMESTAMP,
+                    updated_at = CURRENT_TIMESTAMP
+                 WHERE reference = $2`,
+                [
+                    String(
+                        verifiedPayment.gateway_response || "Successful"
+                    ),
+                    reference
+                ]
+            );
+
+            await client.query("COMMIT");
+
+            return res.json({
+                success: true,
+                message: "Payment verified. Your WIN Pro subscription is now active.",
+                reference,
+                subscription: subscriptionResult.rows[0]
+            });
+
+        } catch (error) {
+            await client.query("ROLLBACK");
+            throw error;
+
+        } finally {
+            client.release();
+        }
+
+    } catch (error) {
+        console.error("Paystack verification error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Could not verify and activate your subscription."
+        });
+    }
+});
+
 
 // LOAD COMPLETE UPGRADE REQUEST DETAILS
 async function returnUpgradeRequest(
@@ -228,8 +590,6 @@ async function returnUpgradeRequest(
             });
         }
 
-        // Prepare the WhatsApp upgrade message.
-        // The phone number is kept inside the URL and is never displayed.
         const billingLabel = request.billing_cycle === "annual"
             ? "Yearly"
             : "Monthly";
@@ -276,31 +636,26 @@ async function returnUpgradeRequest(
     }
 }
 
+
 // CREATE OR REUSE WIN PRO UPGRADE REQUEST
 router.post("/request", async (req, res) => {
     const businessId = req.session.user.business_id;
     const userId = req.session.user.id;
     const billingCycle = req.body.billing_cycle;
 
-    const plans = {
-        monthly: 1000,
-        annual: 10000
-    };
-
-    if (!plans[billingCycle]) {
+    if (!PLANS[billingCycle]) {
         return res.status(400).json({
             success: false,
             message: "Please select a valid billing cycle."
         });
     }
 
-    const amount = plans[billingCycle];
+    const amount = PLANS[billingCycle];
     const client = await pool.connect();
 
     try {
         await client.query("BEGIN");
 
-        // Serialize requests for the same business and billing cycle.
         await client.query(
             "SELECT pg_advisory_xact_lock(hashtext($1), hashtext($2))",
             [String(businessId), billingCycle]
@@ -340,11 +695,11 @@ router.post("/request", async (req, res) => {
                 amount,
                 currency,
                 status
-             )
-             VALUES (
+            )
+            VALUES (
                 $1, $2, 'WIN Pro', $3, $4, 'KES', 'pending'
-             )
-             RETURNING id`,
+            )
+            RETURNING id`,
             [businessId, userId, billingCycle, amount]
         );
 
@@ -384,6 +739,7 @@ router.post("/request", async (req, res) => {
     }
 });
 
+
 // SAVE A SUPPORT MESSAGE
 router.post("/support", async (req, res) => {
     const businessId = req.session.user.business_id;
@@ -414,9 +770,9 @@ router.post("/support", async (req, res) => {
                 subject,
                 message,
                 status
-             )
-             VALUES ($1, $2, $3, $4, 'open')
-             RETURNING id`,
+            )
+            VALUES ($1, $2, $3, $4, 'open')
+            RETURNING id`,
             [businessId, userId, subject, message]
         );
 
