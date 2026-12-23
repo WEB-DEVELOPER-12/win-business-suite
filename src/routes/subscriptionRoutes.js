@@ -183,7 +183,9 @@ router.post("/start-trial", async (req, res) => {
 router.post("/paystack/initialize", async (req, res) => {
     const businessId = req.session.user.business_id;
     const userId = req.session.user.id;
-    const billingCycle = req.body.billing_cycle;
+    const billingCycle = String(
+        req.body?.billing_cycle || ""
+    ).trim();
 
     if (!PLANS[billingCycle]) {
         return res.status(400).json({
@@ -195,7 +197,11 @@ router.post("/paystack/initialize", async (req, res) => {
     const amount = PLANS[billingCycle];
     const reference = `WIN-${Date.now()}-${crypto.randomUUID()}`;
 
+    let stage = "request validation";
+
     try {
+        stage = "customer lookup";
+
         const userResult = await pool.query(
             `SELECT email
              FROM users
@@ -204,27 +210,46 @@ router.post("/paystack/initialize", async (req, res) => {
             [userId]
         );
 
-        const email = userResult.rows[0]?.email;
+        const email = String(
+            userResult.rows[0]?.email || ""
+        ).trim();
 
-        if (!email) {
+        if (
+            !email ||
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+        ) {
             return res.status(400).json({
                 success: false,
                 message: "A valid account email is required for payment."
             });
         }
 
-        const appUrl = process.env.APP_URL;
+        stage = "callback URL validation";
 
-        if (!appUrl) {
-            return res.status(500).json({
-                success: false,
-                message: "Payment callback URL is not configured."
-            });
+        const configuredAppUrl = process.env.APP_URL;
+
+        if (!configuredAppUrl) {
+            throw new Error("APP_URL is not configured.");
         }
 
-        // RETURN CUSTOMER TO SUBSCRIPTION PAGE AFTER CHECKOUT
-        const callbackUrl =
-            `${appUrl.replace(/\/+$/, "")}/subscription.html?payment=paystack`;
+        let appUrl;
+
+        try {
+            appUrl = new URL(configuredAppUrl);
+        } catch {
+            throw new Error("APP_URL is not a valid URL.");
+        }
+
+        if (appUrl.protocol !== "https:") {
+            throw new Error("APP_URL must use HTTPS.");
+        }
+
+        const callbackUrl = new URL(
+            "/subscription.html?payment=paystack",
+            appUrl.origin
+        ).toString();
+
+        stage = "Paystack initialization";
 
         const payment = await initializeTransaction({
             email,
@@ -239,24 +264,38 @@ router.post("/paystack/initialize", async (req, res) => {
             }
         });
 
-        if (!payment || payment.status !== true || !payment.data) {
-            console.error("Paystack initialization failed:", payment);
-
-            return res.status(502).json({
-                success: false,
-                message: "Could not initialize your payment. Please try again."
-            });
+        if (
+            !payment ||
+            payment.status !== true ||
+            !payment.data ||
+            typeof payment.data !== "object"
+        ) {
+            throw new Error(
+                "Paystack did not return a valid initialization response."
+            );
         }
 
         const authorizationUrl = payment.data.authorization_url;
         const accessCode = payment.data.access_code;
 
-        if (!authorizationUrl) {
-            return res.status(502).json({
-                success: false,
-                message: "Paystack did not return a checkout link."
-            });
+        if (
+            typeof authorizationUrl !== "string" ||
+            !authorizationUrl.startsWith("https://")
+        ) {
+            throw new Error(
+                "Paystack did not return a valid secure checkout URL."
+            );
         }
+
+        const checkoutUrl = new URL(authorizationUrl);
+
+        if (checkoutUrl.hostname !== "checkout.paystack.com") {
+            throw new Error(
+                "Paystack returned an unexpected checkout domain."
+            );
+        }
+
+        stage = "transaction database save";
 
         await pool.query(
             `INSERT INTO paystack_transactions (
@@ -282,6 +321,15 @@ router.post("/paystack/initialize", async (req, res) => {
             ]
         );
 
+        console.info(
+            "Paystack initialization successful:",
+            {
+                businessId,
+                billingCycle,
+                reference
+            }
+        );
+
         return res.status(201).json({
             success: true,
             message: "Payment initialized successfully.",
@@ -294,11 +342,37 @@ router.post("/paystack/initialize", async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Paystack initialization error:", error.message);
+        console.error(
+            "Paystack initialization failed:",
+            {
+                stage,
+                businessId,
+                billingCycle,
+                error: error.message,
+                paystackStatusCode: error.statusCode || null
+            }
+        );
+
+        let message =
+            "Could not initialize your payment. Please try again.";
+
+        if (stage === "callback URL validation") {
+            message =
+                "The payment callback URL is not configured correctly.";
+
+        } else if (stage === "Paystack initialization") {
+            message = error.statusCode === 401
+                ? "Paystack rejected the payment credentials. Please check the payment configuration."
+                : "Paystack could not initialize your payment. Please check the payment configuration and try again.";
+
+        } else if (stage === "transaction database save") {
+            message =
+                "Paystack created the payment request, but WIN could not save the transaction. Please contact support before retrying.";
+        }
 
         return res.status(500).json({
             success: false,
-            message: "Could not initialize your payment."
+            message
         });
     }
 });
@@ -306,7 +380,9 @@ router.post("/paystack/initialize", async (req, res) => {
 
 // VERIFY PAYSTACK PAYMENT AND ACTIVATE WIN PRO
 router.post("/paystack/verify", async (req, res) => {
-    const reference = String(req.body.reference || "").trim();
+    const reference = String(
+        req.body?.reference || ""
+    ).trim();
 
     if (!reference || reference.length > 100) {
         return res.status(400).json({
@@ -375,8 +451,6 @@ router.post("/paystack/verify", async (req, res) => {
             actualAmount === expectedAmount;
 
         if (!paymentIsValid) {
-            // Do not mark pending or abandoned transactions as failed.
-            // Only mark a confirmed Paystack failure as failed.
             if (verifiedPayment.status === "failed") {
                 await pool.query(
                     `UPDATE paystack_transactions
@@ -468,7 +542,10 @@ router.post("/paystack/verify", async (req, res) => {
 
                     current_period_end =
                         GREATEST(
-                            COALESCE(current_period_end, CURRENT_TIMESTAMP),
+                            COALESCE(
+                                current_period_end,
+                                CURRENT_TIMESTAMP
+                            ),
                             CURRENT_TIMESTAMP
                         )
                         + CASE
@@ -494,7 +571,9 @@ router.post("/paystack/verify", async (req, res) => {
             );
 
             if (subscriptionResult.rowCount === 0) {
-                throw new Error("Subscription record was not found.");
+                throw new Error(
+                    "Subscription record was not found."
+                );
             }
 
             await client.query(
@@ -507,7 +586,8 @@ router.post("/paystack/verify", async (req, res) => {
                  WHERE reference = $2`,
                 [
                     String(
-                        verifiedPayment.gateway_response || "Successful"
+                        verifiedPayment.gateway_response ||
+                        "Successful"
                     ),
                     reference
                 ]
@@ -517,7 +597,8 @@ router.post("/paystack/verify", async (req, res) => {
 
             return res.json({
                 success: true,
-                message: "Payment verified. Your WIN Pro subscription is now active.",
+                message:
+                    "Payment verified. Your WIN Pro subscription is now active.",
                 reference,
                 subscription: subscriptionResult.rows[0]
             });
@@ -531,11 +612,15 @@ router.post("/paystack/verify", async (req, res) => {
         }
 
     } catch (error) {
-        console.error("Paystack verification error:", error.message);
+        console.error(
+            "Paystack verification error:",
+            error.message
+        );
 
         return res.status(500).json({
             success: false,
-            message: "Could not verify and activate your subscription."
+            message:
+                "Could not verify and activate your subscription."
         });
     }
 });
@@ -590,9 +675,10 @@ async function returnUpgradeRequest(
             });
         }
 
-        const billingLabel = request.billing_cycle === "annual"
-            ? "Yearly"
-            : "Monthly";
+        const billingLabel =
+            request.billing_cycle === "annual"
+                ? "Yearly"
+                : "Monthly";
 
         const whatsappMessage = [
             "Hello WIN Business Suite team.",
@@ -627,11 +713,15 @@ async function returnUpgradeRequest(
         });
 
     } catch (error) {
-        console.error("Upgrade request details error:", error.message);
+        console.error(
+            "Upgrade request details error:",
+            error.message
+        );
 
         return res.status(500).json({
             success: false,
-            message: "The request was saved, but its details could not be loaded."
+            message:
+                "The request was saved, but its details could not be loaded."
         });
     }
 }
@@ -783,7 +873,10 @@ router.post("/support", async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Support message error:", error.message);
+        console.error(
+            "Support message error:",
+            error.message
+        );
 
         return res.status(500).json({
             success: false,

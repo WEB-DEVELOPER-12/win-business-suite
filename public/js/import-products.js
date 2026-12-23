@@ -40,8 +40,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (target) {
                 target.parentNode.insertBefore(notice, target);
+            } else {
+                document.querySelector("main")?.prepend(notice);
             }
         }
+
+        if (!notice) return;
 
         notice.textContent = message;
 
@@ -290,12 +294,14 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    // Select and preview an inventory file.
     if (fileInput) {
         fileInput.addEventListener("change", event => {
             previewFile(event.target.files?.[0]);
         });
     }
 
+    // Remove the selected file.
     if (clearFileButton) {
         clearFileButton.addEventListener("click", () => {
             if (fileInput) fileInput.value = "";
@@ -309,6 +315,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // Confirm inventory import.
     if (confirmButton) {
         confirmButton.addEventListener("click", async () => {
             if (isBusy) return;
@@ -381,49 +388,95 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Download a complete CSV template with 200 numbered product rows.
+    // Download the WIN Inventory CSV template.
     if (downloadTemplateButton) {
         downloadTemplateButton.addEventListener("click", () => {
-            const headers = [
-                "S/No",
-                "Product Name",
-                "Category",
-                "Buying Price",
-                "Selling Price",
-                "Quantity",
-                "Low Stock Alert"
-            ];
+            if (downloadTemplateButton.disabled) return;
 
-            const rows = [headers];
-
-            for (let i = 1; i <= 200; i++) {
-                rows.push([i, "", "", "", "", "", ""]);
-            }
-
-            const csv = rows
-                .map(row =>
-                    row.map(value =>
-                        `"${String(value).replace(/"/g, '""')}"`
-                    ).join(",")
-                )
-                .join("\r\n");
-
-            const blob = new Blob(
-                ["\uFEFF", csv],
-                { type: "text/csv;charset=utf-8;" }
+            const label = downloadTemplateButton.querySelector(
+                "span:last-child"
             );
 
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement("a");
+            const originalLabel = label?.textContent || "Download";
 
-            link.href = url;
-            link.download = "WIN_Inventory_Import_Template.csv";
+            let downloadUrl = null;
 
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
+            try {
+                clearMessage();
 
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
+                downloadTemplateButton.disabled = true;
+
+                if (label) {
+                    label.textContent = "Downloading...";
+                }
+
+                const headers = [
+                    "S/No",
+                    "Product Name",
+                    "Category",
+                    "Buying Price",
+                    "Selling Price",
+                    "Quantity",
+                    "Low Stock Alert"
+                ];
+
+                const rows = [headers];
+
+                for (let i = 1; i <= 200; i++) {
+                    rows.push([i, "", "", "", "", "", ""]);
+                }
+
+                const csv = rows
+                    .map(row =>
+                        row.map(value =>
+                            `"${String(value).replace(/"/g, '""')}"`
+                        ).join(",")
+                    )
+                    .join("\r\n");
+
+                const blob = new Blob(
+                    ["\uFEFF", csv],
+                    { type: "text/csv;charset=utf-8;" }
+                );
+
+                downloadUrl = URL.createObjectURL(blob);
+
+                const link = document.createElement("a");
+
+                link.href = downloadUrl;
+                link.download = "WIN_Inventory_Import_Template.csv";
+                link.style.display = "none";
+
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+
+                showMessage(
+                    "Your WIN Inventory CSV template download has started successfully.",
+                    "success"
+                );
+
+            } catch (error) {
+                console.error("Template download error:", error);
+
+                showMessage(
+                    "Unable to download the CSV template. Please try again.",
+                    "error"
+                );
+
+            } finally {
+                if (downloadUrl) {
+                    setTimeout(() => {
+                        URL.revokeObjectURL(downloadUrl);
+                    }, 2000);
+                }
+
+                downloadTemplateButton.disabled = false;
+
+                if (label) {
+                    label.textContent = originalLabel;
+                }
+            }
         });
     }
 });
