@@ -44,6 +44,12 @@ const IMPORT_HEADERS = [
     "low stock alert"
 ];
 
+const OPTIONAL_IMPORT_HEADERS = [
+    "s/no",
+    "s no",
+    "serial number"
+];
+
 // COMMON HELPERS
 
 function getBusinessId(req) {
@@ -172,6 +178,8 @@ function validateImportProduct(row, rowNumber) {
     };
 }
 
+// CSV AND EXCEL IMPORT PARSER
+
 function parseImportFile(buffer) {
     const workbook = XLSX.read(buffer, {
         type: "buffer",
@@ -209,6 +217,9 @@ function parseImportFile(buffer) {
         );
     }
 
+    // Build indexes using column names.
+    // S/No is optional and intentionally ignored.
+
     const columnIndexes = {};
 
     IMPORT_HEADERS.forEach(header => {
@@ -226,11 +237,16 @@ function parseImportFile(buffer) {
     const products = [];
 
     rows.forEach((cells, index) => {
-        const hasContent = cells.some(
-            cell => String(cell ?? "").trim() !== ""
-        );
+        const hasProductContent = IMPORT_HEADERS.some(header => {
+            const cell = cells[columnIndexes[header]];
 
-        if (!hasContent) return;
+            return String(cell ?? "").trim() !== "";
+        });
+
+        // Ignore blank numbered template rows.
+        // The S/No value alone does not count as product information.
+
+        if (!hasProductContent) return;
 
         products.push({
             product_name: cells[columnIndexes["product name"]],
@@ -1281,7 +1297,6 @@ router.put("/:id", (req, res) => {
 });
 
 // STOCK ADJUSTMENT ENDPOINT
-// Retained for compatibility. Not displayed in the V1 interface.
 
 router.post("/:id/adjustments", (req, res) => {
     const businessId = getBusinessId(req);

@@ -16,7 +16,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const readyCount = document.getElementById("import-ready-count");
     const skippedCount = document.getElementById("import-skipped-count");
-
     const emptyState = document.getElementById("import-empty");
 
     const confirmButton = document.getElementById("confirm-import-btn");
@@ -26,7 +25,6 @@ document.addEventListener("DOMContentLoaded", () => {
         "download-template-btn"
     );
 
-    let selectedFile = null;
     let previewProducts = [];
     let isBusy = false;
 
@@ -37,7 +35,7 @@ document.addEventListener("DOMContentLoaded", () => {
             notice = document.createElement("div");
             notice.id = "import-notice";
             notice.className = "mb-4 rounded-xl p-3 text-sm";
-            
+
             const target = previewSection || fileInput?.parentElement;
 
             if (target) {
@@ -55,11 +53,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function clearMessage() {
-        const notice = document.getElementById("import-notice");
-
-        if (notice) {
-            notice.remove();
-        }
+        document.getElementById("import-notice")?.remove();
     }
 
     async function request(url, options = {}) {
@@ -68,10 +62,21 @@ document.addEventListener("DOMContentLoaded", () => {
             ...options
         });
 
+        const contentType = response.headers.get("content-type") || "";
+        const responseText = await response.text();
+
+        if (!contentType.toLowerCase().includes("application/json")) {
+            throw new Error(
+                response.status === 401
+                    ? "Your session has expired. Please log in again."
+                    : "The server returned an unexpected response."
+            );
+        }
+
         let data;
 
         try {
-            data = await response.json();
+            data = JSON.parse(responseText);
         } catch {
             throw new Error("The server returned an invalid response.");
         }
@@ -102,9 +107,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function resetPreview() {
         previewProducts = [];
 
-        if (previewList) {
-            previewList.innerHTML = "";
-        }
+        if (previewList) previewList.innerHTML = "";
 
         if (previewSection) {
             previewSection.classList.add("hidden");
@@ -117,9 +120,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (readyCount) readyCount.textContent = "0";
         if (skippedCount) skippedCount.textContent = "0";
 
-        if (confirmButton) {
-            confirmButton.disabled = true;
-        }
+        if (confirmButton) confirmButton.disabled = true;
     }
 
     function formatMoney(value) {
@@ -193,9 +194,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         : formatMoney(product.selling_price);
             }
 
-            if (row) {
-                row.dataset.status = product.status;
-            }
+            if (row) row.dataset.status = product.status;
 
             previewList.appendChild(fragment);
         });
@@ -217,9 +216,7 @@ document.addEventListener("DOMContentLoaded", () => {
             emptyState.classList.add("hidden");
         }
 
-        if (confirmButton) {
-            confirmButton.disabled = ready === 0;
-        }
+        if (confirmButton) confirmButton.disabled = ready === 0;
     }
 
     async function previewFile(file) {
@@ -239,8 +236,6 @@ document.addEventListener("DOMContentLoaded", () => {
             showMessage("The file must not exceed 5 MB.");
             return;
         }
-
-        selectedFile = file;
 
         if (selectedFileName) {
             selectedFileName.textContent = file.name;
@@ -297,20 +292,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (fileInput) {
         fileInput.addEventListener("change", event => {
-            const file = event.target.files?.[0];
-
-            previewFile(file);
+            previewFile(event.target.files?.[0]);
         });
     }
 
     if (clearFileButton) {
         clearFileButton.addEventListener("click", () => {
-            selectedFile = null;
-            previewProducts = [];
-
-            if (fileInput) {
-                fileInput.value = "";
-            }
+            if (fileInput) fileInput.value = "";
 
             if (selectedFileRow) {
                 selectedFileRow.classList.add("hidden");
@@ -372,10 +360,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 previewProducts = [];
 
-                if (confirmButton) {
-                    confirmButton.disabled = true;
-                }
-
+                if (confirmButton) confirmButton.disabled = true;
                 if (readyCount) readyCount.textContent = "0";
 
                 if (skippedCount) {
@@ -396,9 +381,11 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // Download a complete CSV template with 200 numbered product rows.
     if (downloadTemplateButton) {
         downloadTemplateButton.addEventListener("click", () => {
             const headers = [
+                "S/No",
                 "Product Name",
                 "Category",
                 "Buying Price",
@@ -407,7 +394,19 @@ document.addEventListener("DOMContentLoaded", () => {
                 "Low Stock Alert"
             ];
 
-            const csv = headers.join(",") + "\r\n";
+            const rows = [headers];
+
+            for (let i = 1; i <= 200; i++) {
+                rows.push([i, "", "", "", "", "", ""]);
+            }
+
+            const csv = rows
+                .map(row =>
+                    row.map(value =>
+                        `"${String(value).replace(/"/g, '""')}"`
+                    ).join(",")
+                )
+                .join("\r\n");
 
             const blob = new Blob(
                 ["\uFEFF", csv],
@@ -424,7 +423,7 @@ document.addEventListener("DOMContentLoaded", () => {
             link.click();
             link.remove();
 
-            URL.revokeObjectURL(url);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
         });
     }
 });

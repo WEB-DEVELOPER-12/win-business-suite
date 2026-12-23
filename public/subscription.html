@@ -337,257 +337,358 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <script>
   (function () {
-    var plansView = document.getElementById('plans-view');
-    var upgradeView = document.getElementById('whatsapp-upgrade-view');
-    var backLink = document.getElementById('sub-back-link');
-    var pageTitle = document.getElementById('sub-page-title');
-    var changePlanBtn = document.getElementById('change-plan-btn');
+      "use strict";
 
-    var titleEl = document.getElementById('selected-plan-title');
-    var badgeEl = document.getElementById('selected-plan-badge');
-    var priceEl = document.getElementById('selected-plan-price');
-    var strikeEl = document.getElementById('selected-plan-strike');
-    var featuresEl = document.getElementById('selected-plan-features');
-    var launchLink = document.getElementById('whatsapp-launch-link');
+      var plansView = document.getElementById("plans-view");
+      var upgradeView = document.getElementById("whatsapp-upgrade-view");
+      var backLink = document.getElementById("sub-back-link");
+      var pageTitle = document.getElementById("sub-page-title");
+      var changePlanBtn = document.getElementById("change-plan-btn");
 
-    var paystackButton = document.getElementById('paystack-pay-btn');
-    var paystackMessage = document.getElementById('paystack-message');
+      var titleEl = document.getElementById("selected-plan-title");
+      var badgeEl = document.getElementById("selected-plan-badge");
+      var priceEl = document.getElementById("selected-plan-price");
+      var strikeEl = document.getElementById("selected-plan-strike");
+      var featuresEl = document.getElementById("selected-plan-features");
+      var launchLink = document.getElementById("whatsapp-launch-link");
 
-    var selectedBillingCycle = 'annual';
+      var paystackButton = document.getElementById("paystack-pay-btn");
+      var paystackMessage = document.getElementById("paystack-message");
 
-    var monthlyFeatures = [
-      'Business Overview',
-      'Sales & POS Management',
-      'Inventory Management',
-      'Debtor Management',
-      'Finance Management',
-      'Track business performance'
-    ];
+      var selectedBillingCycle = "annual";
+      var paymentInProgress = false;
 
-    var yearlyFeatures = [
-      'Everything in Monthly',
-      'Full access to all WIN Business Suite modules',
-      'Business Overview & performance tracking',
-      'Sales & POS, Inventory, Debtor & Finance',
-      'Annual discounted price'
-    ];
+      var monthlyFeatures = [
+          "Business Overview",
+          "Sales & POS Management",
+          "Inventory Management",
+          "Debtor Management",
+          "Finance Management",
+          "Track business performance"
+      ];
 
-    function showMessage(message, isError) {
-      if (!paystackMessage) return;
+      var yearlyFeatures = [
+          "Everything in Monthly",
+          "Full access to all WIN Business Suite modules",
+          "Business Overview & performance tracking",
+          "Sales & POS, Inventory, Debtor & Finance",
+          "Annual discounted price"
+      ];
 
-      paystackMessage.textContent = message;
-      paystackMessage.className =
-        'font-label text-label-md ' +
-        (isError ? 'text-error' : 'text-on-surface-muted');
-    }
+      function showMessage(message, isError) {
+          if (!paystackMessage) return;
 
-    function showPlans() {
-      if (plansView) plansView.hidden = false;
-      if (upgradeView) upgradeView.hidden = true;
-      if (pageTitle) pageTitle.textContent = 'Subscription';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function showUpgrade(plan) {
-      var isMonthly = plan === 'monthly';
-
-      selectedBillingCycle = isMonthly ? 'monthly' : 'annual';
-
-      showMessage('', false);
-
-      var planName = isMonthly ? 'Monthly' : 'Yearly';
-      var planPrice = isMonthly ? '1,000 / month' : '10,000 / year';
-
-      if (titleEl) titleEl.textContent = planName;
-      if (badgeEl) badgeEl.hidden = isMonthly;
-      if (priceEl) priceEl.textContent = 'KSh ' + planPrice;
-      if (strikeEl) strikeEl.hidden = isMonthly;
-
-      if (featuresEl) {
-        var list = isMonthly ? monthlyFeatures : yearlyFeatures;
-
-        featuresEl.innerHTML = list.map(function (item) {
-          return '<li class="flex items-center gap-gutter-sm">' +
-            '<span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">check</span>' +
-            '<span class="font-body text-body-md text-on-surface-muted">' +
-            item +
-            '</span></li>';
-        }).join('');
+          paystackMessage.textContent = message;
+          paystackMessage.className =
+              "font-label text-label-md " +
+              (isError ? "text-error" : "text-on-surface-muted");
       }
 
-      var msg = [
-        'Hello WIN Business Management Team,',
-        'I would like to upgrade my WIN Business Suite account.',
-        'Selected Plan: ' + planName,
-        'Plan Price: KSh ' + planPrice,
-        'Shop / Business Name: [Business Name]',
-        'Full Name: [Your Name]',
-        'Email Address: [Your Email Address]',
-        'Phone Number: [Your Phone Number]',
-        'Please guide me through the upgrade and activation process.',
-        'Thank you.'
-      ].join('\n');
+      function setButtonLoading(loading, text) {
+          if (!paystackButton) return;
 
-      if (launchLink) {
-        launchLink.href =
-          'https://wa.me/254788819909?text=' + encodeURIComponent(msg);
+          paystackButton.disabled = loading;
+          paystackButton.style.opacity = loading ? "0.6" : "1";
+
+          if (text) {
+              paystackButton.innerHTML =
+                  '<span class="font-label text-label-lg"></span>';
+
+              var label = paystackButton.querySelector("span");
+              if (label) label.textContent = text;
+          }
       }
 
-      if (plansView) plansView.hidden = true;
-      if (upgradeView) upgradeView.hidden = false;
-      if (pageTitle) pageTitle.textContent = 'Upgrade Your Plan';
+      async function readJsonResponse(response) {
+          var contentType =
+              response.headers.get("content-type") || "";
 
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+          var responseText = await response.text();
 
-    async function initializePaystack() {
-      if (!paystackButton) return;
+          if (!contentType.toLowerCase().includes("application/json")) {
+              console.error(
+                  "WIN payment endpoint returned a non-JSON response:",
+                  response.status,
+                  responseText.substring(0, 500)
+              );
 
-      paystackButton.disabled = true;
-      paystackButton.style.opacity = '0.6';
+              if (response.status === 401 || response.status === 403) {
+                  throw new Error(
+                      "Your login session or request security check failed. Please log in again."
+                  );
+              }
 
-      var originalText = paystackButton.innerHTML;
+              if (response.status === 404) {
+                  throw new Error(
+                      "The payment service endpoint was not found. Please contact support."
+                  );
+              }
 
-      paystackButton.innerHTML =
-        '<span class="font-label text-label-lg">Connecting to Paystack...</span>';
+              throw new Error(
+                  "The server returned an unexpected response. Please try again later."
+              );
+          }
 
-      showMessage('Preparing your secure payment...', false);
+          var data;
 
-      try {
-        var response = await fetch('/api/subscription/paystack/initialize', {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            billing_cycle: selectedBillingCycle
-          })
-        });
+          try {
+              data = JSON.parse(responseText);
+          } catch (error) {
+              throw new Error(
+                  "The server returned an invalid payment response."
+              );
+          }
 
-        var data = await response.json();
+          if (!response.ok) {
+              throw new Error(
+                  data.message ||
+                  data.error ||
+                  "The payment request failed."
+              );
+          }
 
-        if (!response.ok) {
-          throw new Error(data.message || data.error || 'Unable to initialize payment.');
-        }
-
-        var checkoutUrl =
-          data.authorization_url ||
-          (data.data && data.data.authorization_url);
-
-        if (!checkoutUrl) {
-          throw new Error('Paystack did not return a checkout URL.');
-        }
-
-        window.location.href = checkoutUrl;
-
-      } catch (error) {
-        showMessage(error.message || 'Payment could not be started. Please try again.', true);
-
-        paystackButton.disabled = false;
-        paystackButton.style.opacity = '1';
-        paystackButton.innerHTML = originalText;
+          return data;
       }
-    }
 
-    async function verifyPaystackPayment() {
-      var params = new URLSearchParams(window.location.search);
+      function showPlans() {
+          if (plansView) plansView.hidden = false;
+          if (upgradeView) upgradeView.hidden = true;
+          if (pageTitle) pageTitle.textContent = "Subscription";
 
-      var reference =
-        params.get('reference') ||
-        params.get('trxref');
+          window.scrollTo({ top: 0, behavior: "smooth" });
+      }
 
-      var paymentStatus = params.get('payment');
+      function showUpgrade(plan) {
+          var isMonthly = plan === "monthly";
 
-      if (paymentStatus !== 'paystack' || !reference) return;
+          selectedBillingCycle = isMonthly ? "monthly" : "annual";
 
-      if (plansView) plansView.hidden = true;
-      if (upgradeView) upgradeView.hidden = false;
+          showMessage("", false);
 
-      if (pageTitle) pageTitle.textContent = 'Verifying Payment';
+          var planName = isMonthly ? "Monthly" : "Yearly";
+          var planPrice = isMonthly ? "1,000 / month" : "10,000 / year";
+
+          if (titleEl) titleEl.textContent = planName;
+          if (badgeEl) badgeEl.hidden = isMonthly;
+          if (priceEl) priceEl.textContent = "KSh " + planPrice;
+          if (strikeEl) strikeEl.hidden = isMonthly;
+
+          if (featuresEl) {
+              var list = isMonthly ? monthlyFeatures : yearlyFeatures;
+
+              featuresEl.replaceChildren();
+
+              list.forEach(function (item) {
+                  var li = document.createElement("li");
+                  li.className = "flex items-center gap-gutter-sm";
+
+                  var icon = document.createElement("span");
+                  icon.className =
+                      "material-symbols-outlined text-win-green shrink-0";
+                  icon.setAttribute("aria-hidden", "true");
+                  icon.textContent = "check";
+
+                  var text = document.createElement("span");
+                  text.className =
+                      "font-body text-body-md text-on-surface-muted";
+                  text.textContent = item;
+
+                  li.appendChild(icon);
+                  li.appendChild(text);
+                  featuresEl.appendChild(li);
+              });
+          }
+
+          var msg = [
+              "Hello WIN Business Management Team,",
+              "I would like to upgrade my WIN Business Suite account.",
+              "Selected Plan: " + planName,
+              "Plan Price: KSh " + planPrice,
+              "Shop / Business Name: [Business Name]",
+              "Full Name: [Your Name]",
+              "Email Address: [Your Email Address]",
+              "Phone Number: [Your Phone Number]",
+              "Please guide me through the upgrade and activation process.",
+              "Thank you."
+          ].join("\n");
+
+          if (launchLink) {
+              launchLink.href =
+                  "https://wa.me/254788819909?text=" +
+                  encodeURIComponent(msg);
+          }
+
+          if (plansView) plansView.hidden = true;
+          if (upgradeView) upgradeView.hidden = false;
+          if (pageTitle) pageTitle.textContent = "Upgrade Your Plan";
+
+          window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      async function initializePaystack() {
+          if (!paystackButton || paymentInProgress) return;
+
+          paymentInProgress = true;
+
+          setButtonLoading(true, "Connecting to Paystack...");
+          showMessage("Preparing your secure payment...", false);
+
+          try {
+              var response = await fetch(
+                  "/api/subscription/paystack/initialize",
+                  {
+                      method: "POST",
+                      credentials: "same-origin",
+                      cache: "no-store",
+                      headers: {
+                          "Content-Type": "application/json",
+                          "Accept": "application/json"
+                      },
+                      body: JSON.stringify({
+                          billing_cycle: selectedBillingCycle
+                      })
+                  }
+              );
+
+              var data = await readJsonResponse(response);
+
+              var checkoutUrl =
+                  data.authorization_url ||
+                  (data.data && data.data.authorization_url);
+
+              if (
+                  typeof checkoutUrl !== "string" ||
+                  !checkoutUrl.startsWith("https://")
+              ) {
+                  throw new Error(
+                      "Paystack did not return a valid secure checkout URL."
+                  );
+              }
+
+              window.location.assign(checkoutUrl);
+
+          } catch (error) {
+              console.error("Paystack initialization error:", error);
+
+              showMessage(
+                  error.message ||
+                  "Payment could not be started. Please try again.",
+                  true
+              );
+
+              paymentInProgress = false;
+              setButtonLoading(false, "Continue to Payment");
+
+          }
+      }
+
+      async function verifyPaystackPayment() {
+          var params = new URLSearchParams(window.location.search);
+
+          var reference =
+              params.get("reference") ||
+              params.get("trxref");
+
+          var paymentStatus = params.get("payment");
+
+          if (paymentStatus !== "paystack" || !reference) return;
+
+          if (plansView) plansView.hidden = true;
+          if (upgradeView) upgradeView.hidden = false;
+
+          if (pageTitle) pageTitle.textContent = "Verifying Payment";
+
+          setButtonLoading(true, "Verifying Payment...");
+          showMessage("Verifying your payment. Please wait...", false);
+
+          try {
+              var response = await fetch(
+                  "/api/subscription/paystack/verify",
+                  {
+                      method: "POST",
+                      credentials: "same-origin",
+                      cache: "no-store",
+                      headers: {
+                          "Content-Type": "application/json",
+                          "Accept": "application/json"
+                      },
+                      body: JSON.stringify({
+                          reference: reference
+                      })
+                  }
+              );
+
+              var data = await readJsonResponse(response);
+
+              if (data.success !== true) {
+                  throw new Error(
+                      data.message ||
+                      "Payment verification was unsuccessful."
+                  );
+              }
+
+              showMessage(
+                  "Payment verified successfully! Your WIN Pro subscription has been activated.",
+                  false
+              );
+
+              setButtonLoading(false, "Payment Successful");
+
+              window.history.replaceState(
+                  {},
+                  document.title,
+                  window.location.pathname
+              );
+
+          } catch (error) {
+              console.error("Paystack verification error:", error);
+
+              showMessage(
+                  error.message ||
+                  "We could not verify your payment. Please contact support.",
+                  true
+              );
+
+              setButtonLoading(false, "Try Verification Again");
+          }
+      }
+
+      document.querySelectorAll("[data-plan-btn]").forEach(function (button) {
+          button.addEventListener("click", function () {
+              showUpgrade(button.getAttribute("data-plan-btn"));
+          });
+      });
 
       if (paystackButton) {
-        paystackButton.disabled = true;
-        paystackButton.style.opacity = '0.6';
-      }
-
-      showMessage('Verifying your payment. Please wait...', false);
-
-      try {
-        var response = await fetch('/api/subscription/paystack/verify', {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            reference: reference
-          })
-        });
-
-        var data = await response.json();
-
-        if (!response.ok || data.success !== true) {
-          throw new Error(
-            data.message ||
-            data.error ||
-            'Payment verification was unsuccessful.'
+          paystackButton.addEventListener(
+              "click",
+              function () {
+                  if (
+                      paystackButton.textContent.trim() ===
+                      "Try Verification Again"
+                  ) {
+                      verifyPaystackPayment();
+                  } else {
+                      initializePaystack();
+                  }
+              }
           );
-        }
-
-        showMessage(
-          'Payment verified successfully! Your WIN Pro subscription has been activated.',
-          false
-        );
-
-        if (paystackButton) {
-          paystackButton.innerHTML =
-            '<span class="font-label text-label-lg">Payment Successful</span>';
-        }
-
-        window.history.replaceState(
-          {},
-          document.title,
-          window.location.pathname
-        );
-
-      } catch (error) {
-        showMessage(
-          error.message || 'We could not verify your payment. Please contact support.',
-          true
-        );
-
-        if (paystackButton) {
-          paystackButton.disabled = false;
-          paystackButton.style.opacity = '1';
-        }
       }
-    }
 
-    document.querySelectorAll('[data-plan-btn]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        showUpgrade(btn.getAttribute('data-plan-btn'));
-      });
-    });
+      if (changePlanBtn) {
+          changePlanBtn.addEventListener("click", showPlans);
+      }
 
-    if (paystackButton) {
-      paystackButton.addEventListener('click', initializePaystack);
-    }
+      if (backLink) {
+          backLink.addEventListener("click", function (event) {
+              if (upgradeView && !upgradeView.hidden) {
+                  event.preventDefault();
+                  showPlans();
+              }
+          });
+      }
 
-    if (changePlanBtn) {
-      changePlanBtn.addEventListener('click', showPlans);
-    }
-
-    if (backLink) {
-      backLink.addEventListener('click', function (event) {
-        if (upgradeView && !upgradeView.hidden) {
-          event.preventDefault();
-          showPlans();
-        }
-      });
-    }
-
-    verifyPaystackPayment();
+      verifyPaystackPayment();
 
   })();
   </script>
