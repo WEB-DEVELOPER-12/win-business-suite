@@ -3,7 +3,6 @@
 
 /* =========================================
    WIN BUSINESS SUITE — INVENTORY
-   Black & Green Inventory Design
 
    V1:
    - View products
@@ -278,7 +277,6 @@ function createProductCard(product) {
         category
     );
 
-    // Display actual stock quantity.
     setText(
         card,
         "[data-inventory-quantity]",

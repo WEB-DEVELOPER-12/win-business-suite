@@ -168,11 +168,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </section>
 
-      <!-- Primary Product Management Action -->
-      <a href="/add-product.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-win-green text-on-win-green px-gutter-lg py-gutter-md rounded-md transition-opacity duration-state-change ease-state-change hover:opacity-90">
-        <span class="material-symbols-outlined" aria-hidden="true">add</span>
-        <span data-design-text-token="label-lg" class="font-label text-label-lg">Add Product</span>
-      </a>
+      <!-- Primary Product Management Actions -->
+      <div class="grid grid-cols-2 gap-gutter-sm">
+        <a href="/add-product.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-xs bg-win-green text-on-win-green px-gutter-md py-gutter-md rounded-md transition-opacity duration-state-change ease-state-change hover:opacity-90">
+          <span class="material-symbols-outlined" aria-hidden="true">add</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg whitespace-nowrap">Add Product</span>
+        </a>
+
+        <a href="/import-products.html" class="w-full inline-flex items-center justify-center gap-gutter-xs bg-surface border border-outline text-on-surface px-gutter-md py-gutter-md rounded-md transition-colors duration-state-change ease-state-change hover:border-win-green">
+          <span class="material-symbols-outlined text-win-green" aria-hidden="true">upload_file</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg whitespace-nowrap">Import Products</span>
+        </a>
+      </div>
 
       <!-- Inventory Search -->
       <section aria-label="Search inventory" class="flex flex-col gap-gutter-sm">

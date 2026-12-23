@@ -2,6 +2,9 @@
 "use strict";
 
 const express = require("express");
+const multer = require("multer");
+const XLSX = require("xlsx");
+
 const db = require("../config/postgresRouteDatabase");
 const requireAuth = require("../middleware/requireAuth");
 
@@ -9,6 +12,37 @@ const router = express.Router();
 
 router.use(requireAuth);
 router.use(db.middleware);
+
+// IMPORT CONFIGURATION
+
+const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: {
+        fileSize: 5 * 1024 * 1024
+    },
+    fileFilter: (req, file, callback) => {
+        const allowed = /\.(csv|xlsx)$/i.test(file.originalname);
+
+        if (!allowed) {
+            return callback(
+                new Error("Only CSV and XLSX files are supported.")
+            );
+        }
+
+        callback(null, true);
+    }
+});
+
+const IMPORT_MAX_ROWS = 500;
+
+const IMPORT_HEADERS = [
+    "product name",
+    "category",
+    "buying price",
+    "selling price",
+    "quantity",
+    "low stock alert"
+];
 
 // COMMON HELPERS
 
@@ -46,6 +80,626 @@ function rollback(res, message, status = 500) {
         }
     });
 }
+
+function normalizeHeader(value) {
+    return String(value ?? "")
+        .trim()
+        .toLowerCase()
+        .replace(/[_-]+/g, " ")
+        .replace(/\s+/g, " ");
+}
+
+function cleanCell(value) {
+    return String(value ?? "").trim();
+}
+
+function normalizeProductName(value) {
+    return cleanCell(value).toLowerCase();
+}
+
+function parseImportNumber(value) {
+    if (
+        value === null ||
+        value === undefined ||
+        String(value).trim() === ""
+    ) {
+        return null;
+    }
+
+    const number = Number(
+        String(value).replace(/,/g, "").trim()
+    );
+
+    return Number.isFinite(number) ? number : null;
+}
+
+function validateImportProduct(row, rowNumber) {
+    const errors = [];
+
+    const productName = cleanCell(row.product_name);
+    const categoryName = cleanCell(row.category);
+
+    const buyingPrice = parseImportNumber(row.buying_price);
+    const sellingPrice = parseImportNumber(row.selling_price);
+    const quantity = parseImportNumber(row.quantity);
+    const lowStockLevel = parseImportNumber(row.low_stock_level);
+
+    if (!productName) {
+        errors.push("Product name is required.");
+    }
+
+    if (productName.length > 200) {
+        errors.push("Product name must not exceed 200 characters.");
+    }
+
+    if (!categoryName) {
+        errors.push("Category is required.");
+    }
+
+    if (buyingPrice === null || buyingPrice < 0) {
+        errors.push("Buying price must be a valid non-negative number.");
+    }
+
+    if (sellingPrice === null || sellingPrice < 0) {
+        errors.push("Selling price must be a valid non-negative number.");
+    }
+
+    if (
+        quantity === null ||
+        quantity < 0 ||
+        !Number.isInteger(quantity)
+    ) {
+        errors.push("Quantity must be a non-negative whole number.");
+    }
+
+    if (
+        lowStockLevel === null ||
+        lowStockLevel < 0 ||
+        !Number.isInteger(lowStockLevel)
+    ) {
+        errors.push("Low Stock Alert must be a non-negative whole number.");
+    }
+
+    return {
+        row_number: rowNumber,
+        product_name: productName,
+        category: categoryName,
+        buying_price: buyingPrice,
+        selling_price: sellingPrice,
+        quantity,
+        low_stock_level: lowStockLevel,
+        errors
+    };
+}
+
+function parseImportFile(buffer) {
+    const workbook = XLSX.read(buffer, {
+        type: "buffer",
+        raw: false
+    });
+
+    const sheetName = workbook.SheetNames[0];
+
+    if (!sheetName) {
+        throw new Error("The uploaded file does not contain a worksheet.");
+    }
+
+    const worksheet = workbook.Sheets[sheetName];
+
+    const matrix = XLSX.utils.sheet_to_json(worksheet, {
+        header: 1,
+        defval: "",
+        raw: false,
+        blankrows: false
+    });
+
+    if (!matrix.length) {
+        throw new Error("The uploaded file is empty.");
+    }
+
+    const headers = matrix[0].map(normalizeHeader);
+
+    const missingHeaders = IMPORT_HEADERS.filter(
+        header => !headers.includes(header)
+    );
+
+    if (missingHeaders.length) {
+        throw new Error(
+            "Missing required columns: " + missingHeaders.join(", ")
+        );
+    }
+
+    const columnIndexes = {};
+
+    IMPORT_HEADERS.forEach(header => {
+        columnIndexes[header] = headers.indexOf(header);
+    });
+
+    const rows = matrix.slice(1);
+
+    if (rows.length > IMPORT_MAX_ROWS) {
+        throw new Error(
+            `You can import a maximum of ${IMPORT_MAX_ROWS} products at once.`
+        );
+    }
+
+    const products = [];
+
+    rows.forEach((cells, index) => {
+        const hasContent = cells.some(
+            cell => String(cell ?? "").trim() !== ""
+        );
+
+        if (!hasContent) return;
+
+        products.push({
+            product_name: cells[columnIndexes["product name"]],
+            category: cells[columnIndexes["category"]],
+            buying_price: cells[columnIndexes["buying price"]],
+            selling_price: cells[columnIndexes["selling price"]],
+            quantity: cells[columnIndexes["quantity"]],
+            low_stock_level: cells[columnIndexes["low stock alert"]]
+        });
+    });
+
+    if (!products.length) {
+        throw new Error("No product rows were found in the uploaded file.");
+    }
+
+    if (products.length > IMPORT_MAX_ROWS) {
+        throw new Error(
+            `You can import a maximum of ${IMPORT_MAX_ROWS} products at once.`
+        );
+    }
+
+    return products;
+}
+
+function loadImportReferenceData(businessId, callback) {
+    db.all(
+        `SELECT id, name
+         FROM business_categories
+         WHERE business_id = ?`,
+        [businessId],
+        (categoryError, categories) => {
+            if (categoryError) {
+                return callback(categoryError);
+            }
+
+            db.all(
+                `SELECT product_name
+                 FROM products
+                 WHERE business_id = ?`,
+                [businessId],
+                (productError, products) => {
+                    if (productError) {
+                        return callback(productError);
+                    }
+
+                    const categoryMap = new Map();
+
+                    (categories || []).forEach(category => {
+                        categoryMap.set(
+                            cleanCell(category.name).toLowerCase(),
+                            category
+                        );
+                    });
+
+                    const existingNames = new Set(
+                        (products || []).map(product =>
+                            normalizeProductName(product.product_name)
+                        )
+                    );
+
+                    callback(null, {
+                        categoryMap,
+                        existingNames
+                    });
+                }
+            );
+        }
+    );
+}
+
+function buildImportPreview(rows, references) {
+    const seenNames = new Set();
+    const preview = [];
+
+    rows.forEach((rawRow, index) => {
+        const product = validateImportProduct(rawRow, index + 2);
+
+        const normalizedName = normalizeProductName(
+            product.product_name
+        );
+
+        const category = references.categoryMap.get(
+            cleanCell(product.category).toLowerCase()
+        );
+
+        if (
+            product.errors.length === 0 &&
+            !category
+        ) {
+            product.errors.push(
+                `Category "${product.category}" does not exist in your business.`
+            );
+        }
+
+        let status = "ready";
+
+        if (product.errors.length > 0) {
+            status = "error";
+        } else if (
+            references.existingNames.has(normalizedName) ||
+            seenNames.has(normalizedName)
+        ) {
+            status = "duplicate";
+            product.errors.push(
+                "A product with this name already exists or appears more than once in this import."
+            );
+        }
+
+        if (normalizedName) {
+            seenNames.add(normalizedName);
+        }
+
+        preview.push({
+            ...product,
+            category_id: category ? category.id : null,
+            status
+        });
+    });
+
+    return preview;
+}
+
+// IMPORT PRODUCTS: PREVIEW
+
+router.post(
+    "/import/preview",
+    (req, res, next) => {
+        upload.single("file")(req, res, error => {
+            if (error) {
+                const message =
+                    error.code === "LIMIT_FILE_SIZE"
+                        ? "The file must not exceed 5 MB."
+                        : error.message;
+
+                return res.status(400).json({
+                    success: false,
+                    message
+                });
+            }
+
+            next();
+        });
+    },
+    (req, res) => {
+        const businessId = getBusinessId(req);
+
+        if (!req.file) {
+            return res.status(400).json({
+                success: false,
+                message: "Please select a CSV or XLSX file."
+            });
+        }
+
+        let rows;
+
+        try {
+            rows = parseImportFile(req.file.buffer);
+        } catch (error) {
+            return res.status(400).json({
+                success: false,
+                message: error.message || "Could not read the uploaded file."
+            });
+        }
+
+        loadImportReferenceData(
+            businessId,
+            (error, references) => {
+                if (error) {
+                    console.error("Import preview lookup error:", error);
+
+                    return res.status(500).json({
+                        success: false,
+                        message: "Could not validate imported products."
+                    });
+                }
+
+                const preview = buildImportPreview(
+                    rows,
+                    references
+                );
+
+                const readyCount = preview.filter(
+                    item => item.status === "ready"
+                ).length;
+
+                const skippedCount = preview.length - readyCount;
+
+                res.json({
+                    success: true,
+                    message: "Import preview created.",
+                    filename: req.file.originalname,
+                    total_rows: preview.length,
+                    ready_count: readyCount,
+                    skipped_count: skippedCount,
+                    products: preview
+                });
+            }
+        );
+    }
+);
+
+// IMPORT PRODUCTS: CONFIRM
+
+router.post("/import/confirm", (req, res) => {
+    const businessId = getBusinessId(req);
+    const userId = getUserId(req);
+
+    const submittedProducts = req.body.products;
+
+    if (
+        !Array.isArray(submittedProducts) ||
+        submittedProducts.length === 0
+    ) {
+        return res.status(400).json({
+            success: false,
+            message: "There are no products to import."
+        });
+    }
+
+    if (submittedProducts.length > IMPORT_MAX_ROWS) {
+        return res.status(400).json({
+            success: false,
+            message: `You can import a maximum of ${IMPORT_MAX_ROWS} products at once.`
+        });
+    }
+
+    const products = [];
+    const seenNames = new Set();
+
+    for (let index = 0; index < submittedProducts.length; index++) {
+        const submitted = submittedProducts[index];
+
+        const product = validateImportProduct(
+            submitted,
+            submitted.row_number || index + 2
+        );
+
+        if (product.errors.length) {
+            return res.status(400).json({
+                success: false,
+                message: `Invalid product on row ${product.row_number}.`,
+                errors: product.errors
+            });
+        }
+
+        const normalizedName = normalizeProductName(
+            product.product_name
+        );
+
+        if (seenNames.has(normalizedName)) {
+            return res.status(409).json({
+                success: false,
+                message: `Duplicate product "${product.product_name}" in this import.`
+            });
+        }
+
+        seenNames.add(normalizedName);
+        products.push(product);
+    }
+
+    loadImportReferenceData(
+        businessId,
+        (lookupError, references) => {
+            if (lookupError) {
+                console.error("Import confirmation lookup error:", lookupError);
+
+                return res.status(500).json({
+                    success: false,
+                    message: "Could not verify products before importing."
+                });
+            }
+
+            const readyProducts = [];
+            const rejectedProducts = [];
+
+            products.forEach(product => {
+                const category = references.categoryMap.get(
+                    cleanCell(product.category).toLowerCase()
+                );
+
+                if (!category) {
+                    rejectedProducts.push({
+                        product_name: product.product_name,
+                        reason: "Category no longer exists."
+                    });
+
+                    return;
+                }
+
+                if (
+                    references.existingNames.has(
+                        normalizeProductName(product.product_name)
+                    )
+                ) {
+                    rejectedProducts.push({
+                        product_name: product.product_name,
+                        reason: "Product already exists."
+                    });
+
+                    return;
+                }
+
+                readyProducts.push({
+                    ...product,
+                    category_id: category.id
+                });
+            });
+
+            if (!readyProducts.length) {
+                return res.status(409).json({
+                    success: false,
+                    message: "No products are eligible for import.",
+                    imported_count: 0,
+                    skipped_count: rejectedProducts.length,
+                    skipped_products: rejectedProducts
+                });
+            }
+
+            db.run("BEGIN", beginError => {
+                if (beginError) {
+                    console.error("Import transaction error:", beginError);
+
+                    return res.status(500).json({
+                        success: false,
+                        message: "Could not start the import."
+                    });
+                }
+
+                const importedProducts = [];
+                let currentIndex = 0;
+
+                function failImport(error, message) {
+                    console.error("Product import error:", error);
+
+                    rollback(
+                        res,
+                        message || "Import failed. No products were imported."
+                    );
+                }
+
+                function insertNextProduct() {
+                    if (currentIndex >= readyProducts.length) {
+                        return completeImport();
+                    }
+
+                    const product = readyProducts[currentIndex];
+
+                    db.run(
+                        `INSERT INTO products (
+                            business_id,
+                            category_id,
+                            product_name,
+                            description,
+                            selling_price,
+                            buying_price,
+                            stock_quantity,
+                            low_stock_level
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+                        [
+                            businessId,
+                            product.category_id,
+                            product.product_name,
+                            "",
+                            product.selling_price,
+                            product.buying_price,
+                            product.quantity,
+                            product.low_stock_level
+                        ],
+                        function (insertError) {
+                            if (insertError) {
+                                return failImport(
+                                    insertError,
+                                    "Could not save imported products. The import was cancelled."
+                                );
+                            }
+
+                            const productId = this.lastID;
+
+                            if (!productId) {
+                                return failImport(
+                                    new Error("Product insert did not return an ID."),
+                                    "Could not identify an imported product. The import was cancelled."
+                                );
+                            }
+
+                            function finishProduct() {
+                                importedProducts.push({
+                                    id: productId,
+                                    product_name: product.product_name
+                                });
+
+                                currentIndex++;
+                                insertNextProduct();
+                            }
+
+                            if (product.quantity === 0) {
+                                return finishProduct();
+                            }
+
+                            db.run(
+                                `INSERT INTO stock_movements (
+                                    business_id,
+                                    product_id,
+                                    movement_type,
+                                    quantity_before,
+                                    quantity_changed,
+                                    quantity_after,
+                                    reason,
+                                    reference_type,
+                                    reference_id,
+                                    created_by
+                                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                                [
+                                    businessId,
+                                    productId,
+                                    "opening_stock",
+                                    0,
+                                    product.quantity,
+                                    product.quantity,
+                                    "Opening stock from bulk inventory import",
+                                    "inventory_import",
+                                    productId,
+                                    userId
+                                ],
+                                movementError => {
+                                    if (movementError) {
+                                        return failImport(
+                                            movementError,
+                                            "Could not record opening stock. The import was cancelled."
+                                        );
+                                    }
+
+                                    finishProduct();
+                                }
+                            );
+                        }
+                    );
+                }
+
+                function completeImport() {
+                    db.run("COMMIT", commitError => {
+                        if (commitError) {
+                            console.error(
+                                "Import commit error:",
+                                commitError
+                            );
+
+                            return rollback(
+                                res,
+                                "Could not complete the import."
+                            );
+                        }
+
+                        res.status(201).json({
+                            success: true,
+                            message: "Products imported successfully.",
+                            imported_count: importedProducts.length,
+                            skipped_count: rejectedProducts.length,
+                            imported_products: importedProducts,
+                            skipped_products: rejectedProducts
+                        });
+                    });
+                }
+
+                insertNextProduct();
+            });
+        }
+    );
+});
 
 // GET ALL PRODUCTS
 
@@ -1032,6 +1686,34 @@ router.delete("/:id", (req, res) => {
             }
         );
     });
+});
+
+// MULTER ERROR HANDLER
+
+router.use((error, req, res, next) => {
+    if (error instanceof multer.MulterError) {
+        const message =
+            error.code === "LIMIT_FILE_SIZE"
+                ? "The file must not exceed 5 MB."
+                : error.message;
+
+        return res.status(400).json({
+            success: false,
+            message
+        });
+    }
+
+    if (
+        error.message &&
+        error.message.includes("Only CSV and XLSX")
+    ) {
+        return res.status(400).json({
+            success: false,
+            message: error.message
+        });
+    }
+
+    next(error);
 });
 
 module.exports = router;

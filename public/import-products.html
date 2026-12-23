@@ -1,0 +1,206 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Import Products — WIN Business Suite</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#000000',
+        'on-background': '#FFFFFF',
+        'surface': '#101010',
+        'on-surface': '#FFFFFF',
+        'surface-elevated': '#1C1B1B',
+        'on-surface-elevated': '#E5E2E1',
+        'surface-inactive': '#161616',
+        'on-surface-muted': '#929090',
+        'on-surface-subtle': '#787776',
+        'win-green': '#00C98B',
+        'on-win-green': '#002113',
+        'win-green-tint': '#003824',
+        'outline': '#313030',
+        'outline-subtle': '#1C1B1B',
+        'warning': '#FFB693',
+        'on-warning': '#351000',
+        'error': '#FF5449',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'metric': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'metric-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'metric-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+
+  <div class="min-h-[884px] bg-background text-on-background flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Task Flow Header -->
+    <header class="px-page-margin pt-gutter-lg pb-gutter-md flex items-center gap-gutter-md">
+      <a href="/inventory.html" aria-label="Back to Inventory" class="inline-flex items-center justify-center w-10 h-10 rounded-DEFAULT bg-surface border border-outline-subtle text-on-surface hover:border-outline transition-colors duration-state-change ease-state-change shrink-0">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      </a>
+      <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-background">Import Products</h1>
+    </header>
+
+    <!-- Main Import Flow Content -->
+    <main class="px-page-margin pb-gutter-xl flex-1 flex flex-col gap-gutter-md">
+
+      <!-- Step 1: Sample CSV Template -->
+      <section aria-label="Sample template" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-subtle rounded-md p-gutter-md flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <div class="w-9 h-9 rounded-DEFAULT bg-surface-elevated border border-outline-subtle flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-win-green text-lg" aria-hidden="true">description</span>
+          </div>
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">WIN SAMPLE CSV TEMPLATE</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Product Name, Category, Buying Price, Selling Price, Quantity, Low Stock Alert</span>
+          </div>
+        </div>
+
+        <button type="button" id="download-template-btn" class="inline-flex items-center gap-1 bg-surface-elevated border border-outline text-on-surface px-gutter-sm py-gutter-sm rounded-DEFAULT shrink-0 hover:border-win-green transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">download</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Get</span>
+        </button>
+      </section>
+
+      <!-- Step 2: File Picker -->
+      <section aria-label="Upload product file" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-subtle rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <label for="import-file-input" class="border border-dashed border-outline rounded-md bg-surface-elevated p-gutter-lg flex flex-col items-center justify-center gap-gutter-sm text-center cursor-pointer hover:border-win-green transition-colors duration-state-change ease-state-change">
+          <div class="w-11 h-11 rounded-full bg-win-green-tint flex items-center justify-center">
+            <span class="material-symbols-outlined text-win-green" aria-hidden="true">upload_file</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Choose CSV or Excel file</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Supports .csv, .xlsx up to 5 MB</span>
+          </div>
+          <input id="import-file-input" type="file" accept=".csv,.xlsx" class="sr-only">
+        </label>
+
+        <!-- Selected File Row -->
+        <div id="selected-file-row" hidden class="bg-surface-elevated border border-outline-subtle rounded-DEFAULT px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">table_view</span>
+            <div class="flex flex-col min-w-0">
+              <span id="selected-file-name" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate"></span>
+              <span id="selected-file-meta" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums"></span>
+            </div>
+          </div>
+          <button type="button" id="clear-file-btn" aria-label="Remove selected file" class="w-8 h-8 inline-flex items-center justify-center rounded-DEFAULT text-on-surface-muted hover:text-error transition-colors duration-state-change ease-state-change shrink-0">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Step 3: Import Preview -->
+      <section id="import-preview-section" hidden aria-label="Import preview" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Preview</h2>
+          <div class="flex items-center gap-gutter-xs">
+            <span id="import-ready-count" data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-0.5 rounded-DEFAULT bg-win-green-tint text-win-green tabular-nums">0 ready</span>
+            <span id="import-skipped-count" data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-0.5 rounded-DEFAULT bg-surface-elevated text-warning tabular-nums">0 skipped</span>
+          </div>
+        </div>
+
+        <div id="import-preview-list" class="flex flex-col gap-gutter-sm"></div>
+
+        <template id="import-preview-row-template">
+          <article data-import-row class="bg-surface border border-outline-subtle rounded-md p-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <div class="flex items-center gap-gutter-xs min-w-0">
+                <span data-import-name data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate"></span>
+                <span data-import-badge data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-xs py-0.5 rounded-DEFAULT bg-win-green-tint text-win-green shrink-0"></span>
+              </div>
+              <span data-import-meta data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted truncate"></span>
+            </div>
+            <span data-import-price data-design-text-token="label-lg" class="font-metric text-label-lg text-on-surface tabular-nums shrink-0"></span>
+          </article>
+        </template>
+      </section>
+
+      <p id="import-empty" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted text-center py-gutter-lg">No file selected yet.</p>
+
+      <!-- Step 4: Confirm Import Action -->
+      <div class="pt-gutter-sm">
+        <button type="button" id="confirm-import-btn" disabled data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-win-green text-on-win-green px-gutter-lg py-gutter-md rounded-md opacity-50 cursor-not-allowed transition-opacity duration-state-change ease-state-change">
+          <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+          <span id="confirm-import-label" data-design-text-token="label-lg" class="font-label text-label-lg">Import Products</span>
+        </button>
+      </div>
+
+    </main>
+
+  </div>
+
+  <script src="/js/import-products.js" defer></script>
+
+
+</body></html>
