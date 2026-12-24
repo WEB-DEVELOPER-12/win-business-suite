@@ -21,11 +21,9 @@ const upload = multer({
         fileSize: 5 * 1024 * 1024
     },
     fileFilter: (req, file, callback) => {
-        const allowed = /\.(csv|xlsx)$/i.test(file.originalname);
-
-        if (!allowed) {
+        if (!/\.xlsx$/i.test(file.originalname)) {
             return callback(
-                new Error("Only CSV and XLSX files are supported.")
+                new Error("Only Excel (.xlsx) files are supported.")
             );
         }
 
@@ -42,12 +40,6 @@ const IMPORT_HEADERS = [
     "selling price",
     "quantity",
     "low stock alert"
-];
-
-const OPTIONAL_IMPORT_HEADERS = [
-    "s/no",
-    "s no",
-    "serial number"
 ];
 
 // COMMON HELPERS
@@ -178,7 +170,7 @@ function validateImportProduct(row, rowNumber) {
     };
 }
 
-// CSV AND EXCEL IMPORT PARSER
+// EXCEL IMPORT PARSER
 
 function parseImportFile(buffer) {
     const workbook = XLSX.read(buffer, {
@@ -217,9 +209,6 @@ function parseImportFile(buffer) {
         );
     }
 
-    // Build indexes using column names.
-    // S/No is optional and intentionally ignored.
-
     const columnIndexes = {};
 
     IMPORT_HEADERS.forEach(header => {
@@ -236,15 +225,12 @@ function parseImportFile(buffer) {
 
     const products = [];
 
-    rows.forEach((cells, index) => {
+    rows.forEach(cells => {
         const hasProductContent = IMPORT_HEADERS.some(header => {
             const cell = cells[columnIndexes[header]];
 
             return String(cell ?? "").trim() !== "";
         });
-
-        // Ignore blank numbered template rows.
-        // The S/No value alone does not count as product information.
 
         if (!hasProductContent) return;
 
@@ -369,6 +355,82 @@ function buildImportPreview(rows, references) {
     return preview;
 }
 
+// DOWNLOAD EXCEL TEMPLATE
+
+router.get("/import/template", (req, res) => {
+    try {
+        const rows = [
+            [
+                "S/No",
+                "Product Name",
+                "Category",
+                "Buying Price",
+                "Selling Price",
+                "Quantity",
+                "Low Stock Alert"
+            ],
+            ...Array.from(
+                { length: 200 },
+                (_, index) => [
+                    index + 1,
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    ""
+                ]
+            )
+        ];
+
+        const worksheet = XLSX.utils.aoa_to_sheet(rows);
+
+        worksheet["!cols"] = [
+            { wch: 8 },
+            { wch: 28 },
+            { wch: 20 },
+            { wch: 16 },
+            { wch: 16 },
+            { wch: 12 },
+            { wch: 18 }
+        ];
+
+        const workbook = XLSX.utils.book_new();
+
+        XLSX.utils.book_append_sheet(
+            workbook,
+            worksheet,
+            "Inventory Import"
+        );
+
+        const buffer = XLSX.write(workbook, {
+            type: "buffer",
+            bookType: "xlsx"
+        });
+
+        res.setHeader(
+            "Content-Type",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        );
+
+        res.setHeader(
+            "Content-Disposition",
+            'attachment; filename="WIN_Inventory_Import_Template.xlsx"'
+        );
+
+        res.setHeader("Content-Length", buffer.length);
+
+        return res.status(200).send(buffer);
+    } catch (error) {
+        console.error("Inventory template generation error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Could not generate the Excel template."
+        });
+    }
+});
+
 // IMPORT PRODUCTS: PREVIEW
 
 router.post(
@@ -396,7 +458,7 @@ router.post(
         if (!req.file) {
             return res.status(400).json({
                 success: false,
-                message: "Please select a CSV or XLSX file."
+                message: "Please select an Excel (.xlsx) file."
             });
         }
 
@@ -1720,7 +1782,7 @@ router.use((error, req, res, next) => {
 
     if (
         error.message &&
-        error.message.includes("Only CSV and XLSX")
+        error.message.includes("Only Excel")
     ) {
         return res.status(400).json({
             success: false,

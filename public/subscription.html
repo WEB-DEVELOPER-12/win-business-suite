@@ -335,6 +335,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   </div>
 
+  <script src="/js/capacitor-browser.bundle.js"></script>
   <script>
   (function () {
       "use strict";
@@ -357,6 +358,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       var selectedBillingCycle = "annual";
       var paymentInProgress = false;
+      var browserListenerRegistered = false;
+
+      var PENDING_REFERENCE_KEY = "WIN_PENDING_PAYSTACK_REFERENCE";
 
       var monthlyFeatures = [
           "Business Overview",
@@ -395,7 +399,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   '<span class="font-label text-label-lg"></span>';
 
               var label = paystackButton.querySelector("span");
-              if (label) label.textContent = text;
+
+              if (label) {
+                  label.textContent = text;
+              }
           }
       }
 
@@ -455,7 +462,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           if (upgradeView) upgradeView.hidden = true;
           if (pageTitle) pageTitle.textContent = "Subscription";
 
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          window.scrollTo({
+              top: 0,
+              behavior: "smooth"
+          });
       }
 
       function showUpgrade(plan) {
@@ -466,7 +476,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           showMessage("", false);
 
           var planName = isMonthly ? "Monthly" : "Yearly";
-          var planPrice = isMonthly ? "1,000 / month" : "10,000 / year";
+          var planPrice = isMonthly
+              ? "1,000 / month"
+              : "10,000 / year";
 
           if (titleEl) titleEl.textContent = planName;
           if (badgeEl) badgeEl.hidden = isMonthly;
@@ -474,7 +486,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           if (strikeEl) strikeEl.hidden = isMonthly;
 
           if (featuresEl) {
-              var list = isMonthly ? monthlyFeatures : yearlyFeatures;
+              var list = isMonthly
+                  ? monthlyFeatures
+                  : yearlyFeatures;
 
               featuresEl.replaceChildren();
 
@@ -522,7 +536,39 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           if (upgradeView) upgradeView.hidden = false;
           if (pageTitle) pageTitle.textContent = "Upgrade Your Plan";
 
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          window.scrollTo({
+              top: 0,
+              behavior: "smooth"
+          });
+      }
+
+      async function registerBrowserFinishedListener() {
+          if (browserListenerRegistered) return;
+
+          if (
+              !window.WINCapacitorBrowser ||
+              !window.Capacitor ||
+              !window.Capacitor.isNativePlatform()
+          ) {
+              return;
+          }
+
+          await window.WINCapacitorBrowser.addListener(
+              "browserFinished",
+              function () {
+                  var reference = sessionStorage.getItem(
+                      PENDING_REFERENCE_KEY
+                  );
+
+                  if (!reference) return;
+
+                  paymentInProgress = false;
+
+                  verifyPaystackPayment(reference);
+              }
+          );
+
+          browserListenerRegistered = true;
       }
 
       async function initializePaystack() {
@@ -556,6 +602,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   data.authorization_url ||
                   (data.data && data.data.authorization_url);
 
+              var paymentReference =
+                  data.reference ||
+                  (data.data && data.data.reference);
+
               if (
                   typeof checkoutUrl !== "string" ||
                   !checkoutUrl.startsWith("https://")
@@ -565,10 +615,56 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   );
               }
 
-              window.location.assign(checkoutUrl);
+              if (
+                  !checkoutUrl.startsWith(
+                      "https://checkout.paystack.com/"
+                  )
+              ) {
+                  throw new Error(
+                      "The payment checkout address is not trusted."
+                  );
+              }
+
+              if (
+                  typeof paymentReference !== "string" ||
+                  !paymentReference.trim()
+              ) {
+                  throw new Error(
+                      "Paystack did not return a valid payment reference."
+                  );
+              }
+
+              sessionStorage.setItem(
+                  PENDING_REFERENCE_KEY,
+                  paymentReference
+              );
+
+              if (
+                  window.WINCapacitorBrowser &&
+                  window.Capacitor &&
+                  window.Capacitor.isNativePlatform()
+              ) {
+                  await registerBrowserFinishedListener();
+
+                  await window.WINCapacitorBrowser.open({
+                      url: checkoutUrl,
+                      toolbarColor: "#000000"
+                  });
+
+                  showMessage(
+                      "Complete your payment in the secure Paystack checkout. Return to WIN when finished.",
+                      false
+                  );
+
+              } else {
+                  window.location.assign(checkoutUrl);
+              }
 
           } catch (error) {
-              console.error("Paystack initialization error:", error);
+              console.error(
+                  "Paystack initialization error:",
+                  error
+              );
 
               showMessage(
                   error.message ||
@@ -577,29 +673,54 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               );
 
               paymentInProgress = false;
-              setButtonLoading(false, "Continue to Payment");
 
+              setButtonLoading(
+                  false,
+                  "Continue to Payment"
+              );
           }
       }
 
-      async function verifyPaystackPayment() {
-          var params = new URLSearchParams(window.location.search);
+      async function verifyPaystackPayment(referenceOverride) {
+          if (paymentInProgress && !referenceOverride) return;
+
+          var params = new URLSearchParams(
+              window.location.search
+          );
 
           var reference =
+              referenceOverride ||
               params.get("reference") ||
-              params.get("trxref");
+              params.get("trxref") ||
+              sessionStorage.getItem(PENDING_REFERENCE_KEY);
 
           var paymentStatus = params.get("payment");
 
-          if (paymentStatus !== "paystack" || !reference) return;
+          if (!reference) return;
+
+          if (
+              !referenceOverride &&
+              paymentStatus !== "paystack" &&
+              !sessionStorage.getItem(PENDING_REFERENCE_KEY)
+          ) {
+              return;
+          }
+
+          paymentInProgress = true;
 
           if (plansView) plansView.hidden = true;
           if (upgradeView) upgradeView.hidden = false;
 
-          if (pageTitle) pageTitle.textContent = "Verifying Payment";
+          if (pageTitle) {
+              pageTitle.textContent = "Verifying Payment";
+          }
 
           setButtonLoading(true, "Verifying Payment...");
-          showMessage("Verifying your payment. Please wait...", false);
+
+          showMessage(
+              "Verifying your payment. Please wait...",
+              false
+          );
 
           try {
               var response = await fetch(
@@ -627,12 +748,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   );
               }
 
+              sessionStorage.removeItem(
+                  PENDING_REFERENCE_KEY
+              );
+
               showMessage(
                   "Payment verified successfully! Your WIN Pro subscription has been activated.",
                   false
               );
 
-              setButtonLoading(false, "Payment Successful");
+              setButtonLoading(
+                  false,
+                  "Payment Successful"
+              );
 
               window.history.replaceState(
                   {},
@@ -641,42 +769,55 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               );
 
           } catch (error) {
-              console.error("Paystack verification error:", error);
+              console.error(
+                  "Paystack verification error:",
+                  error
+              );
 
               showMessage(
                   error.message ||
-                  "We could not verify your payment. Please contact support.",
+                  "We could not verify your payment. Please try again or contact support.",
                   true
               );
 
-              setButtonLoading(false, "Try Verification Again");
+              setButtonLoading(
+                  false,
+                  "Try Verification Again"
+              );
+
+          } finally {
+              paymentInProgress = false;
           }
       }
 
-      document.querySelectorAll("[data-plan-btn]").forEach(function (button) {
-          button.addEventListener("click", function () {
-              showUpgrade(button.getAttribute("data-plan-btn"));
-          });
-      });
+      document.querySelectorAll("[data-plan-btn]").forEach(
+          function (button) {
+              button.addEventListener("click", function () {
+                  showUpgrade(
+                      button.getAttribute("data-plan-btn")
+                  );
+              });
+          }
+      );
 
       if (paystackButton) {
-          paystackButton.addEventListener(
-              "click",
-              function () {
-                  if (
-                      paystackButton.textContent.trim() ===
-                      "Try Verification Again"
-                  ) {
-                      verifyPaystackPayment();
-                  } else {
-                      initializePaystack();
-                  }
+          paystackButton.addEventListener("click", function () {
+              if (
+                  paystackButton.textContent.trim() ===
+                  "Try Verification Again"
+              ) {
+                  verifyPaystackPayment();
+              } else {
+                  initializePaystack();
               }
-          );
+          });
       }
 
       if (changePlanBtn) {
-          changePlanBtn.addEventListener("click", showPlans);
+          changePlanBtn.addEventListener(
+              "click",
+              showPlans
+          );
       }
 
       if (backLink) {

@@ -5,6 +5,9 @@
   "webDir": "public",
   "server": {
     "url": "https://win-business-suite.hostless.app",
-    "cleartext": false
+    "cleartext": false,
+    "allowNavigation": [
+      "checkout.paystack.com"
+    ]
   }
 }

@@ -231,13 +231,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const extension = file.name.split(".").pop().toLowerCase();
 
-        if (!["csv", "xlsx"].includes(extension)) {
-            showMessage("Please select a CSV or XLSX file.");
+        if (extension !== "xlsx") {
+            showMessage("Please select an Excel (.xlsx) file.");
+            if (fileInput) fileInput.value = "";
             return;
         }
 
         if (file.size > 5 * 1024 * 1024) {
             showMessage("The file must not exceed 5 MB.");
+            if (fileInput) fileInput.value = "";
             return;
         }
 
@@ -294,7 +296,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // Select and preview an inventory file.
+    // Select and preview an Excel inventory file.
     if (fileInput) {
         fileInput.addEventListener("change", event => {
             previewFile(event.target.files?.[0]);
@@ -388,10 +390,12 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Download the WIN Inventory CSV template.
+    // Download the Excel template directly through the server.
     if (downloadTemplateButton) {
         downloadTemplateButton.addEventListener("click", () => {
             if (downloadTemplateButton.disabled) return;
+
+            clearMessage();
 
             const label = downloadTemplateButton.querySelector(
                 "span:last-child"
@@ -399,84 +403,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const originalLabel = label?.textContent || "Download";
 
-            let downloadUrl = null;
+            downloadTemplateButton.disabled = true;
 
-            try {
-                clearMessage();
+            if (label) {
+                label.textContent = "Downloading...";
+            }
 
-                downloadTemplateButton.disabled = true;
+            // Direct HTTP download: do not use fetch or a Blob URL.
+            window.location.href = `${API}/import/template`;
 
-                if (label) {
-                    label.textContent = "Downloading...";
-                }
-
-                const headers = [
-                    "S/No",
-                    "Product Name",
-                    "Category",
-                    "Buying Price",
-                    "Selling Price",
-                    "Quantity",
-                    "Low Stock Alert"
-                ];
-
-                const rows = [headers];
-
-                for (let i = 1; i <= 200; i++) {
-                    rows.push([i, "", "", "", "", "", ""]);
-                }
-
-                const csv = rows
-                    .map(row =>
-                        row.map(value =>
-                            `"${String(value).replace(/"/g, '""')}"`
-                        ).join(",")
-                    )
-                    .join("\r\n");
-
-                const blob = new Blob(
-                    ["\uFEFF", csv],
-                    { type: "text/csv;charset=utf-8;" }
-                );
-
-                downloadUrl = URL.createObjectURL(blob);
-
-                const link = document.createElement("a");
-
-                link.href = downloadUrl;
-                link.download = "WIN_Inventory_Import_Template.csv";
-                link.style.display = "none";
-
-                document.body.appendChild(link);
-                link.click();
-                link.remove();
-
-                showMessage(
-                    "Your WIN Inventory CSV template download has started successfully.",
-                    "success"
-                );
-
-            } catch (error) {
-                console.error("Template download error:", error);
-
-                showMessage(
-                    "Unable to download the CSV template. Please try again.",
-                    "error"
-                );
-
-            } finally {
-                if (downloadUrl) {
-                    setTimeout(() => {
-                        URL.revokeObjectURL(downloadUrl);
-                    }, 2000);
-                }
-
+            setTimeout(() => {
                 downloadTemplateButton.disabled = false;
 
                 if (label) {
                     label.textContent = originalLabel;
                 }
-            }
+            }, 2000);
         });
     }
 });
