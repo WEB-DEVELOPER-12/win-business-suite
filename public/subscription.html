@@ -546,15 +546,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           if (browserListenerRegistered) return;
 
           if (
-              !window.WINCapacitorBrowser ||
+              !window.WINInAppBrowser ||
               !window.Capacitor ||
               !window.Capacitor.isNativePlatform()
           ) {
               return;
           }
 
-          await window.WINCapacitorBrowser.addListener(
-              "browserFinished",
+          await window.WINInAppBrowser.addListener(
+              "browserClosed",
               function () {
                   var reference = sessionStorage.getItem(
                       PENDING_REFERENCE_KEY
@@ -563,7 +563,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   if (!reference) return;
 
                   paymentInProgress = false;
-
                   verifyPaystackPayment(reference);
               }
           );
@@ -640,19 +639,30 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               );
 
               if (
-                  window.WINCapacitorBrowser &&
+                  window.WINInAppBrowser &&
                   window.Capacitor &&
                   window.Capacitor.isNativePlatform()
               ) {
                   await registerBrowserFinishedListener();
 
-                  await window.WINCapacitorBrowser.open({
+                  await window.WINInAppBrowser.openInWebView({
                       url: checkoutUrl,
-                      toolbarColor: "#000000"
+                      options: {
+                          showURL: true,
+                          showToolbar: true,
+                          closeButtonText: "Return to WIN",
+                          android: {
+                              hardwareBack: true,
+                              isIsolated: true,
+                              successUrlPatterns: [
+                                  "^https://win-business-suite\\.hostless\\.app/subscription\\.html(?:\\?.*)?$"
+                              ]
+                          }
+                      }
                   });
 
                   showMessage(
-                      "Complete your payment in the secure Paystack checkout. Return to WIN when finished.",
+                      "Complete your payment in the secure checkout. Return to WIN when finished.",
                       false
                   );
 

@@ -1,0 +1,278 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
+  <title>Subscription Expired — WIN Business Suite</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#000000',
+        'on-background': '#FFFFFF',
+        'surface': '#101010',
+        'on-surface': '#FFFFFF',
+        'surface-elevated': '#1C1B1B',
+        'on-surface-elevated': '#E5E2E1',
+        'surface-inactive': '#161616',
+        'on-surface-muted': '#929090',
+        'on-surface-subtle': '#787776',
+        'win-green': '#00C98B',
+        'on-win-green': '#002113',
+        'win-green-tint': '#003824',
+        'outline': '#313030',
+        'outline-subtle': '#1C1B1B',
+        'warning': '#FFB693',
+        'on-warning': '#351000',
+        'error': '#FF5449',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'metric': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'metric-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'metric-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+
+  <div class="min-h-[884px] bg-background text-on-background flex flex-col justify-between pb-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Brand & Status Header -->
+    <header class="px-page-margin pt-gutter-lg pb-gutter-md flex items-center justify-between gap-gutter-md border-b border-outline-subtle">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <span class="w-8 h-8 rounded-DEFAULT bg-win-green-tint text-win-green flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined" aria-hidden="true">storefront</span>
+        </span>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">WIN Business Suite</span>
+      </div>
+
+      <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-elevated border border-outline text-warning shrink-0">
+        <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">View-Only</span>
+      </span>
+    </header>
+
+    <!-- Main Paywall Content -->
+    <main class="px-page-margin py-gutter-lg flex-1 flex flex-col gap-gutter-lg">
+
+      <!-- Locked Hero Focal Point -->
+      <section aria-label="Subscription expired notice" class="bg-surface border border-outline-subtle rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-start justify-between gap-gutter-md">
+          <span class="w-12 h-12 rounded-md bg-surface-elevated border border-outline text-warning flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined" aria-hidden="true">lock_clock</span>
+          </span>
+          <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-surface-elevated border border-outline text-error shrink-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Plan Expired</span>
+          </span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface text-balance">Renew to Unlock Your Business</h1>
+          <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted text-pretty">
+            Your subscription has ended. All sales, inventory, and debtor records remain safely stored in view-only mode until you renew.
+          </p>
+        </div>
+
+        <!-- Account Access Summary -->
+        <div class="bg-surface-elevated border border-outline-subtle rounded-DEFAULT p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-start gap-gutter-sm">
+            <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">visibility</span>
+            <div class="flex flex-col gap-gutter-xs min-w-0">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Available in View-Only</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Browse past sales, stock levels, and debtor balances</span>
+            </div>
+          </div>
+
+          <div class="border-t border-outline-subtle pt-gutter-sm flex items-start gap-gutter-sm">
+            <span class="material-symbols-outlined text-warning shrink-0" aria-hidden="true">block</span>
+            <div class="flex flex-col gap-gutter-xs min-w-0">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Paused Until Renewal</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">New POS sales, stock edits, and payment entries</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Select Renewal Plan -->
+      <section aria-label="Choose renewal plan" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Choose a Plan to Continue</h2>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-win-green">Instant Unlock</span>
+        </div>
+
+        <div class="grid grid-cols-1 gap-gutter-sm">
+          <!-- Yearly Plan (Selected Default) -->
+          <button type="button" data-renew-plan="yearly" aria-pressed="true" class="w-full text-left bg-surface border border-win-green rounded-md p-gutter-lg flex items-center justify-between gap-gutter-md transition-colors duration-state-change ease-state-change">
+            <div class="flex flex-col gap-gutter-xs min-w-0">
+              <div class="flex items-center gap-gutter-sm">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Yearly</span>
+                <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-win-green-tint text-win-green shrink-0">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">Save KSh 2,000</span>
+                </span>
+              </div>
+              <div class="flex items-baseline gap-gutter-sm">
+                <span data-design-text-token="metric-md" class="font-metric text-metric-md text-win-green tabular-nums">KSh 10,000 / year</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted line-through tabular-nums">KSh 12,000</span>
+              </div>
+            </div>
+            <span data-plan-check="yearly" class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">check_circle</span>
+          </button>
+
+          <!-- Monthly Plan -->
+          <button type="button" data-renew-plan="monthly" aria-pressed="false" class="w-full text-left bg-surface border border-outline-subtle rounded-md p-gutter-lg flex items-center justify-between gap-gutter-md transition-colors duration-state-change ease-state-change">
+            <div class="flex flex-col gap-gutter-xs min-w-0">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Monthly</span>
+              <span data-design-text-token="metric-md" class="font-metric text-metric-md text-on-surface tabular-nums">KSh 1,000 / month</span>
+            </div>
+            <span data-plan-check="monthly" class="material-symbols-outlined text-on-surface-muted shrink-0" aria-hidden="true">radio_button_unchecked</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Primary & View-Only Actions -->
+      <section aria-label="Paywall actions" class="flex flex-col gap-gutter-sm">
+        <a id="renew-cta-link" href="/subscription.html?plan=yearly" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-win-green text-on-win-green px-gutter-lg py-gutter-md rounded-md transition-opacity duration-state-change ease-state-change hover:opacity-90">
+          <span class="material-symbols-outlined" aria-hidden="true">lock_open</span>
+          <span id="renew-cta-label" data-design-text-token="label-lg" class="font-label text-label-lg">Renew Yearly — KSh 10,000</span>
+        </a>
+
+        <a href="/dashboard.html" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-surface border border-outline text-on-surface px-gutter-lg py-gutter-md rounded-md transition-opacity duration-state-change ease-state-change hover:opacity-90">
+          <span class="material-symbols-outlined text-on-surface-muted" aria-hidden="true">visibility</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Continue in View-Only Mode</span>
+        </a>
+      </section>
+
+    </main>
+
+    <!-- Support & Account Footer -->
+    <footer class="px-page-margin pt-gutter-md border-t border-outline-subtle flex items-center justify-between gap-gutter-md">
+      <a href="https://wa.me/254788819909" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs text-win-green hover:opacity-90 transition-opacity duration-state-change ease-state-change">
+        <span class="material-symbols-outlined" aria-hidden="true">chat</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md">WhatsApp Support</span>
+      </a>
+
+      <a href="/login.html" class="inline-flex items-center gap-gutter-xs text-on-surface-muted hover:text-on-surface transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md">Switch Account</span>
+      </a>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var planButtons = document.querySelectorAll("[data-renew-plan]");
+      var renewLink = document.getElementById("renew-cta-link");
+      var renewLabel = document.getElementById("renew-cta-label");
+
+      function selectPlan(plan) {
+        var isYearly = plan === "yearly";
+
+        planButtons.forEach(function (btn) {
+          var key = btn.getAttribute("data-renew-plan");
+          var active = key === plan;
+          btn.setAttribute("aria-pressed", active ? "true" : "false");
+          btn.classList.toggle("border-win-green", active);
+          btn.classList.toggle("border-outline-subtle", !active);
+
+          var icon = btn.querySelector("[data-plan-check]");
+          if (icon) {
+            icon.textContent = active ? "check_circle" : "radio_button_unchecked";
+            icon.classList.toggle("text-win-green", active);
+            icon.classList.toggle("text-on-surface-muted", !active);
+          }
+        });
+
+        if (renewLink) {
+          renewLink.href = isYearly
+            ? "/subscription.html?plan=yearly"
+            : "/subscription.html?plan=monthly";
+        }
+
+        if (renewLabel) {
+          renewLabel.textContent = isYearly
+            ? "Renew Yearly — KSh 10,000"
+            : "Renew Monthly — KSh 1,000";
+        }
+      }
+
+      planButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          selectPlan(btn.getAttribute("data-renew-plan"));
+        });
+      });
+    })();
+  </script>
+
+
+
+</body></html>

@@ -1,7 +1,7 @@
-<!DOCTYPE html><html lang="en"><head>
+﻿<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Overview — WIN Business Suite</title>
+  <title>Overview â€” WIN Business Suite</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -159,7 +159,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </span>
             </header>
             <div class="flex flex-col gap-gutter-xs">
-              <p data-design-text-token="metric-lg" class="font-metric text-metric-lg text-win-green tabular-nums">KES 0</p>
+              <p data-overview-value="sales" data-design-text-token="metric-lg" class="font-metric text-metric-lg text-win-green tabular-nums">KES 0</p>
               <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Today&#39;s Sales</p>
             </div>
           </a>
@@ -173,7 +173,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </span>
             </header>
             <div class="flex flex-col gap-gutter-xs">
-              <p data-design-text-token="metric-lg" class="font-metric text-metric-lg text-on-surface tabular-nums">KES 0</p>
+              <p data-overview-value="debt" data-design-text-token="metric-lg" class="font-metric text-metric-lg text-on-surface tabular-nums">KES 0</p>
               <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Outstanding Debt</p>
             </div>
           </a>
@@ -187,7 +187,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </span>
             </header>
             <div class="flex flex-col gap-gutter-xs">
-              <p data-design-text-token="metric-lg" class="font-metric text-metric-lg text-win-green tabular-nums">KES 0</p>
+              <p data-overview-value="finance" data-design-text-token="metric-lg" class="font-metric text-metric-lg text-win-green tabular-nums">KES 0</p>
               <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Finance summary</p>
             </div>
           </a>
@@ -201,7 +201,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </span>
             </header>
             <div class="flex flex-col gap-gutter-xs">
-              <p data-design-text-token="metric-lg" class="font-metric text-metric-lg text-on-surface tabular-nums">KES 0</p>
+              <p data-overview-value="inventory" data-design-text-token="metric-lg" class="font-metric text-metric-lg text-on-surface tabular-nums">KES 0</p>
               <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Inventory summary</p>
             </div>
           </a>
@@ -320,4 +320,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
 
 
+
+<script src="/js/subscription-guard.js"></script>
 </body></html>

@@ -5,303 +5,261 @@
     if (window.__WIN_SUBSCRIPTION_GUARD__) return;
     window.__WIN_SUBSCRIPTION_GUARD__ = true;
 
-    const UPGRADE_URL = "/upgrade.html";
+    const EXPIRED_SCREEN = "/subscription-expired.html";
+    const SUBSCRIPTION_API = "/api/subscription";
     const CHECK_INTERVAL = 30000;
 
     let viewOnly = false;
-    let modalOpen = false;
+    let statusChecked = false;
+    let checkPromise = null;
 
-    function openUpgrade() {
-        window.location.href = UPGRADE_URL;
+    // Pages that create, edit, import or record business data.
+    const RESTRICTED_PAGES = new Set([
+        "/sell.html",
+        "/add-product.html",
+        "/edit-product.html",
+        "/import-products.html",
+        "/add-debtor.html",
+        "/register-debtor.html",
+        "/add-income.html",
+        "/add-expense.html",
+        "/record-payment.html"
+    ]);
+
+    const EXEMPT_PAGES = new Set([
+        "/subscription.html",
+        "/subscription-expired.html",
+        "/upgrade-whatsapp.html",
+        "/login.html",
+        "/register.html",
+        "/confirm-login.html",
+        "/password-reset.html",
+        "/verify-email.html",
+        "/resend-verification.html",
+        "/android-welcome.html",
+        "/business-details.html",
+        "/index.html"
+    ]);
+
+    const originalFetch = window.fetch.bind(window);
+
+    function getCurrentPath() {
+        return window.location.pathname.toLowerCase();
     }
 
-    function createBanner() {
-        if (document.getElementById("win-view-only-banner")) return;
-
-        const banner = document.createElement("div");
-        banner.id = "win-view-only-banner";
-
-        banner.innerHTML = `
-            <span>View only — recording is disabled</span>
-            <button type="button" id="win-view-only-upgrade">
-                Upgrade
-            </button>
-        `;
-
-        document.body.prepend(banner);
-
-        document.getElementById("win-view-only-upgrade")
-            .addEventListener("click", openUpgrade);
+    function isExemptPage() {
+        return EXEMPT_PAGES.has(getCurrentPath());
     }
 
-    function openRecordingModal() {
-        if (!viewOnly || modalOpen) return;
+    function openExpiredScreen() {
+        if (getCurrentPath() === EXPIRED_SCREEN) return;
 
-        modalOpen = true;
+        const returnTo =
+            window.location.pathname +
+            window.location.search;
 
-        let modal = document.getElementById("win-recording-disabled-modal");
-
-        if (!modal) {
-            modal = document.createElement("div");
-            modal.id = "win-recording-disabled-modal";
-
-            modal.innerHTML = `
-                <div class="win-recording-modal-card" role="dialog"
-                     aria-modal="true"
-                     aria-labelledby="win-recording-modal-title">
-
-                    <div class="win-recording-lock" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" width="34" height="34"
-                             fill="none" stroke="currentColor"
-                             stroke-width="1.8" stroke-linecap="round"
-                             stroke-linejoin="round">
-                            <rect x="4" y="10" width="16" height="11" rx="2"/>
-                            <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
-                            <path d="M12 14v3"/>
-                        </svg>
-                    </div>
-
-                    <h2 id="win-recording-modal-title">
-                        Recording Disabled
-                    </h2>
-
-                    <p>
-                        You're in view-only mode. Upgrade to start recording
-                        new entries.
-                    </p>
-
-                    <button type="button" id="win-recording-upgrade">
-                        Upgrade to Pro
-                    </button>
-
-                    <button type="button" id="win-recording-back">
-                        Go back
-                    </button>
-                </div>
-            `;
-
-            document.body.appendChild(modal);
-
-            document.getElementById("win-recording-upgrade")
-                .addEventListener("click", openUpgrade);
-
-            document.getElementById("win-recording-back")
-                .addEventListener("click", closeRecordingModal);
-
-            modal.addEventListener("click", event => {
-                if (event.target === modal) {
-                    closeRecordingModal();
-                }
-            });
-        }
-
-        modal.style.display = "flex";
-    }
-
-    function closeRecordingModal() {
-        const modal = document.getElementById(
-            "win-recording-disabled-modal"
+        window.location.assign(
+            EXPIRED_SCREEN +
+            "?reason=expired&from=" +
+            encodeURIComponent(returnTo)
         );
-
-        if (modal) modal.style.display = "none";
-        modalOpen = false;
     }
 
-    function addStyles() {
-        if (document.getElementById("win-subscription-guard-styles")) return;
+    function isRestrictedPage(url) {
+        try {
+            const parsed = new URL(url, window.location.origin);
 
-        const style = document.createElement("style");
-        style.id = "win-subscription-guard-styles";
-
-        style.textContent = `
-            #win-view-only-banner {
-                position: fixed;
-                top: 0;
-                left: 0;
-                right: 0;
-                z-index: 99998;
-                min-height: 48px;
-                box-sizing: border-box;
-                padding: 8px 18px;
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                gap: 16px;
-                background: #101c35;
-                color: #ffffff;
-                border-bottom: 1px solid #263c61;
-                font-family: inherit;
-                font-size: 14px;
-                font-weight: 600;
+            if (parsed.origin !== window.location.origin) {
+                return false;
             }
 
-            #win-view-only-banner button {
-                border: 0;
-                border-radius: 7px;
-                padding: 8px 16px;
-                background: #16a8e8;
-                color: #ffffff;
-                font: inherit;
-                font-weight: 700;
-                cursor: pointer;
-                white-space: nowrap;
-            }
-
-            #win-view-only-banner button:hover {
-                background: #078dca;
-            }
-
-            body.win-view-only-active {
-                padding-top: 56px !important;
-            }
-
-            #win-recording-disabled-modal {
-                position: fixed;
-                inset: 0;
-                z-index: 99999;
-                display: none;
-                align-items: center;
-                justify-content: center;
-                padding: 20px;
-                box-sizing: border-box;
-                background: rgba(5, 12, 25, 0.78);
-                backdrop-filter: blur(5px);
-                font-family: inherit;
-            }
-
-            .win-recording-modal-card {
-                width: 100%;
-                max-width: 420px;
-                padding: 30px 24px;
-                box-sizing: border-box;
-                text-align: center;
-                color: #ffffff;
-                background: #111d35;
-                border: 1px solid #294568;
-                border-radius: 16px;
-                box-shadow: 0 20px 70px rgba(0, 0, 0, 0.4);
-            }
-
-            .win-recording-lock {
-                width: 66px;
-                height: 66px;
-                margin: 0 auto 18px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                color: #35b8f2;
-                background: rgba(22, 168, 232, 0.12);
-                border: 1px solid rgba(53, 184, 242, 0.3);
-                border-radius: 50%;
-            }
-
-            .win-recording-modal-card h2 {
-                margin: 0 0 12px;
-                font-size: 23px;
-                font-weight: 700;
-            }
-
-            .win-recording-modal-card p {
-                margin: 0 0 24px;
-                color: #c4cede;
-                font-size: 14px;
-                line-height: 1.6;
-            }
-
-            #win-recording-upgrade {
-                width: 100%;
-                min-height: 45px;
-                border: 0;
-                border-radius: 8px;
-                background: #16a8e8;
-                color: #ffffff;
-                font: inherit;
-                font-weight: 700;
-                cursor: pointer;
-            }
-
-            #win-recording-back {
-                display: block;
-                margin: 15px auto 0;
-                padding: 7px 14px;
-                border: 0;
-                background: transparent;
-                color: #c4cede;
-                font: inherit;
-                cursor: pointer;
-            }
-
-            @media (max-width: 480px) {
-                #win-view-only-banner {
-                    padding: 8px 10px;
-                    font-size: 12px;
-                }
-
-                #win-view-only-banner button {
-                    padding: 8px 12px;
-                    font-size: 12px;
-                }
-
-                .win-recording-modal-card {
-                    padding: 26px 20px;
-                }
-            }
-        `;
-
-        document.head.appendChild(style);
-    }
-
-    function setViewOnly(enabled) {
-        viewOnly = Boolean(enabled);
-
-        if (viewOnly) {
-            addStyles();
-            createBanner();
-            document.body.classList.add("win-view-only-active");
-        } else {
-            const banner = document.getElementById("win-view-only-banner");
-            const modal = document.getElementById(
-                "win-recording-disabled-modal"
+            return RESTRICTED_PAGES.has(
+                parsed.pathname.toLowerCase()
             );
-
-            if (banner) banner.remove();
-            if (modal) modal.remove();
-
-            document.body.classList.remove("win-view-only-active");
-            modalOpen = false;
+        } catch {
+            return false;
         }
     }
 
     async function checkSubscription() {
-        try {
-            const response = await originalFetch("/api/subscription", {
-                method: "GET",
-                credentials: "same-origin",
-                headers: {
-                    "Accept": "application/json"
+        if (checkPromise) return checkPromise;
+
+        checkPromise = (async () => {
+            try {
+                const response = await originalFetch(
+                    SUBSCRIPTION_API,
+                    {
+                        method: "GET",
+                        credentials: "same-origin",
+                        headers: {
+                            Accept: "application/json"
+                        },
+                        cache: "no-store"
+                    }
+                );
+
+                if (!response.ok) return false;
+
+                const result = await response.json();
+
+                if (
+                    !result.success ||
+                    !result.subscription
+                ) {
+                    return false;
                 }
-            });
 
-            if (!response.ok) return;
+                const subscription = result.subscription;
 
-            const result = await response.json();
+                const status = String(
+                    subscription.status || ""
+                ).toLowerCase();
 
-            if (!result.success || !result.subscription) return;
+                viewOnly =
+                    status === "expired" ||
+                    subscription.is_view_only === true;
 
-            const status = String(result.subscription.status || "")
-                .toLowerCase();
+                statusChecked = true;
 
-            setViewOnly(status === "expired");
-        } catch (error) {
-            console.warn(
-                "WIN subscription status could not be checked:",
-                error.message
-            );
+                return true;
+
+            } catch (error) {
+                console.warn(
+                    "WIN subscription check failed:",
+                    error.message
+                );
+
+                return false;
+
+            } finally {
+                checkPromise = null;
+            }
+        })();
+
+        return checkPromise;
+    }
+
+    async function ensureSubscriptionAccess() {
+        if (!statusChecked) {
+            await checkSubscription();
+        }
+
+        return !viewOnly;
+    }
+
+    // Prevent direct access to restricted form pages.
+    async function protectCurrentPage() {
+        if (isExemptPage()) return;
+
+        if (!RESTRICTED_PAGES.has(getCurrentPath())) {
+            return;
+        }
+
+        const allowed = await ensureSubscriptionAccess();
+
+        if (!allowed && viewOnly) {
+            openExpiredScreen();
         }
     }
 
-    const originalFetch = window.fetch.bind(window);
+    // Intercept links leading to restricted pages.
+    document.addEventListener(
+        "click",
+        async event => {
+            const link = event.target.closest("a[href]");
 
+            if (!link) return;
+
+            if (
+                event.defaultPrevented ||
+                event.button !== 0 ||
+                event.ctrlKey ||
+                event.metaKey ||
+                event.shiftKey ||
+                event.altKey ||
+                link.target === "_blank" ||
+                link.hasAttribute("download")
+            ) {
+                return;
+            }
+
+            if (!isRestrictedPage(link.href)) return;
+
+            event.preventDefault();
+
+            const allowed = await ensureSubscriptionAccess();
+
+            if (!allowed && viewOnly) {
+                openExpiredScreen();
+                return;
+            }
+
+            window.location.assign(link.href);
+        },
+        true
+    );
+
+    // Protect form submissions on restricted pages.
+    const bypassedForms = new WeakSet();
+
+    document.addEventListener(
+        "submit",
+        async event => {
+            const form = event.target;
+
+            if (!(form instanceof HTMLFormElement)) return;
+
+            if (bypassedForms.has(form)) {
+                bypassedForms.delete(form);
+                return;
+            }
+
+            if (isExemptPage()) return;
+
+            const currentPage = getCurrentPath();
+
+            const formAction =
+                form.getAttribute("action") ||
+                window.location.href;
+
+            const restricted =
+                RESTRICTED_PAGES.has(currentPage) ||
+                isRestrictedPage(formAction);
+
+            if (!restricted) return;
+
+            event.preventDefault();
+            event.stopImmediatePropagation();
+
+            const allowed = await ensureSubscriptionAccess();
+
+            if (!allowed && viewOnly) {
+                openExpiredScreen();
+                return;
+            }
+
+            bypassedForms.add(form);
+
+            if (typeof form.requestSubmit === "function") {
+                const submitter = event.submitter;
+
+                if (
+                    submitter &&
+                    submitter.form === form
+                ) {
+                    form.requestSubmit(submitter);
+                } else {
+                    form.requestSubmit();
+                }
+            } else {
+                bypassedForms.delete(form);
+                form.submit();
+            }
+        },
+        true
+    );
+
+    // Detect backend subscription restrictions.
     window.fetch = async (...args) => {
         const response = await originalFetch(...args);
 
@@ -313,10 +271,12 @@
                     data.code === "SUBSCRIPTION_EXPIRED" ||
                     data.view_only === true
                 ) {
-                    setViewOnly(true);
-                    openRecordingModal();
+                    viewOnly = true;
+                    statusChecked = true;
+
+                    openExpiredScreen();
                 }
-            } catch (error) {
+            } catch {
                 // Ignore non-JSON responses.
             }
         }
@@ -324,13 +284,30 @@
         return response;
     };
 
-    function start() {
-        checkSubscription();
-        window.setInterval(checkSubscription, CHECK_INTERVAL);
+    async function start() {
+        if (isExemptPage()) return;
+
+        await checkSubscription();
+
+        if (viewOnly) {
+            protectCurrentPage();
+        }
+
+        window.setInterval(async () => {
+            await checkSubscription();
+
+            if (viewOnly) {
+                protectCurrentPage();
+            }
+        }, CHECK_INTERVAL);
     }
 
     if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", start, { once: true });
+        document.addEventListener(
+            "DOMContentLoaded",
+            start,
+            { once: true }
+        );
     } else {
         start();
     }

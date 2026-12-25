@@ -1,3 +1,3 @@
-﻿import { Browser } from "@capacitor/browser";
+﻿import { InAppBrowser } from "@capacitor/inappbrowser";
 
-window.WINCapacitorBrowser = Browser;
+window.WINInAppBrowser = InAppBrowser;
