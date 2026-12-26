@@ -80,7 +80,48 @@ app.set("trust proxy", 1);
 const PORT = process.env.PORT || 3000;
 
 app.disable("x-powered-by");
+// WIN_ANDROID_CORS: restricted credentialed CORS.
+const winAllowedOrigins = new Set([
+    "https://localhost"
+]);
 
+try {
+    const configuredAppOrigin = new URL(process.env.APP_URL).origin;
+    winAllowedOrigins.add(configuredAppOrigin);
+} catch {
+    throw new Error("Invalid APP_URL for CORS configuration.");
+}
+
+app.use((req, res, next) => {
+    const origin = req.get("Origin");
+
+    if (origin && !winAllowedOrigins.has(origin)) {
+        if (req.method === "OPTIONS") {
+            return res.sendStatus(403);
+        }
+        return next();
+    }
+
+    if (origin) {
+        res.setHeader("Access-Control-Allow-Origin", origin);
+        res.setHeader("Access-Control-Allow-Credentials", "true");
+        res.setHeader(
+            "Access-Control-Allow-Methods",
+            "GET, POST, PUT, PATCH, DELETE, OPTIONS"
+        );
+        res.setHeader(
+            "Access-Control-Allow-Headers",
+            "Content-Type, Authorization"
+        );
+        res.setHeader("Vary", "Origin");
+    }
+
+    if (req.method === "OPTIONS") {
+        return res.sendStatus(204);
+    }
+
+    next();
+});
 // HTTP security headers.
 app.use(helmet({
     contentSecurityPolicy: false,
@@ -104,7 +145,7 @@ app.use(session({
     cookie: {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
+        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
         maxAge: SESSION_TTL
     }
 }));
@@ -327,3 +368,4 @@ async function startServer() {
 }
 
 startServer();
+

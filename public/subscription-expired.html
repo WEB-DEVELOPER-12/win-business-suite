@@ -1,8 +1,9 @@
-<!DOCTYPE html><html lang="en"><head>
+﻿<!DOCTYPE html><html lang="en"><head>
+<script src="/js/api-config.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#000000">
-  <title>Subscription Expired — WIN Business Suite</title>
+  <title>Subscription Expired â€” WIN Business Suite</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -200,7 +201,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <section aria-label="Paywall actions" class="flex flex-col gap-gutter-sm">
         <a id="renew-cta-link" href="/subscription.html?plan=yearly" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-win-green text-on-win-green px-gutter-lg py-gutter-md rounded-md transition-opacity duration-state-change ease-state-change hover:opacity-90">
           <span class="material-symbols-outlined" aria-hidden="true">lock_open</span>
-          <span id="renew-cta-label" data-design-text-token="label-lg" class="font-label text-label-lg">Renew Yearly — KSh 10,000</span>
+          <span id="renew-cta-label" data-design-text-token="label-lg" class="font-label text-label-lg">Renew Yearly â€” KSh 10,000</span>
         </a>
 
         <a href="/dashboard.html" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-surface border border-outline text-on-surface px-gutter-lg py-gutter-md rounded-md transition-opacity duration-state-change ease-state-change hover:opacity-90">
@@ -260,8 +261,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         if (renewLabel) {
           renewLabel.textContent = isYearly
-            ? "Renew Yearly — KSh 10,000"
-            : "Renew Monthly — KSh 1,000";
+            ? "Renew Yearly â€” KSh 10,000"
+            : "Renew Monthly â€” KSh 1,000";
         }
       }
 

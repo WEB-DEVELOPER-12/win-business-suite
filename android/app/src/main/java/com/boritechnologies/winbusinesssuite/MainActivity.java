@@ -19,6 +19,10 @@ public class MainActivity extends BridgeActivity {
 
         WebView webView = getBridge().getWebView();
 
+        CookieManager cookieManager = CookieManager.getInstance();
+        cookieManager.setAcceptCookie(true);
+        cookieManager.setAcceptThirdPartyCookies(webView, true);
+
         webView.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
             DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
 
