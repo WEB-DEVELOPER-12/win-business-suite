@@ -1,13 +1,11 @@
-
-{
-  "appId": "com.boritechnologies.winbusinesssuite",
-  "appName": "WIN Business Suite",
-  "webDir": "public",
-  "server": {
-    "url": "https://win-business-suite.hostless.app",
-    "cleartext": false,
-    "allowNavigation": [
-      "checkout.paystack.com"
-    ]
-  }
+﻿{
+    "appId":  "com.boritechnologies.winbusinesssuite",
+    "appName":  "WIN Business Suite",
+    "webDir":  "public",
+    "server":  {
+                   "cleartext":  false,
+                   "allowNavigation":  [
+                                           "checkout.paystack.com"
+                                       ]
+               }
 }
