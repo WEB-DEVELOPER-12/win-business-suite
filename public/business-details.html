@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html><html lang="en"><head>
+<!DOCTYPE html><html lang="en"><head>
 <script src="/js/api-config.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -115,7 +115,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Main Form Content -->
     <main class="px-page-margin pb-gutter-xl flex-1 flex flex-col gap-gutter-md">
 
-      <form id="businessSettingsForm" class="flex flex-col gap-gutter-md">
+      <div id="settingsMessage" class="settings-message" role="status" aria-live="polite" hidden></div>
+<form id="businessSettingsForm" class="flex flex-col gap-gutter-md">
 
         <section aria-label="Business information" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-subtle rounded-md p-gutter-lg flex flex-col gap-gutter-md">
           <div class="flex flex-col gap-gutter-xs">
