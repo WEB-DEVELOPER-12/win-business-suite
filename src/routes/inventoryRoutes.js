@@ -4,6 +4,7 @@
 const express = require("express");
 const multer = require("multer");
 const XLSX = require("xlsx");
+const ExcelJS = require("exceljs");
 
 const db = require("../config/postgresRouteDatabase");
 const requireAuth = require("../middleware/requireAuth");
@@ -357,56 +358,91 @@ function buildImportPreview(rows, references) {
 
 // DOWNLOAD EXCEL TEMPLATE
 
-router.get("/import/template", (req, res) => {
+router.get("/import/template", async (req, res) => {
     try {
-        const rows = [
-            [
-                "S/No",
-                "Product Name",
-                "Category",
-                "Buying Price",
-                "Selling Price",
-                "Quantity",
-                "Low Stock Alert"
+        const workbook = new ExcelJS.Workbook();
+
+        workbook.creator = "WIN Business Suite";
+        workbook.subject = "Inventory Product Import Template";
+        workbook.title = "WIN Inventory Import Template";
+
+        const worksheet = workbook.addWorksheet("Inventory Import");
+
+        worksheet.columns = [
+            { header: "Product Name", key: "product_name", width: 30 },
+            { header: "Category", key: "category", width: 22 },
+            { header: "Buying Price", key: "buying_price", width: 18 },
+            { header: "Selling Price", key: "selling_price", width: 18 },
+            { header: "Quantity", key: "quantity", width: 15 },
+            { header: "Low Stock Alert", key: "low_stock_alert", width: 20 }
+        ];
+
+        worksheet.views = [
+            { state: "frozen", ySplit: 1 }
+        ];
+
+        worksheet.addTable({
+            name: "InventoryImportTable",
+            ref: "A1",
+            headerRow: true,
+            totalsRow: false,
+            style: {
+                theme: "TableStyleMedium4",
+                showRowStripes: true,
+                showColumnStripes: false
+            },
+            columns: [
+                { name: "Product Name" },
+                { name: "Category" },
+                { name: "Buying Price" },
+                { name: "Selling Price" },
+                { name: "Quantity" },
+                { name: "Low Stock Alert" }
             ],
-            ...Array.from(
-                { length: 200 },
-                (_, index) => [
-                    index + 1,
-                    "",
-                    "",
-                    "",
-                    "",
-                    "",
-                    ""
-                ]
+            rows: Array.from(
+                { length: IMPORT_MAX_ROWS },
+                () => ["", "", "", "", "", ""]
             )
-        ];
-
-        const worksheet = XLSX.utils.aoa_to_sheet(rows);
-
-        worksheet["!cols"] = [
-            { wch: 8 },
-            { wch: 28 },
-            { wch: 20 },
-            { wch: 16 },
-            { wch: 16 },
-            { wch: 12 },
-            { wch: 18 }
-        ];
-
-        const workbook = XLSX.utils.book_new();
-
-        XLSX.utils.book_append_sheet(
-            workbook,
-            worksheet,
-            "Inventory Import"
-        );
-
-        const buffer = XLSX.write(workbook, {
-            type: "buffer",
-            bookType: "xlsx"
         });
+
+        const header = worksheet.getRow(1);
+
+        header.height = 28;
+
+        header.eachCell(cell => {
+            cell.font = {
+                bold: true,
+                color: { argb: "FFFFFFFF" },
+                size: 11
+            };
+
+            cell.fill = {
+                type: "pattern",
+                pattern: "solid",
+                fgColor: { argb: "FF00A878" }
+            };
+
+            cell.alignment = {
+                vertical: "middle",
+                horizontal: "left"
+            };
+        });
+
+        worksheet.eachRow((row, rowNumber) => {
+            if (rowNumber > 1) {
+                row.height = 22;
+
+                row.eachCell(cell => {
+                    cell.alignment = {
+                        vertical: "middle"
+                    };
+                });
+            }
+        });
+
+        const buffer = Buffer.from(
+            await workbook.xlsx.writeBuffer()
+        );
 
         res.setHeader(
             "Content-Type",
@@ -430,7 +466,6 @@ router.get("/import/template", (req, res) => {
         });
     }
 });
-
 // IMPORT PRODUCTS: PREVIEW
 
 router.post(

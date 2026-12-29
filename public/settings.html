@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html><html lang="en"><head>
+<!DOCTYPE html><html lang="en"><head>
 <script src="/js/api-config.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -98,6 +98,36 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       vertical-align: middle;
     }
     [hidden] { display: none !important; }
+    /* WIN light theme for Settings */
+    body.light-mode {
+      background: #f1f5f9 !important;
+      color: #172b42 !important;
+    }
+
+    body.light-mode .bg-background {
+      background-color: #f1f5f9 !important;
+    }
+
+    body.light-mode .text-on-background,
+    body.light-mode .text-on-surface {
+      color: #172b42 !important;
+    }
+
+    body.light-mode .bg-surface {
+      background-color: #ffffff !important;
+    }
+
+    body.light-mode .bg-surface-elevated {
+      background-color: #e8eef5 !important;
+    }
+
+    body.light-mode .text-on-surface-muted {
+      color: #64748b !important;
+    }
+
+    body.light-mode .border-outline-subtle {
+      border-color: #dce5ef !important;
+    }
   </style>
 </head>
 <body class="bg-background text-on-background font-body antialiased">

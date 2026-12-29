@@ -1,5 +1,4 @@
-
-"use strict";
+﻿"use strict";
 
 const express = require("express");
 const pool = require("../config/postgresDatabase");
@@ -14,15 +13,8 @@ router.get("/", requireAuth, async (req, res) => {
 
         const result = await pool.query(
             `SELECT
-                id,
-                business_name,
-                business_type,
-                email,
-                phone,
-                country,
-                currency,
-                address,
-                registration_number
+                id, business_name, business_type, email, phone,
+                country, currency, address, registration_number
              FROM businesses
              WHERE id = $1`,
             [businessId]
@@ -37,16 +29,10 @@ router.get("/", requireAuth, async (req, res) => {
             });
         }
 
-        return res.json({
-            success: true,
-            business
-        });
+        return res.json({ success: true, business });
 
     } catch (error) {
-        console.error(
-            "Business settings load error:",
-            error.message
-        );
+        console.error("Business settings load error:", error.message);
 
         return res.status(500).json({
             success: false,
@@ -122,27 +108,30 @@ router.put("/", requireAuth, async (req, res) => {
             });
         }
 
+        const hasField = field =>
+            Object.prototype.hasOwnProperty.call(req.body, field);
+
         const result = await pool.query(
             `UPDATE businesses
              SET business_name = $1,
                  business_type = $2,
-                 email = $3,
-                 phone = $4,
-                 country = $5,
-                 currency = $6,
-                 address = $7,
-                 registration_number = $8
-             WHERE id = $9
+                 email = CASE WHEN $3 THEN $4 ELSE email END,
+                 phone = CASE WHEN $5 THEN $6 ELSE phone END,
+                 country = CASE WHEN $7 THEN $8 ELSE country END,
+                 currency = CASE WHEN $9 THEN $10 ELSE currency END,
+                 address = CASE WHEN $11 THEN $12 ELSE address END,
+                 registration_number = CASE WHEN $13 THEN $14 ELSE registration_number END
+             WHERE id = $15
              RETURNING id`,
             [
                 cleanName,
                 cleanType,
-                cleanEmail || null,
-                cleanPhone || null,
-                cleanCountry || "Kenya",
-                cleanCurrency || "KES",
-                cleanAddress || null,
-                cleanRegistration || null,
+                hasField("email"), cleanEmail || null,
+                hasField("phone"), cleanPhone || null,
+                hasField("country"), cleanCountry || "Kenya",
+                hasField("currency"), cleanCurrency || "KES",
+                hasField("address"), cleanAddress || null,
+                hasField("registration_number"), cleanRegistration || null,
                 businessId
             ]
         );
@@ -160,10 +149,7 @@ router.put("/", requireAuth, async (req, res) => {
         });
 
     } catch (error) {
-        console.error(
-            "Business settings update error:",
-            error.message
-        );
+        console.error("Business settings update error:", error.message);
 
         return res.status(500).json({
             success: false,

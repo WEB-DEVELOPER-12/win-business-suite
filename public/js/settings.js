@@ -465,114 +465,64 @@ document.addEventListener("DOMContentLoaded", () => {
     // --------------------------------------------------
 
     const THEME_KEY = "winBusinessTheme";
-
     const darkModeToggle = $("darkModeToggle");
 
-
     function applyTheme(theme) {
-
-        const selectedTheme = [
-            "dark",
-            "light",
-            "system"
-        ].includes(theme)
+        const selectedTheme = ["dark", "light", "system"].includes(theme)
             ? theme
             : "dark";
 
-
         const prefersLight = window.matchMedia &&
-            window.matchMedia(
-                "(prefers-color-scheme: light)"
-            ).matches;
+            window.matchMedia("(prefers-color-scheme: light)").matches;
 
+        const useLight = selectedTheme === "light" ||
+            (selectedTheme === "system" && prefersLight);
 
-        const useLight =
-            selectedTheme === "light" ||
-            (
-                selectedTheme === "system" &&
-                prefersLight
-            );
-
-
-        document.body.classList.toggle(
-            "light-mode",
-            useLight
-        );
-
-        document.documentElement.dataset.theme =
-            selectedTheme;
-
+        document.body.classList.toggle("light-mode", useLight);
+        document.documentElement.dataset.theme = selectedTheme;
 
         if (darkModeToggle) {
-
-            darkModeToggle.checked = !useLight;
-
-        }
-
-    }
-
-
-    function getSavedTheme() {
-
-        try {
-
-            return localStorage.getItem(THEME_KEY) || "dark";
-
-        } catch (error) {
-
-            console.warn(
-                "Theme preference could not be read:",
-                error
+            darkModeToggle.setAttribute("aria-checked", String(!useLight));
+            darkModeToggle.setAttribute(
+                "aria-label",
+                useLight ? "Switch to dark mode" : "Switch to light mode"
             );
 
+            darkModeToggle.classList.toggle("justify-end", !useLight);
+            darkModeToggle.classList.toggle("justify-start", useLight);
+        }
+
+        const appearanceLabel = $("appearance-label");
+        if (appearanceLabel) {
+            appearanceLabel.textContent = useLight ? "Light mode" : "Dark mode";
+        }
+    }
+
+    function getSavedTheme() {
+        try {
+            return localStorage.getItem(THEME_KEY) || "dark";
+        } catch (error) {
+            console.warn("Theme preference could not be read:", error);
             return "dark";
         }
     }
 
-
     applyTheme(getSavedTheme());
 
-
-    // Save the Dark Mode switch preference.
-    const themeSaveButton = $("saveThemeButton");
-
-    if (themeSaveButton) {
-
-        themeSaveButton.addEventListener("click", () => {
-
-            const selectedTheme =
-                darkModeToggle && darkModeToggle.checked
-                    ? "dark"
-                    : "light";
-
+    if (darkModeToggle) {
+        darkModeToggle.addEventListener("click", () => {
+            const currentlyLight = document.body.classList.contains("light-mode");
+            const selectedTheme = currentlyLight ? "dark" : "light";
 
             try {
-
-                localStorage.setItem(
-                    THEME_KEY,
-                    selectedTheme
-                );
-
+                localStorage.setItem(THEME_KEY, selectedTheme);
             } catch (error) {
-
-                console.warn(
-                    "Theme preference could not be saved:",
-                    error
-                );
+                console.warn("Theme preference could not be saved:", error);
             }
 
-
             applyTheme(selectedTheme);
-
-            showMessage(
-                "Appearance preference updated.",
-                "success"
-            );
-
         });
     }
-
-
     // Update the appearance when the device theme changes,
     // but only when the saved preference is System.
     if (window.matchMedia) {
@@ -1213,7 +1163,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     link.download =
                         `win-business-export-${new Date()
                             .toISOString()
-                            .slice(0, 10)}.json`;
+                            .slice(0, 10)}.pdf`;
 
 
                     document.body.appendChild(link);

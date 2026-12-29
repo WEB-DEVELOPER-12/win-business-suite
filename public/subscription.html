@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html><html lang="en"><head>
+<!DOCTYPE html><html lang="en"><head>
 <script src="/js/api-config.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -373,18 +373,50 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               });
           }
 
-          var msg = [
-              "Hello WIN Business Management Team,",
-              "I would like to upgrade my WIN Business Suite account.",
-              "Selected Plan: " + planName,
-              "Plan Price: KSh " + planPrice,
-              "Shop / Business Name: [Business Name]",
-              "Full Name: [Your Name]",
-              "Email Address: [Your Email Address]",
-              "Phone Number: [Your Phone Number]",
-              "Please guide me through the upgrade and activation process.",
-              "Thank you."
-          ].join("\n");
+          function updateWhatsAppLink(user, business) {
+              var msg = [
+                  "Hello WIN Business Management Team,",
+                  "I would like to upgrade my WIN Business Suite account.",
+                  "Full Name: " + (user.full_name || "Not provided"),
+                  "Shop / Business Name: " + (business.business_name || "Not provided"),
+                  "Phone Number: " + (user.phone || "Not provided"),
+                  "Email Address: " + (user.email || "Not provided"),
+                  "Selected Plan: " + planName,
+                  "Plan Price: KSh " + planPrice,
+                  "Please guide me through the upgrade and activation process.",
+                  "Thank you."
+              ].join("\n");
+
+              launchLink.href =
+                  "https://wa.me/254788819909?text=" +
+                  encodeURIComponent(msg);
+          }
+
+          if (launchLink) {
+              updateWhatsAppLink({}, {});
+
+              Promise.all([
+                  fetch("/api/settings/profile", {
+                      credentials: "include"
+                  }).then(function (response) {
+                      if (!response.ok) throw new Error("Profile loading failed");
+                      return response.json();
+                  }),
+                  fetch("/api/business-settings", {
+                      credentials: "include"
+                  }).then(function (response) {
+                      if (!response.ok) throw new Error("Business details loading failed");
+                      return response.json();
+                  })
+              ]).then(function (results) {
+                  updateWhatsAppLink(
+                      results[0].user || {},
+                      results[1].business || {}
+                  );
+              }).catch(function (error) {
+                  console.error("WhatsApp customer details loading error:", error);
+              });
+          }
 
           if (launchLink) {
               launchLink.href =

@@ -45,4 +45,46 @@
             credentials: "include"
         });
     };
+
+// WIN_ANDROID_BACK_BUTTON_HANDLER
+if (
+    isNativeAndroid() &&
+    typeof window.Capacitor.registerPlugin === "function" &&
+    window.Capacitor.getPlatform() === "android"
+) {
+    const App = window.Capacitor.registerPlugin("App");
+
+    App.addListener("backButton", ({ canGoBack }) => {
+        const currentPath = window.location.pathname;
+
+        const rootPaths = new Set([
+            "/",
+            "/index.html",
+            "/dashboard.html",
+            "/login.html",
+            "/android-welcome.html"
+        ]);
+
+        if (canGoBack && window.history.length > 1) {
+            window.history.back();
+            return;
+        }
+
+        if (currentPath === "/offline.html") {
+            window.location.replace("/index.html");
+            return;
+        }
+
+        if (!rootPaths.has(currentPath)) {
+            window.location.replace("/dashboard.html");
+            return;
+        }
+
+        App.exitApp().catch(error => {
+            console.error("Unable to exit WIN Business Suite:", error);
+        });
+    }).catch(error => {
+        console.error("Unable to register Android Back button:", error);
+    });
+}
 })();

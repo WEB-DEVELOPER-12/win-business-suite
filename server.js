@@ -1,4 +1,4 @@
-
+﻿
 require("dotenv").config();
 
 const express = require("express");
@@ -189,7 +189,14 @@ app.use("/api/notifications", notificationRoutes);
 
 // Customer settings and account management.
 // Expired subscriptions can view data but cannot modify it.
-app.use("/api/settings", requireSubscription);
+app.use("/api/settings", (req, res, next) => {
+    // Allow logged-in users to change passwords regardless of subscription status.
+    if (req.method === "POST" && req.path === "/password") {
+        return next();
+    }
+
+    return requireSubscription(req, res, next);
+});
 app.use("/api/settings", settingsRoutes);
 
 app.use("/api/business-settings", requireSubscription);
@@ -368,4 +375,5 @@ async function startServer() {
 }
 
 startServer();
+
 
