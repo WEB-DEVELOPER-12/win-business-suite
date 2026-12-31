@@ -1,4 +1,4 @@
-"use strict";
+﻿"use strict";
 
 document.addEventListener("DOMContentLoaded", () => {
 
@@ -472,14 +472,14 @@ document.addEventListener("DOMContentLoaded", () => {
             ? theme
             : "dark";
 
-        const prefersLight = window.matchMedia &&
-            window.matchMedia("(prefers-color-scheme: light)").matches;
+        const useLight = window.WINTheme
+            ? window.WINTheme.apply(selectedTheme)
+            : selectedTheme === "light";
 
-        const useLight = selectedTheme === "light" ||
-            (selectedTheme === "system" && prefersLight);
-
-        document.body.classList.toggle("light-mode", useLight);
-        document.documentElement.dataset.theme = selectedTheme;
+        if (!window.WINTheme) {
+            document.body.classList.toggle("light-mode", useLight);
+            document.documentElement.dataset.theme = selectedTheme;
+        }
 
         if (darkModeToggle) {
             darkModeToggle.setAttribute("aria-checked", String(!useLight));
@@ -499,6 +499,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function getSavedTheme() {
+        if (window.WINTheme) return window.WINTheme.get();
+
         try {
             return localStorage.getItem(THEME_KEY) || "dark";
         } catch (error) {
@@ -514,35 +516,19 @@ document.addEventListener("DOMContentLoaded", () => {
             const currentlyLight = document.body.classList.contains("light-mode");
             const selectedTheme = currentlyLight ? "dark" : "light";
 
-            try {
-                localStorage.setItem(THEME_KEY, selectedTheme);
-            } catch (error) {
-                console.warn("Theme preference could not be saved:", error);
+            if (window.WINTheme) {
+                window.WINTheme.set(selectedTheme);
+            } else {
+                try {
+                    localStorage.setItem(THEME_KEY, selectedTheme);
+                } catch (error) {
+                    console.warn("Theme preference could not be saved:", error);
+                }
             }
 
             applyTheme(selectedTheme);
         });
     }
-    // Update the appearance when the device theme changes,
-    // but only when the saved preference is System.
-    if (window.matchMedia) {
-
-        const systemThemeQuery = window.matchMedia(
-            "(prefers-color-scheme: light)"
-        );
-
-
-        systemThemeQuery.addEventListener?.("change", () => {
-
-            if (getSavedTheme() === "system") {
-                applyTheme("system");
-            }
-
-        });
-
-    }
-
-
     // --------------------------------------------------
     // PASSWORD AND SECURITY
     // --------------------------------------------------
@@ -945,7 +931,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 information.textContent = [
                     date ? formatDate(date) : "",
                     size !== undefined ? `${size} bytes` : ""
-                ].filter(Boolean).join(" • ");
+                ].filter(Boolean).join(" â€¢ ");
 
 
                 item.append(name, information);

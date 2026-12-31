@@ -1,4 +1,5 @@
 ﻿<!DOCTYPE html><html lang="en"><head>
+    <script src="/js/theme-manager.js"></script>
 <script src="/js/api-config.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -150,21 +151,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-muted">Export &amp; Backup</h2>
 
         <div class="bg-surface border border-outline-subtle rounded-md divide-y divide-outline-subtle">
-          <div class="p-gutter-lg flex flex-col gap-gutter-xs">
-            <button type="button" id="exportBusinessDataButton" class="w-full flex items-center justify-between gap-gutter-md text-left">
-              <div class="flex items-center gap-gutter-md min-w-0">
-                <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">table_view</span>
-                <div class="flex flex-col gap-gutter-xs min-w-0">
-                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Export Records</span>
-                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Download business records</span>
-                </div>
-              </div>
-              <span class="material-symbols-outlined text-on-surface-muted shrink-0" aria-hidden="true">chevron_right</span>
-            </button>
-            <div id="dataExportMessage" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted"></div>
-          </div>
-
-          <div class="p-gutter-lg flex flex-col gap-gutter-xs">
+<div class="p-gutter-lg flex flex-col gap-gutter-xs">
             <button type="button" id="createBusinessBackupButton" class="w-full flex items-center justify-between gap-gutter-md text-left">
               <div class="flex items-center gap-gutter-md min-w-0">
                 <span class="material-symbols-outlined text-win-green shrink-0" aria-hidden="true">backup</span>
@@ -207,3 +194,5 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
 <script src="/js/subscription-guard.js"></script>
 </body></html>
+
+

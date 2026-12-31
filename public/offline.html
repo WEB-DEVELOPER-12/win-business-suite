@@ -1,217 +1,325 @@
-<!DOCTYPE html><html lang="en"><head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Connection Lost — WIN Business Suite</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
-globalThis.tailwind = globalThis.tailwind || {};
-globalThis.tailwind.config = {
-  darkMode: 'class',
-  theme: {
-    extend: {
-      colors: {
-        'background': '#000000',
-        'on-background': '#FFFFFF',
-        'surface': '#101010',
-        'on-surface': '#FFFFFF',
-        'surface-elevated': '#1C1B1B',
-        'on-surface-elevated': '#E5E2E1',
-        'surface-inactive': '#161616',
-        'on-surface-muted': '#929090',
-        'on-surface-subtle': '#787776',
-        'win-green': '#00C98B',
-        'on-win-green': '#002113',
-        'win-green-tint': '#003824',
-        'outline': '#313030',
-        'outline-subtle': '#1C1B1B',
-        'warning': '#FFB693',
-        'on-warning': '#351000',
-        'error': '#FF5449',
-        'on-error': '#410002',
-      },
-      borderRadius: {
-        'sm': '6px',
-        'DEFAULT': '8px',
-        'md': '12px',
-        'lg': '16px',
-        'full': '9999px',
-      },
-      spacing: {
-        'gutter-xs': '4px',
-        'gutter-sm': '8px',
-        'gutter-md': '12px',
-        'gutter-lg': '16px',
-        'gutter-xl': '24px',
-        'page-margin': '16px',
-      },
-      fontFamily: {
-        'headline': ['"Red Hat Text"', 'sans-serif'],
-        'metric': ['"Red Hat Text"', 'sans-serif'],
-        'title': ['"Red Hat Text"', 'sans-serif'],
-        'body': ['"Instrument Sans"', 'sans-serif'],
-        'label': ['"Instrument Sans"', 'sans-serif'],
-        'mono': ['"Spline Sans Mono"', 'monospace'],
-      },
-      fontSize: {
-        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
-        'metric-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
-        'metric-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
-        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
-        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
-        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
-        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
-        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
-        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
-      },
-      transitionDuration: {
-        'state-change': '120ms',
-        'surface-enter': '200ms',
-      },
-      transitionDelay: {
-        'state-change': '0ms',
-        'surface-enter': '0ms',
-      },
-      transitionTimingFunction: {
-        'state-change': 'ease-out',
-        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
-      },
-    },
-  },
-};
-if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
-</script>
-  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600;700&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-  <style>
-    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
-      display: inline-block;
-      width: 1em;
-      height: 1em;
-      line-height: 1 !important;
-      box-sizing: content-box;
-      overflow: hidden;
-      white-space: nowrap;
-      direction: ltr;
-      vertical-align: middle;
-    }
-    [hidden] { display: none !important; }
-  </style>
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
+    <title>Connection Lost — WIN Business Suite</title>
+
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #000000;
+            --card: #101010;
+            --surface: #181818;
+            --text: #ffffff;
+            --muted: #929090;
+            --border: #292929;
+            --accent: #00c98b;
+            --accent-text: #001b13;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            min-height: 100%;
+            background: var(--bg);
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            min-height: 100dvh;
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .offline-shell {
+            width: 100%;
+            max-width: 440px;
+            text-align: center;
+        }
+
+        .brand {
+            margin-bottom: 30px;
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .brand span {
+            color: var(--accent);
+        }
+
+        .offline-card {
+            padding: 34px 26px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+        }
+
+        .icon-circle {
+            width: 82px;
+            height: 82px;
+            margin: 0 auto 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(0, 201, 139, 0.10);
+            color: var(--accent);
+        }
+
+        .icon-circle svg {
+            width: 42px;
+            height: 42px;
+        }
+
+        h1 {
+            margin: 0 0 12px;
+            font-size: 25px;
+            line-height: 1.3;
+        }
+
+        .description {
+            margin: 0 auto;
+            max-width: 330px;
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        .connection-status {
+            margin: 25px 0;
+            padding: 13px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--surface);
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            flex: 0 0 9px;
+            border-radius: 50%;
+            background: #ef5350;
+        }
+
+        .retry-button {
+            width: 100%;
+            min-height: 50px;
+            border: 0;
+            border-radius: 12px;
+            background: var(--accent);
+            color: var(--accent-text);
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .retry-button:disabled {
+            opacity: 0.65;
+            cursor: wait;
+        }
+
+        .feedback {
+            min-height: 22px;
+            margin: 15px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .footer {
+            margin-top: 25px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        body.light-mode {
+            color-scheme: light;
+            --bg: #f5f7fa;
+            --card: #ffffff;
+            --surface: #f1f5f9;
+            --text: #17212b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --accent: #00a875;
+            --accent-text: #ffffff;
+        }
+
+        @media (max-width: 380px) {
+            body {
+                padding: 16px;
+            }
+
+            .offline-card {
+                padding: 28px 20px;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+
+    <script src="/js/theme-manager.js"></script>
+    <script src="/js/api-config.js"></script>
 </head>
-<body class="bg-background text-on-background font-body antialiased">
 
-  <div class="min-h-[884px] bg-background text-on-background flex flex-col px-page-margin" data-stitch-vh="min-h-[884px]===min-h-screen">
+<body>
+    <main class="offline-shell">
+        <div class="brand">WIN <span>BUSINESS SUITE</span></div>
 
-    <header class="pt-section-sm pb-gutter-md text-center">
-      <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="title-md" class="font-headline text-title-md text-on-background tracking-tight">WIN Business Suite</h1>
-    </header>
+        <section class="offline-card">
+            <div class="icon-circle">
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.7"
+                     stroke-linecap="round" stroke-linejoin="round"
+                     aria-hidden="true">
+                    <path d="M3 9a15 15 0 0 1 18 0"></path>
+                    <path d="M6.5 12.5a9.5 9.5 0 0 1 11 0"></path>
+                    <path d="M10 16a4 4 0 0 1 4 0"></path>
+                    <path d="M12 20h.01"></path>
+                    <path d="M3 3l18 18"></path>
+                </svg>
+            </div>
 
-    <main class="flex-1 flex flex-col items-center justify-center text-center gap-gutter-lg max-w-xs w-full mx-auto">
-      <div class="w-16 h-16 rounded-full bg-surface border border-outline-subtle flex items-center justify-center text-on-surface-muted">
-        <span class="material-symbols-outlined" aria-hidden="true" style="font-size: 32px;">wifi_off</span>
-      </div>
+            <h1>Connection Lost</h1>
 
-      <div class="flex flex-col items-center gap-gutter-xs">
-        <h2 data-design-text-token="title-md" class="font-headline text-title-md text-on-background">No internet connection</h2>
-        <p id="retry-feedback" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted text-pretty">
-          Check your connection and try again.
-        </p>
-      </div>
+            <p class="description">
+                WIN Business Suite cannot connect to the server.
+                Check your internet connection and try again.
+            </p>
 
-      <button type="button" id="retry-connection-btn" class="px-gutter-xl py-gutter-sm rounded-DEFAULT bg-win-green text-on-win-green inline-flex items-center justify-center gap-gutter-xs hover:opacity-90 transition-opacity duration-state-change ease-state-change">
-        <span class="material-symbols-outlined" aria-hidden="true">refresh</span>
-        <span id="retry-btn-label" data-design-text-token="label-lg" class="font-label text-label-lg">Try Again</span>
-      </button>
+            <div class="connection-status">
+                <span class="status-dot"></span>
+                <span id="connection-status-text">You are currently offline</span>
+            </div>
+
+            <button
+                type="button"
+                class="retry-button"
+                id="retry-connection-btn">
+                <span id="retry-btn-label">Try Again</span>
+            </button>
+
+            <p class="feedback" id="retry-feedback" aria-live="polite"></p>
+        </section>
+
+        <div class="footer">
+            WIN Business Suite · Manage Everything. Grow Smarter.
+        </div>
     </main>
 
-  </div>
+    <script>
+        (function () {
+            "use strict";
 
-  <script>
-(function () {
-    "use strict";
+            var retryBtn = document.getElementById("retry-connection-btn");
+            var retryLabel = document.getElementById("retry-btn-label");
+            var feedbackEl = document.getElementById("retry-feedback");
+            var statusText = document.getElementById("connection-status-text");
+            var isChecking = false;
 
-    var retryBtn = document.getElementById("retry-connection-btn");
-    var retryLabel = document.getElementById("retry-btn-label");
-    var feedbackEl = document.getElementById("retry-feedback");
+            function getReturnPath() {
+                var params = new URLSearchParams(window.location.search);
+                var requestedPath = params.get("returnTo") || "/dashboard.html";
 
-    function getReturnPath() {
-        var params = new URLSearchParams(window.location.search);
-        var requestedPath = params.get("returnTo") || "/dashboard.html";
+                try {
+                    var target = new URL(requestedPath, window.location.origin);
 
-        try {
-            var target = new URL(requestedPath, window.location.origin);
+                    if (
+                        target.origin !== window.location.origin ||
+                        target.pathname === "/offline.html" ||
+                        target.pathname === "/index.html"
+                    ) {
+                        return "/dashboard.html";
+                    }
 
-            if (target.origin !== window.location.origin ||
-                target.pathname === "/offline.html" ||
-                target.pathname === "/index.html") {
-                return "/dashboard.html";
+                    return target.pathname + target.search + target.hash;
+                } catch (error) {
+                    return "/dashboard.html";
+                }
             }
 
-            return target.pathname + target.search + target.hash;
-        } catch (error) {
-            return "/dashboard.html";
-        }
-    }
+            async function checkConnection() {
+                if (isChecking || !retryBtn) return;
 
-    async function checkConnection() {
-        if (!retryBtn || retryBtn.disabled) return;
+                isChecking = true;
+                retryBtn.disabled = true;
+                retryLabel.textContent = "Checking...";
+                feedbackEl.textContent = "Checking your connection...";
+                statusText.textContent = "Checking server connection...";
 
-        retryBtn.disabled = true;
-        if (retryLabel) retryLabel.textContent = "Checking...";
-        if (feedbackEl) feedbackEl.textContent = "Checking your connection...";
+                var controller = new AbortController();
+                var timeoutId = window.setTimeout(function () {
+                    controller.abort();
+                }, 10000);
 
-        var controller = new AbortController();
-        var timeoutId = setTimeout(function () {
-            controller.abort();
-        }, 10000);
+                try {
+                    var response = await fetch("/api/auth/me", {
+                        method: "GET",
+                        credentials: "include",
+                        cache: "no-store",
+                        headers: {
+                            "Accept": "application/json"
+                        },
+                        signal: controller.signal
+                    });
 
-        try {
-            var response = await fetch("/api/auth/me", {
-                method: "GET",
-                credentials: "same-origin",
-                cache: "no-store",
-                headers: { "Accept": "application/json" },
-                signal: controller.signal
+                    if (response.status === 401 || response.status === 403) {
+                        feedbackEl.textContent = "Connection restored. Returning to login...";
+                        window.location.replace("/login.html");
+                        return;
+                    }
+
+                    if (!response.ok) {
+                        throw new Error("Server is not ready.");
+                    }
+
+                    feedbackEl.textContent = "Connection restored. Opening WIN Business Suite...";
+                    statusText.textContent = "Connection restored";
+
+                    window.location.replace(getReturnPath());
+                    return;
+
+                } catch (error) {
+                    feedbackEl.textContent =
+                        "Still offline. Check your internet connection and try again.";
+
+                    statusText.textContent = "You are currently offline";
+
+                } finally {
+                    window.clearTimeout(timeoutId);
+
+                    if (window.location.pathname === "/offline.html") {
+                        isChecking = false;
+                        retryBtn.disabled = false;
+                        retryLabel.textContent = "Try Again";
+                    }
+                }
+            }
+
+            retryBtn.addEventListener("click", checkConnection);
+
+            window.addEventListener("online", function () {
+                checkConnection();
             });
-
-            if (response.ok) {
-                if (feedbackEl) feedbackEl.textContent = "Back online. Restoring your page...";
-                window.location.replace(getReturnPath());
-                return;
-            }
-
-            if (response.status === 401 || response.status === 403) {
-                if (feedbackEl) feedbackEl.textContent = "Back online. Taking you to login...";
-                window.location.replace("/login.html");
-                return;
-            }
-
-            if (feedbackEl) {
-                feedbackEl.textContent = "The server is not ready yet. Please try again.";
-            }
-        } catch (error) {
-            if (feedbackEl) {
-                feedbackEl.textContent = "Still offline. Check your connection and try again.";
-            }
-        } finally {
-            clearTimeout(timeoutId);
-
-            if (retryBtn && window.location.pathname === "/offline.html") {
-                retryBtn.disabled = false;
-                if (retryLabel) retryLabel.textContent = "Try Again";
-            }
-        }
-    }
-
-    if (retryBtn) {
-        retryBtn.addEventListener("click", checkConnection);
-    }
-
-    window.addEventListener("online", checkConnection);
-})();
-</script>
-
-
-
-</body></html>
+        })();
+    </script>
+</body>
+</html>
